@@ -22,7 +22,8 @@ OPENROUTER_API_KEY='<key>' make eval-ste STE_RUNS=5 STE_MAX_USD=1.5 KEEP=1
 | `STE_MODEL` | `anthropic/claude-haiku-5.5` | The model of the agent and of the judge |
 | `STE_RUNS` | 1 | The number of runs for each case |
 | `STE_MAX_USD` | 1 | The run stops at this cost |
-| `CASE` | all cases with the tag `ste` | One case name |
+| `STE_TAG` | `ste` | The tag that selects the cases. `holdout` selects the hold-out set |
+| `CASE` | all cases with the tag | A case name, or a pattern with `*` such as `ste-commit-*` |
 | `KEEP` | off | Keeps the trace of each run in a temporary folder |
 
 The target runs `claude plugin eval` with `--tag ste`, `--ablation none` and `--concurrency 4`. It writes `out/evals/ste/<model>/result.json`. Then `devkit_lints.eval_table` prints one row for each case.
@@ -199,6 +200,7 @@ Two small runs came before round 1.
 | The sandbox git failed | `eval-ste` puts `/opt/homebrew/bin` first on `PATH` | `8269ddf` |
 | The judge gave different verdicts on equal replies | Regex graders replace the judges that looked for a fixed phrase | `8269ddf`, `f4a8268` |
 | All cases were tuned | 8 hold-out cases | `f4a8268` |
+| The shell of the agent found only the git program of the system, which fails in the sandbox | The scaffold of each commit case adds the folder of the working git program to the shell files of the sandbox home | After the Sonnet run, not yet tested by a run |
 | The 2 report graders of `ste-fix-docs` needed exact words | The patterns accept the report rows and a count such as "6 to 1" | After round 4 |
 | The judge of `ste-audit` failed replies with a correct table | A regex grader looks for the header of the findings table | After round 4 |
 
@@ -240,5 +242,5 @@ One Sonnet run for each of the 23 cases costs about 1.83 USD. An earlier estimat
 
 1. Run the changes after round 4. No run has tested them.
 2. Run the 7 Sonnet cases that have no result. Then decide on 5 runs.
-3. Make the sandbox use a git program that works. This fault caused 3 misses in the last 2 runs.
+3. Check in the next run that the first `git` command of a commit case works.
 4. Add 15 to 20 cases that no change uses: one for each profile without a case, and more cases that must not load the skill.
