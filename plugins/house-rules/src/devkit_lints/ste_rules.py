@@ -54,6 +54,7 @@ ABBREVIATION = re.compile(r"\b[A-Z]{2,6}\b(?!\.\w|-\d)")
 KNOWN_ABBREVIATIONS = frozenset(
     {
         "AGENTS",
+        "AI",
         "API",
         "CLAUDE",
         "CI",

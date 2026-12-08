@@ -31,6 +31,10 @@ def test_real_marketplace_is_clean() -> None:
     assert skill_lint.main(["--root", str(ROOT)]) == 0
 
 
+def test_single_plugin_without_makefile_skips_the_make_check() -> None:
+    assert skill_lint.main(["--root", str(ROOT / "plugins/house-rules")]) == 0
+
+
 def test_name_mismatch_is_found(repo: Path) -> None:
     p = _gdpr(repo)
     p.write_text(p.read_text().replace("name: gdpr", "name: gdpr-x"))

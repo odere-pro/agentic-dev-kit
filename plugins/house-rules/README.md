@@ -26,7 +26,9 @@ Fix mode has three targets:
 |---|---|---|
 | Docs | Markdown files, or a glob of them | Prose rules of Markdown |
 | Comments | Source files with comments or docstrings | Comment and docstring rules. Code lines are skipped |
-| Commits | A git range, such as `main..HEAD` | Subject and body rules of commit messages |
+| Commits | `HEAD`, a message file or a git range | Subject and body rules of commit messages |
+
+For commits, Fix mode proposes each new message in a file. It amends `HEAD` only when you ask for it and the commit is not pushed. Fix mode never rewrites an older commit.
 
 The checker picks its rules from the input. A `.md` file uses the Markdown rules. A source file uses the source rules. A commit message uses the commit rules.
 

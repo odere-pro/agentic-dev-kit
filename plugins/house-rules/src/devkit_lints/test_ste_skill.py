@@ -35,10 +35,72 @@ def test_profile_table_equals_the_checker_profiles() -> None:
     assert _profile_rows() == ste_rules.PROFILES
 
 
-def test_three_modes_are_named() -> None:
-    modes = _text().split("## Modes", 1)[1].split("\n## ", 1)[0]
-    for mode in ("Write", "Rewrite", "Audit"):
+def _section(title: str) -> str:
+    return _text().split(f"## {title}", 1)[1].split("\n## ", 1)[0]
+
+
+def test_four_modes_are_named() -> None:
+    modes = _section("Modes")
+    for mode in ("Write", "Rewrite", "Audit", "Fix"):
         assert f"**{mode}**" in modes
+
+
+def test_targets_table_names_docs_comments_and_commits() -> None:
+    targets = _text().split("## Targets", 1)[1].split("### Commit rule", 1)[0]
+    for target in ("| Docs |", "| Comments |", "| Commits |"):
+        assert target in targets
+
+
+def test_commit_rule_amends_only_staged_free_head_with_a_message_file() -> None:
+    rule = _text().split("### Commit rule", 1)[1].split("\n### ", 1)[0]
+    assert "git diff --cached --quiet" in rule
+    assert "git commit --amend --only -F <file>" in rule
+    assert "git branch -r --contains HEAD" in rule
+    assert "Never rewrite an older commit" in rule
+    assert "--no-merges" in _text()
+
+
+def test_allowed_tools_permit_only_the_safe_amend_form() -> None:
+    tools = str(frontmatter(SKILL)["allowed-tools"])
+    assert "Bash(git commit --amend --only -F*)" in tools
+    assert "Bash(git commit --amend*)" not in tools
+    assert "Bash(uv run python -m devkit_lints.ste_commit*)" in tools
+    assert "Bash(uv run python -m devkit_lints.ste_check*)" in tools
+
+
+def test_commands_fall_back_when_no_makefile_target_exists() -> None:
+    text = _text()
+    assert "if the Makefile has it" in text
+    assert "PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_lints.ste_check" in text
+
+
+def test_fix_loop_checks_code_with_same_code_and_report_counts_findings() -> None:
+    text = _text()
+    assert "--same-code" in _section("Targets")
+    for row in ("| Files changed |", "| Findings before and after |"):
+        assert row in text
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "skills/ste/SKILL.md",
+        "README.md",
+        "src/devkit_lints/ste_check.py",
+        "src/devkit_lints/ste_source.py",
+        "src/devkit_lints/ste_python.py",
+        "src/devkit_lints/ste_commit.py",
+        "src/devkit_lints/ste_same.py",
+    ],
+)
+def test_skill_files_pass_their_own_checker(path: str, capsys: pytest.CaptureFixture[str]) -> None:
+    assert ste_check.main([str(PLUGIN / path)]) == 0, capsys.readouterr().out
+
+
+def test_readme_promises_no_range_rewrite() -> None:
+    readme = (PLUGIN / "README.md").read_text(encoding="utf-8")
+    assert "A git range, such as" not in readme
+    assert "never rewrites an older commit" in readme
 
 
 def test_at_most_three_vocabularies_and_three_passes() -> None:

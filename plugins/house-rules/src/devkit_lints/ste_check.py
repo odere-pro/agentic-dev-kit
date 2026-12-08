@@ -1,8 +1,9 @@
 """Check prose and source comments against Simplified Technical English (`python -m devkit_lints.ste_check FILE`).
 
-Usage: ``ste_check (FILE | --commit-msg PATH|- | --same-code OLD NEW) [--profile P] [--vocab 1,8] [--glossary G]
-[--format text|json]``. A ``.md`` file is Markdown prose, a source suffix goes to ``ste_source`` and
-``--commit-msg`` to ``ste_commit``. ``--same-code`` exits 0 when two source versions differ in comments only.
+Usage: ``ste_check FILE [--profile P] [--vocab 1,8] [--glossary G] [--format text|json]``.
+Other inputs are ``--commit-msg PATH|-`` and ``--same-code OLD NEW``.
+A ``.md`` file is Markdown prose. A source suffix goes to ``ste_source``, and ``--commit-msg`` goes to ``ste_commit``.
+``--same-code`` exits 0 when two source versions differ in comments only.
 It prints ``file:line: rule type detail`` for each finding and exits 1 when it finds one, 2 for a bad argument,
 else 0. For Markdown it reads prose only: front matter, code blocks, inline code, headings and tables are skipped.
 The 6 Markdown types are sentence-length, do-not-use, modal-verb, contraction, latin-abbreviation and

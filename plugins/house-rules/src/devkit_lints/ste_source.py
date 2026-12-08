@@ -1,7 +1,7 @@
 """Check comments and docstrings in source files against Simplified Technical English.
 
 ``check_source(path_or_text, suffix, profile="code-comment")`` builds a Markdown text with the same line count as the
-source. Comment and docstring prose stays on its original line and every other line is blank. ``ste_check.scan`` then
+source. Comment and docstring prose stays on its original line. Every other line is blank. ``ste_check.scan`` then
 reads that text, so the line numbers match the source. Tool directives, shebangs, licence lines, doctests and
 commented-out code are skipped. A TODO or FIXME without an owner or ticket gives a ``todo-owner`` finding.
 """

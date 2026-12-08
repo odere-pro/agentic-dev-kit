@@ -1,7 +1,7 @@
 ---
 name: ste
 description: "Write, rewrite, audit or fix software documentation in Simplified Technical English (STE-SD) with the approved vocabulary of the document type. Use when asked to write, convert or check a design proposal, ADR, README, runbook, how-to guide, API reference, incident report, commit message, pull request, error message, UI text, code comment, ticket or agent instruction, or when the request names STE, controlled language or approved terms. Also use it to review or fix files, code comments, docstrings and commit messages in place. Not for chat replies, marketing text, code tokens, SKILL.md files or prompt files."
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run python -m devkit_lints.ste_check*), Bash(make ste-check*), Bash(make ste-commits*), Bash(git log*), Bash(git show*), Bash(git diff*), Bash(git branch -r*), Bash(git commit --amend*)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run python -m devkit_lints.ste_check*), Bash(uv run python -m devkit_lints.ste_commit*), Bash(PYTHONPATH=* python3 -m devkit_lints.ste_*), Bash(make ste-check*), Bash(make ste-commits*), Bash(git log*), Bash(git show*), Bash(git diff*), Bash(git branch -r*), Bash(git commit --amend --only -F*)
 ---
 
 # ste
@@ -34,16 +34,27 @@ Never change the supplied text in Audit mode. Read `references/examples.md` in R
 | Target | Input | Check | Fix |
 |---|---|---|---|
 | Docs | `*.md` paths or a glob | Run the checker, then write a findings table | Edit each sentence. Run the checker again |
-| Comments | Source paths | `make ste-check FILE=<file>` | Edit comment and docstring text only. Code tokens stay byte-identical |
-| Commits | `HEAD`, a range or a message file | `git log -1 --format=%B <rev>` into `uv run python -m devkit_lints.ste_check --commit-msg -`. For more than one commit, use `make ste-commits RANGE=<a>..<b>` | See the commit rule |
+| Comments | Source paths | Run the checker on each file | Edit comment and docstring text only. Then run `ste_check --same-code <old> <new>`. Exit 0 means that the code did not change |
+| Commits | `HEAD`, a range or a message file | See the commit commands | See the commit rule |
 
-For machine output, add `--format json` to the checker.
+Run the checker in one of these forms. Use `make ste-check FILE=<file>` if the Makefile has it. Else use `uv run python -m devkit_lints.ste_check <file>`. Else use `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_lints.ste_check <file>`.
+
+Commit commands:
+
+1. One commit: write `git log -1 --format=%B <rev>` to a file. Then run `ste_check --commit-msg <file>`.
+2. A message file: run `ste_check --commit-msg <file>`.
+3. A range: use `make ste-commits RANGE=<a>..<b>` if the Makefile has it. Else use `uv run python -m devkit_lints.ste_commit --range <a>..<b>`. Both read the range with `--no-merges`.
+
+For machine output, add `--format json` to the checker, or `FORMAT=json` to the make targets.
 
 ### Commit rule
 
-1. By default, propose the new message in the chat and in a file. Change no commit.
-2. Amend only `HEAD`, only when the user asks for it in this message, and only when the commit is not on a remote branch. Check with `git branch -r --contains HEAD`.
-3. Never rewrite an older commit. List the proposed messages instead.
+1. By default, propose the new message in the chat and in the file `.git/STE_COMMIT_MSG`. Change no commit.
+2. Amend only `HEAD`, and only when the user asks for it in this message.
+3. Before an amend, run `git branch -r --contains HEAD`. Empty output means that the commit is not pushed. Any other output stops the amend.
+4. Before an amend, run `git diff --cached --quiet`. Exit 1 means staged changes, so stop the amend.
+5. Amend with `git commit --amend --only -F <file>` only. Never add `-a` or `--no-verify`.
+6. Never rewrite an older commit. List the proposed messages instead.
 
 ### Fix loop
 
@@ -51,7 +62,7 @@ For machine output, add `--format json` to the checker.
 2. Fix each finding.
 3. Run the checker again.
 4. Stop at 0 findings or after 3 passes.
-5. For comments, run `git diff` and confirm that only comment lines changed.
+5. For comments, run `ste_check --same-code <old> <new>` on each file. Write the old version with `git show HEAD:<file>`.
 6. Report the files changed, the findings before and after, and each sentence that you left, with the reason.
 
 ### Batch
@@ -176,6 +187,8 @@ Put the report after the deliverable. Omit a row with a count of 0, except the f
 | Item | Value |
 |---|---|
 | Profile and level | <profile>, level <1 or 2> |
+| Files changed | <count and paths>, Fix mode only |
+| Findings before and after | <count before> to <count after> |
 | Vocabularies loaded | <numbers and names> |
 | Vocabularies excluded | <numbers and reason> |
 | Terms replaced | <old word> to <term> (<count>) |
