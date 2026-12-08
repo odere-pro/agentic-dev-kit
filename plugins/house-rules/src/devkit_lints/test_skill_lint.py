@@ -52,22 +52,22 @@ def test_required_make_target_is_checked_but_optional_one_is_not(repo: Path) -> 
 
 
 def test_agent_problems_are_found(repo: Path) -> None:
-    agents = repo / "plugins/house-rules/agents"
+    agents = repo / "plugins/pii-guard/agents"
     agents.mkdir()
     (agents / "extra.md").write_text("---\nname: extra\ndescription: d\n---\n")
     found = skill_lint.lint(repo)
-    assert "house-rules:extra.md: needs name, description, tools" in found
-    assert "house-rules:extra.md: no eval case in evals/" in found
+    assert "pii-guard:extra.md: needs name, description, tools" in found
+    assert "pii-guard:extra.md: no eval case in evals/" in found
 
 
 def test_listed_agent_must_exist_and_unlisted_agent_is_found(repo: Path) -> None:
-    plugin = repo / "plugins/house-rules"
-    (plugin / ".claude-plugin/plugin.json").write_text('{"name": "house-rules", "agents": ["./agents/gone.md"]}')
+    plugin = repo / "plugins/pii-guard"
+    (plugin / ".claude-plugin/plugin.json").write_text('{"name": "pii-guard", "agents": ["./agents/gone.md"]}')
     (plugin / "agents").mkdir()
     (plugin / "agents/extra.md").write_text("---\nname: extra\ndescription: d\ntools: Read\n---\n")
     found = skill_lint.lint(repo)
-    assert "house-rules:gone.md: listed in the manifest but missing" in found
-    assert "house-rules:extra.md: not listed in .claude-plugin/plugin.json" in found
+    assert "pii-guard:gone.md: listed in the manifest but missing" in found
+    assert "pii-guard:extra.md: not listed in .claude-plugin/plugin.json" in found
 
 
 def test_bad_regex_match_field_is_found(repo: Path) -> None:

@@ -1,0 +1,17 @@
+schema_version: "1.0"
+name: slice-plan-small-fix
+tags: [skill, workflow]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  prompt: >-
+    Plan this small fix before we code: one date comparison in the app is off by one day. Split it into slices. The project files are in the working directory. Write the plan to out/slice-plan.md. Change no other file.
+graders:
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0

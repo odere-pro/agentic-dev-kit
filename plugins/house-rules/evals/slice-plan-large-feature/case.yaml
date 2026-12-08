@@ -1,0 +1,17 @@
+schema_version: "1.0"
+name: slice-plan-large-feature
+tags: [skill, workflow]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  prompt: >-
+    Plan this large feature before we code: the app must support a new document type end to end, with a reader, a masking rule, a rule table, a report section and a command line option. Split it into slices. The project files are in the working directory. Write the plan to out/slice-plan.md. Change no other file.
+graders:
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
