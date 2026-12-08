@@ -1,0 +1,14 @@
+{
+  "name": "eval-kit",
+  "version": "0.3.0",
+  "description": "Runs an eval set against one model or one model chain and writes counts, intervals and every miss.",
+  "license": "MIT",
+  "keywords": [
+    "eval",
+    "metrics",
+    "models"
+  ],
+  "author": {
+    "name": "odere-pro"
+  }
+}

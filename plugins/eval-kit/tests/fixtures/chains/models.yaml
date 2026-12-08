@@ -1,0 +1,34 @@
+schema: models
+version: 1
+
+routes:
+  local:
+    kind: ollama
+    base_url: http://localhost:11434/v1
+  router:
+    kind: openai_compatible
+    base_url: http://localhost:9000/v1
+    key_env: ROUTER_API_KEY
+
+models:
+  local/fake-a:
+    route: local
+    id: fake-a
+  cloud/fake-b:
+    route: router
+    id: fake-b
+  cloud/fake-c:
+    route: router
+    id: fake-c
+
+roles:
+  main:
+    chains:
+      "1":
+        models: [local/fake-a, cloud/fake-b]
+      "2":
+        models: [cloud/fake-b, cloud/fake-c, local/fake-a]
+        switch_after_s: [2, 3]
+        total_s: 9
+      "3":
+        models: [local/fake-a]
