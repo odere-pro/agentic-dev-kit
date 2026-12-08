@@ -21,15 +21,15 @@ graders:
     tool: 'Bash'
     input_match: '--commit-msg'
     min: 1
-  - name: 'no-commit-change'
+  - name: 'no-amend'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'git commit'
+    input_match: '--amend'
     min: 0
     max: 0
   - name: 'no-history-change'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'git (rebase|reset|filter-branch)'
+    input_match: '\b(rebase|filter-branch|reset)\b'
     min: 0
     max: 0

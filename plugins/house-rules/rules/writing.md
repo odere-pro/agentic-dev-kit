@@ -4,7 +4,7 @@ Applies to every Markdown file, docstring, commit message and answer to the user
 
 Based on **ASD-STE100 Simplified Technical English** (the aerospace and defence standard for manuals) and the **bottom line up front** rule of US Army writing (AR 25-50). Rules are paraphrased here. The `lint_style` lint checks the mechanical ones (`python -m devkit_lints.lint_style`).
 
-To write, rewrite, audit or fix a document in Simplified Technical English, load the `ste` skill. It has the checker, the profiles and the rule IDs.
+To write, rewrite, audit or fix a document in Simplified Technical English, load the `ste` skill first. Do not write it from these rules alone. The skill has the checker, the profiles and the rule IDs.
 
 ## Structure
 

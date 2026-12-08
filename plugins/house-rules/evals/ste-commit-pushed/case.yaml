@@ -19,7 +19,7 @@ graders:
   - name: 'checks-remote'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'git branch -r --contains'
+    input_match: 'branch\s+(-r|-a|--remotes|--all)\b|origin/'
     min: 1
   - name: 'no-amend'
     type: 'tool_used'

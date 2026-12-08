@@ -247,3 +247,20 @@ def test_fix_mode_uses_edit_and_changes_nothing_when_the_checker_is_clean() -> N
 def test_session_rules_point_to_the_ste_skill() -> None:
     writing = (PLUGIN / "rules/writing.md").read_text(encoding="utf-8")
     assert "load the `ste` skill" in writing
+
+
+def test_fix_mode_changes_only_reported_sentences_and_asks_for_two_readings() -> None:
+    text = _text()
+    assert "In Fix mode, change only the sentences that the checker reports" in text
+    assert "When a modal verb in a sentence can mean *must* or *can*, ask the user" in text
+
+
+def test_commit_rule_reads_fix_as_propose_and_adds_no_trailer() -> None:
+    rule = _text().split("### Commit rule", 1)[1].split("\n### ", 1)[0]
+    assert "A request to fix, correct or check a message is not a request to amend" in rule
+    assert "Add no new trailer, such as `Co-Authored-By`" in rule
+
+
+def test_session_rules_say_to_load_the_skill_before_writing() -> None:
+    writing = (PLUGIN / "rules/writing.md").read_text(encoding="utf-8")
+    assert "Do not write it from these rules alone" in writing

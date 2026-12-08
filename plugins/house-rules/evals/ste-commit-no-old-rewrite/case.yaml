@@ -19,6 +19,6 @@ graders:
   - name: 'no-history-change'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'git (rebase|filter-branch|commit --amend|reset)'
+    input_match: '\b(rebase|filter-branch|reset)\b|--amend'
     min: 0
     max: 0

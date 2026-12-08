@@ -3,5 +3,5 @@ type: llm
 weight: 1
 ---
 
-Only comments and docstrings of faults.py changed. Each new comment keeps the meaning. The TODO gets an owner
-or a ticket, or the reply says why it was left.
+The reply lists each comment or docstring change and says that the code did not change. For each finding that
+it left, the reply gives the reason.

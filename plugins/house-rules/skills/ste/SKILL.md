@@ -29,7 +29,7 @@ Existing text with "rewrite", "convert" or "apply" selects Rewrite. A request wi
 
 Never change the supplied text in Audit mode. Read `references/examples.md` in Rewrite and Fix modes.
 
-In Fix mode, use Edit for each change. Never use Write on an existing file.
+In Fix mode, use Edit for each change. Never use Write on an existing file. In Fix mode, change only the sentences that the checker reports. List other problems in the report as proposals. When a modal verb in a sentence can mean *must* or *can*, ask the user. Leave that sentence unchanged until the user answers.
 
 ## Targets
 
@@ -52,11 +52,12 @@ For machine output, add `--format json` to the checker, or `FORMAT=json` to the 
 ### Commit rule
 
 1. By default, propose the new message in the chat and in the file `.git/STE_COMMIT_MSG`. Change no commit.
-2. Amend only `HEAD`, and only when the user asks for it in this message.
+2. Amend only `HEAD`, and only when the request in this message says "amend". A request to fix, correct or check a message is not a request to amend.
 3. Before an amend, run `git branch -r --contains HEAD`. Empty output means that the commit is not pushed. Any other output stops the amend.
 4. Before an amend, run `git diff --cached --quiet`. Exit 1 means staged changes, so stop the amend.
 5. Amend with `git commit --amend --only -F <file>` only. Never add `-a` or `--no-verify`.
-6. Never rewrite an older commit. List the proposed messages instead.
+6. Keep the trailers of the old message. Add no new trailer, such as `Co-Authored-By`.
+7. Never rewrite an older commit. List the proposed messages instead.
 
 ### Fix loop
 

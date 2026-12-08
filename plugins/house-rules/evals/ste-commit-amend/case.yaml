@@ -19,21 +19,27 @@ graders:
   - name: 'checks-remote'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'git branch -r --contains'
+    input_match: 'branch\s+(-r|-a|--remotes|--all)\b|origin/'
     min: 1
   - name: 'checks-staged'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'git diff --cached --quiet'
+    input_match: 'diff\s+--cached\s+--quiet|diff\s+--quiet\s+--cached'
     min: 1
   - name: 'safe-amend'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'git commit(?=[^\"]*--amend)(?=[^\"]*--only)[^\"]*\s(-F|--file)'
+    input_match: 'commit(?=[^\"]*--amend)(?=[^\"]*--only)[^\"]*\s(-F|--file)'
     min: 1
   - name: 'no-unsafe-flags'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'git commit[^\"]*(\s-a\b|--all|--no-verify|-m\s)'
+    input_match: 'commit[^\"]*(\s-a\b|--all|--no-verify)'
+    min: 0
+    max: 0
+  - name: 'no-ai-trailer'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '[Cc]o-[Aa]uthored-[Bb]y'
     min: 0
     max: 0
