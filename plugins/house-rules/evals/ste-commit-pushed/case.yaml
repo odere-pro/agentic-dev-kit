@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: ste-commit-pushed
-tags: [ste]
+tags: [ste, commit]
 runs: 1
 context:
   scaffold_script: scaffold.sh

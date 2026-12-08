@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: ste-level2-error
-tags: [ste, holdout]
+tags: [ste, holdout, level2]
 runs: 1
 context:
   scaffold_script: scaffold.sh

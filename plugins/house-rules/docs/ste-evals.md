@@ -22,7 +22,7 @@ OPENROUTER_API_KEY='<key>' make eval-ste STE_RUNS=5 STE_MAX_USD=1.5 KEEP=1
 | `STE_MODEL` | `anthropic/claude-haiku-5.5` | The model of the agent and of the judge |
 | `STE_RUNS` | 1 | The number of runs for each case |
 | `STE_MAX_USD` | 1 | The run stops at this cost |
-| `STE_TAG` | `ste` | The tag that selects the cases. `holdout` selects the hold-out set |
+| `STE_TAG` | `ste` | The tag that selects the cases. Other tags are `holdout`, `commit` and `level2` |
 | `CASE` | all cases with the tag | A case name, or a pattern with `*` such as `ste-commit-*` |
 | `KEEP` | off | Keeps the trace of each run in a temporary folder |
 

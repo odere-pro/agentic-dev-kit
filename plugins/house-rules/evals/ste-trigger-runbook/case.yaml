@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: ste-trigger-runbook
-tags: [ste, holdout]
+tags: [ste, holdout, level2]
 runs: 1
 context:
   scaffold_script: scaffold.sh
