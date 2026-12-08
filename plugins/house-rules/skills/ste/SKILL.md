@@ -29,7 +29,13 @@ Existing text with "rewrite", "convert" or "apply" selects Rewrite. A request wi
 
 Never change the supplied text in Audit mode. Read `references/examples.md` in Rewrite and Fix modes.
 
-In Fix mode, use Edit for each change. Never use Write on an existing file. In Fix mode, change only the sentences that the checker reports. List other problems in the report as proposals. When a modal verb in a sentence can mean *must* or *can*, ask the user. Leave that sentence unchanged until the user answers.
+Fix mode rules:
+
+- In Fix mode, use Edit for each change. Never use Write on an existing file.
+- In Fix mode, change only the sentences that the checker reports. List other problems in the report as proposals.
+- Do not expand an abbreviation that the checker accepts, such as API, CPU or JSON.
+- The checker skips tables and code blocks. In Fix mode, leave them unchanged.
+- When a modal verb in a sentence can mean *must* or *can*, ask the user. Leave that sentence unchanged until the user answers.
 
 ## Targets
 
@@ -65,7 +71,7 @@ For machine output, add `--format json` to the checker, or `FORMAT=json` to the 
 2. Fix each finding.
 3. Run the checker again.
 4. Stop at 0 findings or after 3 passes.
-5. For comments, run `ste_check --same-code <old> <new>` on each file. Write the old version with `git show HEAD:<file>`.
+5. For comments: before the first edit of a source file, copy it to a temporary file. After the last edit, run `ste_check --same-code <copy> <file>`. Exit 0 means that the code did not change.
 6. Report the files changed, the findings before and after, and each sentence that you left, with the reason.
 
 ### Batch

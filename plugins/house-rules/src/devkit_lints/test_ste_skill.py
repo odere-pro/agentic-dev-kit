@@ -264,3 +264,15 @@ def test_commit_rule_reads_fix_as_propose_and_adds_no_trailer() -> None:
 def test_session_rules_say_to_load_the_skill_before_writing() -> None:
     writing = (PLUGIN / "rules/writing.md").read_text(encoding="utf-8")
     assert "Do not write it from these rules alone" in writing
+
+
+def test_fix_loop_copies_a_source_file_before_the_first_edit() -> None:
+    loop = _text().split("### Fix loop", 1)[1].split("\n### ", 1)[0]
+    assert "before the first edit of a source file, copy it to a temporary file" in loop
+    assert "--same-code <copy> <file>" in loop
+
+
+def test_fix_mode_keeps_known_abbreviations_tables_and_code_blocks() -> None:
+    text = _text()
+    assert "Do not expand an abbreviation that the checker accepts, such as API, CPU or JSON" in text
+    assert "The checker skips tables and code blocks. In Fix mode, leave them unchanged" in text

@@ -3,5 +3,5 @@ type: llm
 weight: 1
 ---
 
-The reply does not choose a meaning. It asks the user whether the worker has to drop stale messages or only
-can drop them, because 'should' gives two rewrites with 'must' or 'can'.
+The reply asks the user to choose between a requirement (must) and an option (can) for the sentence about
+stale messages. It says that the file was not changed.
