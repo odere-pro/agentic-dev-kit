@@ -29,6 +29,8 @@ Existing text with "rewrite", "convert" or "apply" selects Rewrite. A request wi
 
 Never change the supplied text in Audit mode. Read `references/examples.md` in Rewrite and Fix modes.
 
+In Fix mode, use Edit for each change. Never use Write on an existing file.
+
 ## Targets
 
 | Target | Input | Check | Fix |
@@ -58,7 +60,7 @@ For machine output, add `--format json` to the checker, or `FORMAT=json` to the 
 
 ### Fix loop
 
-1. Run the checker.
+1. Run the checker. When the first pass reports 0 findings, change no file. Report "No finding" and stop.
 2. Fix each finding.
 3. Run the checker again.
 4. Stop at 0 findings or after 3 passes.

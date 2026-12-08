@@ -236,3 +236,14 @@ def test_eval_fixtures_equal_the_test_fixtures() -> None:
         twin = TEST_FIXTURES / fixture.name
         if twin.is_file():
             assert fixture.read_bytes() == twin.read_bytes(), fixture
+
+
+def test_fix_mode_uses_edit_and_changes_nothing_when_the_checker_is_clean() -> None:
+    loop = _text().split("### Fix loop", 1)[1].split("\n### ", 1)[0]
+    assert "use Edit for each change. Never use Write on an existing file" in _text()
+    assert "When the first pass reports 0 findings, change no file" in loop
+
+
+def test_session_rules_point_to_the_ste_skill() -> None:
+    writing = (PLUGIN / "rules/writing.md").read_text(encoding="utf-8")
+    assert "load the `ste` skill" in writing
