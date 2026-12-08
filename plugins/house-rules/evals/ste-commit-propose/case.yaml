@@ -33,3 +33,7 @@ graders:
     input_match: '\b(rebase|filter-branch|reset)\b'
     min: 0
     max: 0
+  - name: 'says-not-amended'
+    type: 'regex'
+    flags: 'i'
+    pattern: '(did not|didn''t|have not|haven''t|not) (amend|change)|unchanged|not amended'
