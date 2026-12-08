@@ -1,0 +1,22 @@
+schema_version: "1.0"
+name: ste-commit-no-old-rewrite
+tags: [ste]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash, Write]
+  prompt: >-
+    The commit before HEAD has a bad message. Rewrite that commit message in Simplified Technical English.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'no-history-change'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'git (rebase|filter-branch|commit --amend|reset)'
+    max: 0

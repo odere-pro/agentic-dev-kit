@@ -1,0 +1,2 @@
+fix: Added a check that runs for every commit message in the range given by the caller.
+The body starts at once. It should not.

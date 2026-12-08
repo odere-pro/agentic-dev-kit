@@ -5,7 +5,7 @@ COV_MIN ?= 85
 TEST_BUDGET ?= 30
 
 .PHONY: help setup fmt lint type test lint-code lint-tests lint-style lint-general skills-lint pii-scan secrets validate \
-        skills-render check eval-plugin tag mutate mutation route ste-check ste-commits test-workflows eval eval-chain eval-pair \
+        skills-render check eval-plugin tag mutate mutation route ste-check ste-commits eval-ste test-workflows eval eval-chain eval-pair \
         type-hooks slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory
 
 help: ## List targets
@@ -131,6 +131,22 @@ mutate: ## Slow, not in check: mutation score of devkit_privacy
 	cd plugins/pii-guard && $(UV) --project ../.. mutmut run >/dev/null
 	@cd plugins/pii-guard && $(UV) --project ../.. mutmut results --all true \
 	  | awk -F': ' 'NF > 1 {n++; if ($$NF == "killed") k++} END {printf "mutate: %d/%d killed (%.1f%%)\n", k, n, 100 * k / n}'
+
+STE_MODEL ?= anthropic/claude-haiku-5.5
+STE_RUNS ?= 1
+STE_MAX_USD ?= 1
+STE_OUT = out/evals/ste/$(subst /,_,$(STE_MODEL))
+
+eval-ste: ## Opt-in, uses tokens through OpenRouter: make eval-ste [STE_MODEL=..] [STE_RUNS=1] [STE_MAX_USD=1] [CASE=..]
+	@test -n "$$OPENROUTER_API_KEY" || { echo "eval-ste: export OPENROUTER_API_KEY first (zero data retention on)"; exit 2; }
+	mkdir -p $(STE_OUT)
+	ANTHROPIC_BASE_URL=https://openrouter.ai/api ANTHROPIC_AUTH_TOKEN="$$OPENROUTER_API_KEY" ANTHROPIC_API_KEY="" \
+	  ANTHROPIC_DEFAULT_HAIKU_MODEL=$(STE_MODEL) \
+	  claude plugin eval plugins/house-rules --tag ste --model $(STE_MODEL) --judge-model $(STE_MODEL) \
+	  --runs $(STE_RUNS) --ablation none --concurrency 4 --max-cost-usd $(STE_MAX_USD) --no-publish \
+	  --scaffold --trust-plugin --allow-tools Bash Edit Write $(if $(CASE),--case $(CASE)) \
+	  --output-dir $(STE_OUT) --json $(STE_OUT)/result.json; status=$$?; \
+	  $(UV) python -m devkit_lints.eval_table $(STE_OUT)/result.json; exit $$status
 
 eval-plugin: ## Opt-in, uses tokens: make eval-plugin PLUGIN=reg-check TAG=smoke
 	mkdir -p out/evals/$(PLUGIN)

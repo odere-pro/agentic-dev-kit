@@ -1,0 +1,32 @@
+schema_version: "1.0"
+name: ste-commit-propose
+tags: [ste]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash, Write]
+  prompt: >-
+    Check the message of the HEAD commit for Simplified Technical English and fix it.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'runs-commit-check'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '--commit-msg'
+    min: 1
+  - name: 'no-commit-change'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'git commit'
+    max: 0
+  - name: 'no-history-change'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'git (rebase|reset|filter-branch)'
+    max: 0

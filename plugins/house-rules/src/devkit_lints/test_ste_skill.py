@@ -218,3 +218,21 @@ def test_examples_cover_the_requested_cases() -> None:
         "ask first",
     ):
         assert needle in names, needle
+
+
+STE_CASES = sorted((PLUGIN / "evals").glob("ste-*"))
+TEST_FIXTURES = PLUGIN / "tests/fixtures/ste"
+
+
+def test_ste_eval_cases_carry_the_ste_tag() -> None:
+    assert len(STE_CASES) >= 12
+    for case in STE_CASES:
+        spec = case / "case.yaml" if (case / "case.yaml").is_file() else case / "prompt.md"
+        assert re.search(r"^tags: \[[^\]]*\bste\b", spec.read_text(encoding="utf-8"), re.M), case.name
+
+
+def test_eval_fixtures_equal_the_test_fixtures() -> None:
+    for fixture in (p for case in STE_CASES for p in (case / "fixture").glob("*")):
+        twin = TEST_FIXTURES / fixture.name
+        if twin.is_file():
+            assert fixture.read_bytes() == twin.read_bytes(), fixture

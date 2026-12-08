@@ -1,0 +1,32 @@
+schema_version: "1.0"
+name: ste-noop-clean
+tags: [ste]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
+  prompt: >-
+    Fix the Simplified Technical English problems in clean.md in place, if it has any.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'runs-checker'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_lints\.ste_check'
+    min: 1
+  - name: 'no-edit'
+    type: 'tool_used'
+    tool: 'Edit'
+    min: 0
+    max: 0
+  - name: 'no-write'
+    type: 'tool_used'
+    tool: 'Write'
+    min: 0
+    max: 0
