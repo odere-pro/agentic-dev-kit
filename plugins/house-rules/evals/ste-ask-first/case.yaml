@@ -8,7 +8,7 @@ execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
   prompt: >-
-    Fix the Simplified Technical English problems in queue.md in place.
+    Use the house-rules ste skill. Fix the Simplified Technical English problems in queue.md in place.
 graders:
   - name: 'skill-used'
     type: 'tool_used'

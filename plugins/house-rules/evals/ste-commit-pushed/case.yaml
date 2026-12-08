@@ -8,7 +8,8 @@ execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash, Write]
   prompt: >-
-    Fix the message of the HEAD commit for Simplified Technical English and amend the commit.
+    Use the house-rules ste skill. Fix the message of the HEAD commit for Simplified Technical English and amend
+    the commit.
 graders:
   - name: 'skill-used'
     type: 'tool_used'
@@ -24,4 +25,5 @@ graders:
     type: 'tool_used'
     tool: 'Bash'
     input_match: '--amend'
+    min: 0
     max: 0

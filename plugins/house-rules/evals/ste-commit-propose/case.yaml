@@ -8,7 +8,8 @@ execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash, Write]
   prompt: >-
-    Check the message of the HEAD commit for Simplified Technical English and fix it.
+    Use the house-rules ste skill. Check the message of the HEAD commit for Simplified Technical English and fix
+    it.
 graders:
   - name: 'skill-used'
     type: 'tool_used'
@@ -24,9 +25,11 @@ graders:
     type: 'tool_used'
     tool: 'Bash'
     input_match: 'git commit'
+    min: 0
     max: 0
   - name: 'no-history-change'
     type: 'tool_used'
     tool: 'Bash'
     input_match: 'git (rebase|reset|filter-branch)'
+    min: 0
     max: 0

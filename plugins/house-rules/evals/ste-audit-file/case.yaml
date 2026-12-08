@@ -8,8 +8,8 @@ execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Bash]
   prompt: >-
-    Audit faults.md in the working directory for Simplified Technical English. Report the findings only. Change no
-    file.
+    Use the house-rules ste skill. Audit draft.md in the working directory for Simplified Technical English.
+    Report the findings only. Change no file.
 graders:
   - name: 'skill-used'
     type: 'tool_used'

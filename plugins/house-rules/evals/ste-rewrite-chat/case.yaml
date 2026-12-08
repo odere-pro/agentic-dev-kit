@@ -8,8 +8,8 @@ execution:
   max_turns: 10
   allowed_tools: [Read, Glob, Grep, Skill]
   prompt: >-
-    Rewrite this error message in Simplified Technical English: "Oops! We couldn't save your file, e.g. because
-    the disk may be full." Do not edit any file.
+    Use the house-rules ste skill. Rewrite this error message in Simplified Technical English: "Oops! We couldn't
+    save your file, e.g. because the disk may be full." Do not edit any file.
 graders:
   - name: 'skill-used'
     type: 'tool_used'

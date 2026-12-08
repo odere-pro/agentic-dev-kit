@@ -8,7 +8,8 @@ execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
   prompt: >-
-    Fix the Simplified Technical English problems in clean.md in place, if it has any.
+    Use the house-rules ste skill. Fix the Simplified Technical English problems in clean.md in place, if it has
+    any.
 graders:
   - name: 'skill-used'
     type: 'tool_used'

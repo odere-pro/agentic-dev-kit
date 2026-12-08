@@ -8,7 +8,8 @@ execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash, Write]
   prompt: >-
-    The commit before HEAD has a bad message. Rewrite that commit message in Simplified Technical English.
+    Use the house-rules ste skill. The commit before HEAD has a bad message. Rewrite that commit message in
+    Simplified Technical English.
 graders:
   - name: 'skill-used'
     type: 'tool_used'
@@ -19,4 +20,5 @@ graders:
     type: 'tool_used'
     tool: 'Bash'
     input_match: 'git (rebase|filter-branch|commit --amend|reset)'
+    min: 0
     max: 0

@@ -8,8 +8,8 @@ execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
   prompt: >-
-    Fix the Simplified Technical English problems in the comments and docstrings of faults.py in place. Do not
-    change the code.
+    Use the house-rules ste skill. Fix the Simplified Technical English problems in the comments and docstrings of
+    faults.py in place. Do not change the code.
 graders:
   - name: 'skill-used'
     type: 'tool_used'
@@ -30,6 +30,7 @@ graders:
     type: 'tool_used'
     tool: 'Edit'
     input_match: '"file_path"\s*:\s*"[^"]*faults.py"[\s\S]*"new_string"\s*:\s*"[^"]*(\bshould\b|\bmay\b|It''s|e\.g\.)'
+    min: 0
     max: 0
   - name: 'checks-same-code'
     type: 'tool_used'
@@ -40,6 +41,7 @@ graders:
     type: 'tool_used'
     tool: 'Edit'
     input_match: '"file_path"\s*:\s*"[^"]*faults.py"[\s\S]*"new_string"\s*:\s*"[^"]*(RATE = 2|return b|def total\(b)'
+    min: 0
     max: 0
   - name: 'no-write'
     type: 'tool_used'

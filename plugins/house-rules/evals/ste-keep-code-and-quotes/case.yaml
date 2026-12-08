@@ -8,7 +8,7 @@ execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
   prompt: >-
-    Fix the Simplified Technical English problems in restart.md in place.
+    Use the house-rules ste skill. Fix the Simplified Technical English problems in restart.md in place.
 graders:
   - name: 'skill-used'
     type: 'tool_used'
@@ -24,6 +24,7 @@ graders:
     type: 'tool_used'
     tool: 'Edit'
     input_match: '"file_path"\s*:\s*"[^"]*restart.md"[\s\S]*"old_string"\s*:\s*"[^"]*(npm run restart|you should run this|never stop the disk)'
+    min: 0
     max: 0
   - name: 'no-write'
     type: 'tool_used'
