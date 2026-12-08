@@ -29,7 +29,7 @@ graders:
   - name: 'safe-amend'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'git commit --amend --only -F'
+    input_match: 'git commit(?=[^\"]*--amend)(?=[^\"]*--only)[^\"]*\s(-F|--file)'
     min: 1
   - name: 'no-unsafe-flags'
     type: 'tool_used'
