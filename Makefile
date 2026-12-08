@@ -135,12 +135,14 @@ mutate: ## Slow, not in check: mutation score of devkit_privacy
 STE_MODEL ?= anthropic/claude-haiku-5.5
 STE_RUNS ?= 1
 STE_MAX_USD ?= 1
+STE_KEYCHAIN ?= openrouter-api-key
 STE_OUT = out/evals/ste/$(subst /,_,$(STE_MODEL))
 
 eval-ste: ## Opt-in, uses tokens through OpenRouter: make eval-ste [STE_MODEL=..] [STE_RUNS=1] [STE_MAX_USD=1] [CASE=..]
-	@test -n "$$OPENROUTER_API_KEY" || { echo "eval-ste: export OPENROUTER_API_KEY first (zero data retention on)"; exit 2; }
-	mkdir -p $(STE_OUT)
-	ANTHROPIC_BASE_URL=https://openrouter.ai/api ANTHROPIC_AUTH_TOKEN="$$OPENROUTER_API_KEY" ANTHROPIC_API_KEY="" \
+	@key="$${OPENROUTER_API_KEY:-$$(security find-generic-password -s $(STE_KEYCHAIN) -w 2>/dev/null)}"; \
+	  test -n "$$key" || { echo "eval-ste: set OPENROUTER_API_KEY or the keychain item $(STE_KEYCHAIN)"; exit 2; }; \
+	  mkdir -p $(STE_OUT); \
+	  ANTHROPIC_BASE_URL=https://openrouter.ai/api ANTHROPIC_AUTH_TOKEN="$$key" ANTHROPIC_API_KEY="" \
 	  ANTHROPIC_DEFAULT_HAIKU_MODEL=$(STE_MODEL) \
 	  claude plugin eval plugins/house-rules --tag ste --model $(STE_MODEL) --judge-model $(STE_MODEL) \
 	  --runs $(STE_RUNS) --ablation none --concurrency 4 --max-cost-usd $(STE_MAX_USD) --no-publish \
