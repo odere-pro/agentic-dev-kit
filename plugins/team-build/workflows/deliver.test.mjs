@@ -1,0 +1,79 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  verdict, nextRound, cardFits, followUpAllowed, pushDecision, blockedEntry, PHASE_STEPS,
+} from './deliver.js'
+
+test('TB-03 phase has four steps in order', () => {
+  assert.deepEqual(PHASE_STEPS, ['design', 'implement', 'verify', 'push'])
+})
+
+test('TB-03 verdict passes only when every exit code is 0', () => {
+  assert.equal(verdict([0, 0, 0]), 'pass')
+  assert.equal(verdict([0, 1]), 'fail')
+})
+
+test('TB-03 verdict fails on empty or non-numeric exit codes', () => {
+  assert.equal(verdict([]), 'fail')
+  assert.equal(verdict(['0']), 'fail')
+  assert.equal(verdict(undefined), 'fail')
+})
+
+test('TB-04 failed task gets a fix round until two rounds are used', () => {
+  assert.deepEqual(nextRound({ round: 0, exitCodes: [1] }), { action: 'fix', round: 1 })
+  assert.deepEqual(nextRound({ round: 1, exitCodes: [2] }), { action: 'fix', round: 2 })
+})
+
+test('TB-04 failed task after two fix rounds is blocked', () => {
+  assert.deepEqual(nextRound({ round: 2, exitCodes: [1] }), { action: 'blocked', round: 2 })
+})
+
+test('TB-04 passing task is done at any round', () => {
+  assert.equal(nextRound({ round: 1, exitCodes: [0] }).action, 'done')
+})
+
+test('TB-04 follow-up needs a failed acceptance command', () => {
+  assert.equal(followUpAllowed([0, 0]), false)
+  assert.equal(followUpAllowed([0, 3]), true)
+  assert.equal(followUpAllowed([]), false)
+})
+
+test('TB-04 blocked entry names the task and the failed codes', () => {
+  const text = blockedEntry({ id: 'KIT-T4', exitCodes: [0, 1] })
+  assert.match(text, /KIT-T4/)
+  assert.match(text, /0, 1/)
+})
+
+test('TB-02 card of 40 lines fits and 41 lines does not', () => {
+  assert.equal(cardFits(Array(40).fill('x').join('\n')), true)
+  assert.equal(cardFits(Array(41).fill('x').join('\n')), false)
+})
+
+test('TB-05 push is refused without push true', () => {
+  const d = pushDecision({ push: false, remote: 'origin', scanCodes: [0, 0, 0] })
+  assert.equal(d.allowed, false)
+  assert.match(d.reason, /push/)
+})
+
+test('TB-05 push is refused without a remote', () => {
+  assert.equal(pushDecision({ push: true, remote: '', scanCodes: [0, 0, 0] }).allowed, false)
+})
+
+test('TB-05 a failed scan stops the push', () => {
+  const d = pushDecision({ push: true, remote: 'origin', scanCodes: [0, 1, 0] })
+  assert.equal(d.allowed, false)
+  assert.equal(d.ownerAsk, true)
+})
+
+test('TB-05 missing scans stop the push', () => {
+  assert.equal(pushDecision({ push: true, remote: 'origin', scanCodes: [0, 0] }).allowed, false)
+})
+
+test('TB-05 push runs when flag, remote and three scans are clean', () => {
+  assert.equal(pushDecision({ push: true, remote: 'origin', scanCodes: [0, 0, 0] }).allowed, true)
+})
+
+test('TB-06 only a failed push asks the owner', () => {
+  assert.equal(pushDecision({ push: false, remote: '', scanCodes: [] }).ownerAsk, false)
+  assert.equal(pushDecision({ push: true, remote: 'origin', scanCodes: [1, 0, 0] }).ownerAsk, true)
+})
