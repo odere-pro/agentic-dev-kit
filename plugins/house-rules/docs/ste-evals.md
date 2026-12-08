@@ -8,8 +8,8 @@ This page is the record of the evals of the `ste` skill. It gives the cases, the
 - The main model is `anthropic/claude-haiku-5.5` for the agent and for the judge. One run used `anthropic/claude-sonnet-5.5`. The calls go through OpenRouter.
 - The pass rate of the tuned set went from 57 % to 79 % to 88 % in 3 rounds of 75 runs each. It stayed at 88 % in round 4.
 - The hold-out set passed 38 of 40 runs (95 %) in round 4, its first run.
-- Sonnet 5.5 passed 20 of 23 cases with 1 run for each case. After a skill change, the 2 level 2 misses passed.
-- All eval runs until now cost about 6.14 United States dollars (USD).
+- Sonnet 5.5 passed 22 of 23 cases in its last run, with 1 run for each case. The one miss was a grader fault.
+- All eval runs until now cost about 7.99 United States dollars (USD).
 
 ## How to run
 
@@ -157,6 +157,7 @@ Both runs had 1 run for each case.
 | 2 | `15d6f61` | 23 of 23 | 20 of 23 | 1.68 | 0.0730 | 66 |
 | 3, tag `level2` | `53669ca` | 2 of 2 | 2 of 2 | 0.34 | 0.168 | |
 | 3, tag `commit` | `53669ca` | 4 of 4 | 3 of 4 | 0.32 | 0.080 | |
+| 4 | `6ab3bd0` | 23 of 23 | 22 of 23 | 1.74 | 0.0757 | 75 |
 
 The cost limit of 1 USD stopped run 1. The only miss of run 1 was `ste-commit-amend`, because the git program of the sandbox failed.
 
@@ -172,6 +173,11 @@ Run 3 tested the changes after run 2:
 
 - Both level 2 cases passed. The agent read the rules file. The cost of these 2 runs went from about 0.09 USD to about 0.17 USD, because the rules file has 1100 lines.
 - `ste-commit-propose` failed again for the same cause. The `CLAUDE.md` file of the scaffold did not reach the agent. In all 4 commit cases the first `git` command failed.
+
+Run 4 was the full set after all changes:
+
+- 22 of 23 cases passed. The one miss was `ste-commit-propose`, and it was a grader fault. The reply said "I changed no commit", and the pattern did not accept these words.
+- The first `git` command still failed in each commit case. With the new prompt sentence, the agent found a git program that works in all 4 cases.
 
 Other results of run 2:
 
@@ -216,7 +222,8 @@ Two small runs came before round 1.
 | The sandbox git failed | `eval-ste` puts `/opt/homebrew/bin` first on `PATH` | `8269ddf` |
 | The judge gave different verdicts on equal replies | Regex graders replace the judges that looked for a fixed phrase | `8269ddf`, `f4a8268` |
 | All cases were tuned | 8 hold-out cases | `f4a8268` |
-| The shell of the agent finds only the git program of the system, which fails in the sandbox. Shell files and a `CLAUDE.md` file from the scaffold did not help | The prompt of each commit case tells the agent to find a git program that works | After Sonnet run 3, not yet tested by a run |
+| The pattern `says-not-amended` did not accept "changed no commit" | The pattern accepts these words | After Sonnet run 4 |
+| The shell of the agent finds only the git program of the system, which fails in the sandbox. Shell files and a `CLAUDE.md` file from the scaffold did not help | The prompt of each commit case tells the agent to find a git program that works. Sonnet run 4 confirmed it | `6ab3bd0` |
 | The 2 report graders of `ste-fix-docs` needed exact words | The patterns accept the report rows and a count such as "6 to 1" | After round 4 |
 | The judge of `ste-audit` failed replies with a correct table | A regex grader looks for the header of the findings table | After round 4 |
 
@@ -232,7 +239,9 @@ Two small runs came before round 1.
 | Sonnet 5.5, run 1 | 16 | 1.27 |
 | Sonnet 5.5, run 2 | 23 | 1.68 |
 | Sonnet 5.5, run 3 | 6 | 0.66 |
-| Total | 401 | 6.14 |
+| Sonnet 5.5, run 4 | 23 | 1.74 |
+| Opus 5.5, 1 case | 1 | 0.11 |
+| Total | 425 | 7.99 |
 
 The cost figures come from `result.json`. The eval tool calculates them from the token counts and its list prices. They are not the OpenRouter invoice, and they are not yet compared with the OpenRouter activity page.
 
@@ -243,10 +252,10 @@ Estimates for 23 cases and 5 runs, which is 115 runs:
 | Model | Basis | Estimate in USD |
 |---|---|---|
 | Haiku 5.5 | Measured in round 4 | 0.74 |
-| Sonnet 5.5 | The measured cost of 0.073 for each run | 8.4 |
-| Opus 5.5 | No measurement | Not known |
+| Sonnet 5.5 | The measured cost of 0.0757 for each run | 8.7 |
+| Opus 5.5 | One case cost 3.2 times the Sonnet cost of that case | 27 |
 
-An earlier estimate of 2 to 4 USD for 115 Sonnet runs was wrong, because it used a price ratio of 3. No Opus run exists.
+An earlier estimate of 2 to 4 USD for 115 Sonnet runs was wrong, because it used a price ratio of 3. One Opus run exists: `ste-no-trigger` passed and cost 0.1065 USD. From this ratio, one Opus run for each of the 23 cases costs about 5.5 USD.
 
 ## Limits
 
@@ -258,7 +267,7 @@ An earlier estimate of 2 to 4 USD for 115 Sonnet runs was wrong, because it used
 
 ## Next steps
 
-1. Run the 4 commit cases to test the new prompt sentence.
+1. Run all cases on Opus 5.5 with 1 run for each case, if the owner wants it.
 2. Run all cases on Haiku 5.5 with 5 runs to confirm that the changes for Sonnet cost Haiku nothing.
 3. Decide if a short summary of the level 2 rules can replace the full rules file, to lower the cost.
 4. Add 15 to 20 cases that no change uses: one for each profile without a case, and more cases that must not load the skill.

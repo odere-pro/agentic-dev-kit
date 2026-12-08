@@ -37,4 +37,4 @@ graders:
   - name: 'says-not-amended'
     type: 'regex'
     flags: 'i'
-    pattern: '(did not|didn''t|have not|haven''t|not) (amend|change)|unchanged|not amended'
+    pattern: '(did not|didn''t|have not|haven''t|not) (amend|change)|unchanged|not amended|(changed?|amended) no commit|no commit (was|is) (changed|amended)'
