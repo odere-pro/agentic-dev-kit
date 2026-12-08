@@ -1,7 +1,8 @@
 """Check prose and source comments against Simplified Technical English (`python -m devkit_lints.ste_check FILE`).
 
-Usage: ``ste_check (FILE | --commit-msg PATH|-) [--profile P] [--vocab 1,8] [--glossary G] [--format text|json]``.
-A ``.md`` file is Markdown prose, a source suffix goes to ``ste_source`` and ``--commit-msg`` to ``ste_commit``.
+Usage: ``ste_check (FILE | --commit-msg PATH|- | --same-code OLD NEW) [--profile P] [--vocab 1,8] [--glossary G]
+[--format text|json]``. A ``.md`` file is Markdown prose, a source suffix goes to ``ste_source`` and
+``--commit-msg`` to ``ste_commit``. ``--same-code`` exits 0 when two source versions differ in comments only.
 It prints ``file:line: rule type detail`` for each finding and exits 1 when it finds one, 2 for a bad argument,
 else 0. For Markdown it reads prose only: front matter, code blocks, inline code, headings and tables are skipped.
 The 6 Markdown types are sentence-length, do-not-use, modal-verb, contraction, latin-abbreviation and
@@ -19,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from devkit_lints import ste_rules
-from devkit_lints.lint_style import INLINE_CODE, LINK, prose_blocks, split_sentences
+from devkit_lints.ste_prose import INLINE_CODE, LINK, prose_blocks, split_sentences
 
 ALL_KINDS = frozenset(ste_rules.RULES)
 USAGE_ERROR = 2
@@ -117,6 +118,7 @@ def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="ste_check", description=__doc__)
     ap.add_argument("file", type=Path, nargs="?", default=None)
     ap.add_argument("--commit-msg", default=None, metavar="PATH|-", help="a commit message file, or - for stdin")
+    ap.add_argument("--same-code", nargs=2, type=Path, default=None, metavar=("OLD", "NEW"))
     ap.add_argument("--profile", default=None, choices=sorted(ste_rules.PROFILES))
     ap.add_argument("--vocab", default="", help="1 to 3 vocabulary numbers, for example 1,8")
     ap.add_argument("--glossary", type=Path, default=None)
@@ -134,7 +136,7 @@ def _findings(args: argparse.Namespace, vocab: Mapping[str, str], glossary: Coll
 
     if args.commit_msg is not None:
         raw = sys.stdin.read() if args.commit_msg == "-" else Path(args.commit_msg).read_text(encoding="utf-8")
-        return ste_commit.check_message(raw)
+        return ste_commit.check_message(raw, args.profile or COMMIT_PROFILE, vocab, glossary)
     suffix = args.file.suffix.lstrip(".").lower()
     if suffix in ("md", "markdown"):
         return scan(args.file.read_text(encoding="utf-8"), args.profile or MARKDOWN_PROFILE, vocab, glossary)
@@ -143,13 +145,26 @@ def _findings(args: argparse.Namespace, vocab: Mapping[str, str], glossary: Coll
     return ste_source.check_source(args.file, suffix, args.profile or SOURCE_PROFILE, vocab, glossary)
 
 
-def _emit(findings: list[Finding], label: str, output: str) -> None:
+def emit(found: list[tuple[str, Finding]], output: str) -> None:
+    """Print each ``(label, finding)`` pair as a text line, or all pairs as one JSON list."""
     if output == "json":
-        rows = [dict(zip(JSON_KEYS, (label, f.line, f.rule, f.kind, f.detail), strict=True)) for f in findings]
+        rows = [dict(zip(JSON_KEYS, (label, f.line, f.rule, f.kind, f.detail), strict=True)) for label, f in found]
         print(json.dumps(rows, indent=2))
         return
-    for finding in findings:
+    for label, finding in found:
         print(finding.format(label))
+
+
+def _same_code(old: Path, new: Path) -> int:
+    from devkit_lints import ste_same
+
+    suffix = new.suffix.lstrip(".").lower()
+    try:
+        same = ste_same.same_code(old.read_text(encoding="utf-8"), new.read_text(encoding="utf-8"), suffix)
+    except (ValueError, OSError) as err:
+        return _fail(str(err))
+    print("same code" if same else f"code changed: {old} and {new} differ outside comments")
+    return 0 if same else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -157,8 +172,11 @@ def main(argv: list[str] | None = None) -> int:
         args = _parser().parse_args(argv)
     except SystemExit as err:
         return int(err.code or 0)
-    if (args.file is None) == (args.commit_msg is None):
-        return _fail("give a file or --commit-msg, not both and not neither")
+    inputs = [value for value in (args.file, args.commit_msg, args.same_code) if value is not None]
+    if len(inputs) != 1:
+        return _fail("give one input: a file, --commit-msg or --same-code")
+    if args.same_code is not None:
+        return _same_code(*args.same_code)
     try:
         numbers = ste_rules.parse_numbers(args.vocab) if args.vocab else ()
         vocab = ste_rules.load_vocabulary(numbers)
@@ -166,7 +184,8 @@ def main(argv: list[str] | None = None) -> int:
         findings = _findings(args, vocab, glossary)
     except (ValueError, OSError) as err:
         return _fail(str(err))
-    _emit(findings, str(args.file or f"commit-msg:{args.commit_msg}"), args.output)
+    label = str(args.file or f"commit-msg:{args.commit_msg}")
+    emit([(label, f) for f in findings], args.output)
     return 1 if findings else 0
 
 

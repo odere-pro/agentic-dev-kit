@@ -58,7 +58,7 @@ class Entry:
     trailing: bool
 
 
-def _normalise_suffix(suffix: str) -> str:
+def normalise_suffix(suffix: str) -> str:
     name = suffix.lower().lstrip(".")
     if name not in SUPPORTED_SUFFIXES:
         raise ValueError(f"unsupported suffix {suffix!r}; use one of {sorted(SUPPORTED_SUFFIXES)}")
@@ -90,7 +90,7 @@ def _balanced(prefix: str) -> bool:
     return all(prefix.count(q) % 2 == 0 for q in QUOTES)
 
 
-def _next_marker(line: str, pos: int, markers: tuple[str, ...]) -> tuple[int, str]:
+def next_marker(line: str, pos: int, markers: tuple[str, ...]) -> tuple[int, str]:
     best = (-1, "")
     for marker in markers:
         i = line.find(marker, pos)
@@ -112,7 +112,7 @@ def _scan_line(line: str, markers: tuple[str, ...], in_block: bool) -> tuple[lis
                 return texts, True
             in_block, pos = False, end + 2
             continue
-        start, marker = _next_marker(line, pos, markers)
+        start, marker = next_marker(line, pos, markers)
         if start < 0:
             break
         if marker == BLOCK_OPEN:
@@ -237,7 +237,7 @@ def check_source(
     ``suffix`` selects the comment syntax. Python source that does not parse raises ``ValueError``.
     Each comment line is read as its own item, so a finding keeps its real line.
     """
-    name = _normalise_suffix(suffix)
+    name = normalise_suffix(suffix)
     text = source.read_text(encoding="utf-8") if isinstance(source, Path) else source
     python = name == "py"
     entries = _python_entries(text) if python else _other_entries(text, FAMILIES[name])

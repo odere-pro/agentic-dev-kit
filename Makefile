@@ -49,12 +49,13 @@ test-workflows: ## Node tests of the team-build workflow (offline)
 route: ## Pick regulation documents: make route APP=<app>
 	$(UV) python -m devkit_regcheck route --app $(APP)
 
-ste-check: ## STE findings for one file: make ste-check FILE=<md|source> [PROFILE=<name>]
-	$(UV) python -m devkit_lints.ste_check $(FILE) $(if $(PROFILE),--profile $(PROFILE))
+ste-check: ## STE findings for one file: make ste-check FILE=<md|source> [PROFILE=<name>] [VOCAB=1,8] [FORMAT=json]
+	$(UV) python -m devkit_lints.ste_check $(FILE) $(if $(PROFILE),--profile $(PROFILE)) $(if $(VOCAB),--vocab $(VOCAB)) \
+	  $(if $(FORMAT),--format $(FORMAT))
 
 RANGE ?= main..HEAD
-ste-commits: ## STE findings for commit messages: make ste-commits [RANGE=main..HEAD]
-	$(UV) python -m devkit_lints.ste_commit --range $(RANGE)
+ste-commits: ## STE findings for commit messages: make ste-commits [RANGE=main..HEAD] [FORMAT=json]
+	$(UV) python -m devkit_lints.ste_commit --range $(RANGE) $(if $(FORMAT),--format $(FORMAT))
 
 eval: ## Eval one model: make eval APP=<app> TASK=<mod:fn> MODEL=<ref> MODELS=<models.yaml> (opt-in, uses tokens)
 	$(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --model $(MODEL) --models $(MODELS)

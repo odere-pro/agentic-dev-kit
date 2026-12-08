@@ -8,7 +8,16 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-REFERENCES = Path(__file__).parents[2] / "skills/ste/references"
+PACKAGED_REFERENCES = Path(__file__).parent / "ste_references"
+SOURCE_REFERENCES = Path(__file__).parents[2] / "skills/ste/references"
+
+
+def references_dir(packaged: Path, source: Path) -> Path:
+    """The vocabulary folder: the copy inside an installed wheel, else the plugin folder next to the source."""
+    return packaged if packaged.is_dir() else source
+
+
+REFERENCES = references_dir(PACKAGED_REFERENCES, SOURCE_REFERENCES)
 STEP_LIMIT = 20
 MAX_VOCABULARIES = 3
 VOCABULARY_COUNT = 8

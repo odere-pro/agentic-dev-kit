@@ -11,6 +11,7 @@ import argparse
 import re
 import subprocess
 import sys
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 
 from devkit_lints import ste_check
@@ -122,14 +123,19 @@ def _subject_findings(subject: str, second: str | None) -> list[Finding]:
     return out
 
 
-def check_message(text: str) -> list[Finding]:
-    """Findings for one commit message, in line order."""
+def check_message(
+    text: str,
+    profile: str = ste_check.COMMIT_PROFILE,
+    vocab: Mapping[str, str] | None = None,
+    glossary: Collection[str] = (),
+) -> list[Finding]:
+    """Findings for one commit message, in line order. The body uses ``profile``, ``vocab`` and ``glossary``."""
     lines = _clean_lines(text)
     if not lines:
         return []
     findings = _subject_findings(lines[0], lines[1].strip() if len(lines) > 1 else None)
     body = "\n".join(["", *_blank_trailers(lines)[1:]])
-    findings.extend(ste_check.scan(body, "commit-message"))
+    findings.extend(ste_check.scan(body, profile, vocab, glossary))
     return sorted(findings, key=lambda f: f.line)
 
 
@@ -143,37 +149,50 @@ def parse_log(raw: str) -> list[tuple[str, str]]:
     return out
 
 
+def labelled_findings(commits: list[tuple[str, str]]) -> list[tuple[str, Finding]]:
+    """Each finding of each ``(sha7, message)`` pair, with its ``sha7``."""
+    return [(sha, f) for sha, message in commits for f in check_message(message)]
+
+
 def format_findings(commits: list[tuple[str, str]]) -> list[str]:
     """One output line per finding of each ``(sha7, message)`` pair."""
-    return [f"{sha}:{f.line}: {f.rule} {f.kind} {f.detail}" for sha, message in commits for f in check_message(message)]
+    return [f.format(sha) for sha, f in labelled_findings(commits)]
 
 
 def read_log(revision_range: str) -> str:
     return subprocess.run(
-        ["git", "log", f"--format={LOG_FORMAT}", revision_range], capture_output=True, text=True, check=True
+        ["git", "log", "--no-merges", f"--format={LOG_FORMAT}", revision_range],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
 
 
-def check_range(revision_range: str) -> list[str]:
-    """Output lines for the commits in ``revision_range``."""
-    return format_findings(parse_log(read_log(revision_range)))
+def check_range(revision_range: str) -> list[tuple[str, Finding]]:
+    """Findings for the commits in ``revision_range``, each with its ``sha7``. Merge commits are skipped."""
+    return labelled_findings(parse_log(read_log(revision_range)))
+
+
+def _error_text(err: Exception) -> str:
+    stderr = getattr(err, "stderr", None)
+    return str(stderr).strip() if stderr else str(err)
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="ste_commit", description=__doc__)
     ap.add_argument("--range", required=True, dest="revision_range", help="a git range such as main..HEAD")
+    ap.add_argument("--format", default="text", choices=("text", "json"), dest="output")
     try:
         args = ap.parse_args(argv)
     except SystemExit as err:
         return int(err.code or 0)
     try:
-        lines = check_range(args.revision_range)
+        found = check_range(args.revision_range)
     except (subprocess.CalledProcessError, OSError) as err:
-        print(f"ste_commit: {err}", file=sys.stderr)
+        print(f"ste_commit: {_error_text(err)}", file=sys.stderr)
         return ste_check.USAGE_ERROR
-    for line in lines:
-        print(line)
-    return 1 if lines else 0
+    ste_check.emit(found, args.output)
+    return 1 if found else 0
 
 
 if __name__ == "__main__":
