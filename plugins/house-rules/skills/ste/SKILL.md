@@ -1,18 +1,19 @@
 ---
 name: ste
-description: "Write, rewrite or audit software documentation in Simplified Technical English (STE-SD) with the approved vocabulary of the document type. Use when asked to write, convert or check a design proposal, ADR, README, runbook, how-to guide, API reference, incident report, commit message, pull request, error message, UI text, code comment, ticket or agent instruction, or when the request names STE, controlled language or approved terms. Not for chat replies, marketing text, source code, SKILL.md files or prompt files."
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run python -m devkit_lints.ste_check*)
+description: "Write, rewrite, audit or fix software documentation in Simplified Technical English (STE-SD) with the approved vocabulary of the document type. Use when asked to write, convert or check a design proposal, ADR, README, runbook, how-to guide, API reference, incident report, commit message, pull request, error message, UI text, code comment, ticket or agent instruction, or when the request names STE, controlled language or approved terms. Also use it to review or fix files, code comments, docstrings and commit messages in place. Not for chat replies, marketing text, code tokens, SKILL.md files or prompt files."
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run python -m devkit_lints.ste_check*), Bash(make ste-check*), Bash(make ste-commits*), Bash(git log*), Bash(git show*), Bash(git diff*), Bash(git branch -r*), Bash(git commit --amend*)
 ---
 
 # ste
 
-Write text that a reader understands on the first read. Pick one mode, one profile and at most 3 vocabularies. Run the checker. End with the report.
+Write text that a reader understands on the first read. Pick one mode, one target, one profile and at most 3 vocabularies. Run the checker. End with the report.
 
 ## Files
 
 | Path | Content | Read when |
 |---|---|---|
 | `references/rules.md` | The full standard, rules SD-1.1 to SD-10.12 | The profile level is 2, or a rule ID needs its full text |
+| `references/examples.md` | Before and after pairs for each profile | Rewrite and Fix modes |
 | `references/vocabulary-<n>-<slug>.md` | One vocabulary, listed in the routing table | Step 3 selects it |
 
 ## Modes
@@ -20,12 +21,42 @@ Write text that a reader understands on the first read. Pick one mode, one profi
 | Mode | Use when | Output |
 |---|---|---|
 | **Write** | The request asks for new text | The new text, then the report |
-| **Rewrite** | The request gives text and asks for a conversion | A before and after table of each changed sentence, then the report |
-| **Audit** | The request gives text and asks for findings only | A findings table |
+| **Rewrite** | The request gives text in the chat and asks for a conversion | A before and after table of each changed sentence, then the report |
+| **Audit** | The request asks for findings only | A findings table |
+| **Fix** | The request names a file, a glob or a commit and asks for a change in place | The edited files, then the report |
 
-Existing text with "rewrite", "convert" or "apply" selects Rewrite. Existing text with "audit", "review" or "check" selects Audit. Every other request selects Write.
+Existing text with "rewrite", "convert" or "apply" selects Rewrite. A request with "audit", "review" or "check" selects Audit. A request with "fix", "apply to the file", "apply to the repo" or "clean up" and a path selects Fix. A path or a commit in the request makes Fix win over Rewrite. Every other request selects Write.
 
-Never change the supplied text in Audit mode.
+Never change the supplied text in Audit mode. Read `references/examples.md` in Rewrite and Fix modes.
+
+## Targets
+
+| Target | Input | Check | Fix |
+|---|---|---|---|
+| Docs | `*.md` paths or a glob | Run the checker, then write a findings table | Edit each sentence. Run the checker again |
+| Comments | Source paths | `make ste-check FILE=<file>` | Edit comment and docstring text only. Code tokens stay byte-identical |
+| Commits | `HEAD`, a range or a message file | `git log -1 --format=%B <rev>` into `uv run python -m devkit_lints.ste_check --commit-msg -`. For more than one commit, use `make ste-commits RANGE=<a>..<b>` | See the commit rule |
+
+For machine output, add `--format json` to the checker.
+
+### Commit rule
+
+1. By default, propose the new message in the chat and in a file. Change no commit.
+2. Amend only `HEAD`, only when the user asks for it in this message, and only when the commit is not on a remote branch. Check with `git branch -r --contains HEAD`.
+3. Never rewrite an older commit. List the proposed messages instead.
+
+### Fix loop
+
+1. Run the checker.
+2. Fix each finding.
+3. Run the checker again.
+4. Stop at 0 findings or after 3 passes.
+5. For comments, run `git diff` and confirm that only comment lines changed.
+6. Report the files changed, the findings before and after, and each sentence that you left, with the reason.
+
+### Batch
+
+When a request covers more than 20 files, audit all files first. Then fix in groups and write one summary for each group.
 
 ## Profiles
 
@@ -46,7 +77,7 @@ Each row sets the sentence limit in words. Level 1 applies the 10 core rules. Le
 | `ui-text` | 20 | 2 | Vocabulary terms only |
 | `code-comment` | 25 | 1 | State why, not what |
 | `ticket` | 25 | 1 | Summary, context, acceptance criteria as a *must* list |
-| `agent-instruction` | 20 | 2 | One instruction in each sentence. Condition first |
+| `agent-instruction` | 20 | 2 | For instruction text that the user gives. One instruction in each sentence. Condition first |
 
 A numbered step has 20 words or less in every profile. When the user states a level, use it. When no row matches, use `design-proposal` and say so in the report.
 
@@ -166,6 +197,6 @@ In Audit mode, write this findings table and no rewritten text. Rank wrong terms
 - Never edit a vocabulary file or the project glossary. Report term candidates only.
 - Never change a code block, code element, file path, URL, command, quotation or proper name.
 - Never change a fact, a number or a decision. When two readings give two rewrites, ask the user first.
-- Never apply this skill to SKILL.md files, agent files or prompt files.
+- Never edit a SKILL.md file, an agent file or a prompt file unless the user names the file. The `agent-instruction` profile applies to instruction text that the user gives.
 - When vocabulary 8 is loaded, never describe a model as a person. A model generates, selects and returns.
 - Never treat the terms of vocabulary 7 as legal definitions.
