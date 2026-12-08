@@ -1,7 +1,6 @@
 """Read `devkit.toml` from the project root. Standard library only, so hooks can use it.
 
-The legacy name `regkit.toml` is read when `devkit.toml` is missing. The project root is
-`CLAUDE_PROJECT_DIR` when Claude runs a hook, else the nearest folder upward that holds either file,
+The project root is `CLAUDE_PROJECT_DIR` when Claude runs a hook, else the nearest folder upward that holds the file,
 else the current folder. A missing file or table gives the defaults of the caller.
 """
 
@@ -13,14 +12,11 @@ from pathlib import Path
 from typing import Any
 
 FILE = "devkit.toml"
-LEGACY_FILE = "regkit.toml"
 
 
 def config_path(folder: Path) -> Path | None:
-    for name in (FILE, LEGACY_FILE):
-        if (folder / name).is_file():
-            return folder / name
-    return None
+    path = folder / FILE
+    return path if path.is_file() else None
 
 
 def project_root(start: Path | None = None) -> Path:
