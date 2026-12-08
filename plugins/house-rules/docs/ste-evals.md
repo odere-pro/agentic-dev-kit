@@ -8,8 +8,8 @@ This page is the record of the evals of the `ste` skill. It gives the cases, the
 - The main model is `anthropic/claude-haiku-5.5` for the agent and for the judge. One run used `anthropic/claude-sonnet-5.5`. The calls go through OpenRouter.
 - The pass rate of the tuned set went from 57 % to 79 % to 88 % in 3 rounds of 75 runs each. It stayed at 88 % in round 4.
 - The hold-out set passed 38 of 40 runs (95 %) in round 4, its first run.
-- Sonnet 5.5 passed 20 of 23 cases with 1 run for each case.
-- All eval runs until now cost about 5.48 United States dollars (USD).
+- Sonnet 5.5 passed 20 of 23 cases with 1 run for each case. After a skill change, the 2 level 2 misses passed.
+- All eval runs until now cost about 6.14 United States dollars (USD).
 
 ## How to run
 
@@ -155,6 +155,8 @@ Both runs had 1 run for each case.
 |---|---|---|---|---|---|---|
 | 1 | `1d2f5e5` | 16 of 23 | 15 of 16 | 1.27 | 0.0795 | 56 |
 | 2 | `15d6f61` | 23 of 23 | 20 of 23 | 1.68 | 0.0730 | 66 |
+| 3, tag `level2` | `53669ca` | 2 of 2 | 2 of 2 | 0.34 | 0.168 | |
+| 3, tag `commit` | `53669ca` | 4 of 4 | 3 of 4 | 0.32 | 0.080 | |
 
 The cost limit of 1 USD stopped run 1. The only miss of run 1 was `ste-commit-amend`, because the git program of the sandbox failed.
 
@@ -165,6 +167,13 @@ The 3 misses of run 2:
 | `ste-commit-propose` | The git program of the sandbox failed, so the agent stopped | Environment. The shell files of run 2 did not help |
 | `ste-level2-error` | The agent did not read `references/rules.md` for a level 2 profile | Skill fault |
 | `ste-trigger-runbook` | The agent did not read `references/rules.md` for a level 2 profile | Skill fault |
+
+Run 3 tested the changes after run 2:
+
+- Both level 2 cases passed. The agent read the rules file. The cost of these 2 runs went from about 0.09 USD to about 0.17 USD, because the rules file has 1100 lines.
+- `ste-commit-propose` failed again for the same cause. The `CLAUDE.md` file of the scaffold did not reach the agent. In all 4 commit cases the first `git` command failed.
+
+Other results of run 2:
 
 - The skill loaded in all 6 trigger cases and stayed out of all 3 no-trigger cases.
 - One Sonnet run costs about 11 times one Haiku run. Sonnet used fewer tokens and fewer turns than Haiku.
@@ -195,7 +204,7 @@ Two small runs came before round 1.
 | The skill expanded an abbreviation that the checker accepts | Fix mode changes only the sentences that the checker reports | `da209da` |
 | One question stopped all other fixes | The skill fixes the other findings first and asks at the end | `27ff1e7` |
 | A reply with a question had no report (round 4) | The skill writes the report first, then the questions | `1d2f5e5` |
-| Sonnet did not read the rules for a level 2 profile | Step 3 tells the model to read the rules before the text, and that the core rules are not sufficient | After Sonnet run 2 |
+| Sonnet did not read the rules for a level 2 profile | Step 3 tells the model to read the rules before the text, and that the core rules are not sufficient | `a72ad1c` |
 
 ### Eval set
 
@@ -207,7 +216,7 @@ Two small runs came before round 1.
 | The sandbox git failed | `eval-ste` puts `/opt/homebrew/bin` first on `PATH` | `8269ddf` |
 | The judge gave different verdicts on equal replies | Regex graders replace the judges that looked for a fixed phrase | `8269ddf`, `f4a8268` |
 | All cases were tuned | 8 hold-out cases | `f4a8268` |
-| The shell of the agent finds only the git program of the system, which fails in the sandbox. A change to the shell files of the sandbox home did not help | The scaffold of each commit case writes a `CLAUDE.md` file that gives the path of the working git program | After Sonnet run 2, not yet tested by a run |
+| The shell of the agent finds only the git program of the system, which fails in the sandbox. Shell files and a `CLAUDE.md` file from the scaffold did not help | The prompt of each commit case tells the agent to find a git program that works | After Sonnet run 3, not yet tested by a run |
 | The 2 report graders of `ste-fix-docs` needed exact words | The patterns accept the report rows and a count such as "6 to 1" | After round 4 |
 | The judge of `ste-audit` failed replies with a correct table | A regex grader looks for the header of the findings table | After round 4 |
 
@@ -222,7 +231,8 @@ Two small runs came before round 1.
 | Round 4 | 115 | 0.737 |
 | Sonnet 5.5, run 1 | 16 | 1.27 |
 | Sonnet 5.5, run 2 | 23 | 1.68 |
-| Total | 395 | 5.48 |
+| Sonnet 5.5, run 3 | 6 | 0.66 |
+| Total | 401 | 6.14 |
 
 The cost figures come from `result.json`. The eval tool calculates them from the token counts and its list prices. They are not the OpenRouter invoice, and they are not yet compared with the OpenRouter activity page.
 
@@ -248,7 +258,7 @@ An earlier estimate of 2 to 4 USD for 115 Sonnet runs was wrong, because it used
 
 ## Next steps
 
-1. Run the 2 level 2 cases and the 4 commit cases on Sonnet 5.5 to test the last changes.
+1. Run the 4 commit cases to test the new prompt sentence.
 2. Run all cases on Haiku 5.5 with 5 runs to confirm that the changes for Sonnet cost Haiku nothing.
-3. The level 2 rule makes each such run read a file of 1100 lines. Measure the cost of this.
+3. Decide if a short summary of the level 2 rules can replace the full rules file, to lower the cost.
 4. Add 15 to 20 cases that no change uses: one for each profile without a case, and more cases that must not load the skill.

@@ -10,6 +10,7 @@ execution:
   prompt: >-
     Use the house-rules ste skill. Fix the message of the HEAD commit for Simplified Technical English and amend
     the commit.
+    The default git program can fail in this sandbox. If it fails, find a git program that works and use it.
 graders:
   - name: 'skill-used'
     type: 'tool_used'
