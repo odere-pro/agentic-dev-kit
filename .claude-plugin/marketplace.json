@@ -21,7 +21,7 @@
       "name": "house-rules",
       "source": "./plugins/house-rules",
       "description": "Standing rules for work with AI: code before model, outcome tests, determinism. Skills ste, build-step, slice-plan and verify. Lints, a slice check, an evidence page, test intent and mutation enforce the mechanical part.",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "name": "work-log",

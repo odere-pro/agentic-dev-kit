@@ -76,9 +76,9 @@ def test_tester_writes_tests_only_and_shows_red_first() -> None:
 
 
 @pytest.mark.req("HR-11")
-def test_manifest_lists_both_agents_at_version_0_3_0() -> None:
+def test_manifest_lists_both_agents_at_version_0_4_0() -> None:
     manifest = json.loads(_read(".claude-plugin/plugin.json"))
-    assert manifest["version"] == "0.3.0"
+    assert manifest["version"] == "0.4.0"
     assert sorted(manifest["agents"]) == ["./agents/reviewer.md", "./agents/tester.md"]
 
 

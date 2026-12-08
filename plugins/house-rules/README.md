@@ -10,11 +10,38 @@ A SessionStart hook adds two rule files to the context. One says how to work: co
 
 | Name | Kind | Use |
 |---|---|---|
-| `ste` | skill | Write, rewrite or audit text in Simplified Technical English |
+| `ste` | skill | Write, rewrite, audit or fix text in Simplified Technical English. Fix mode edits docs, source comments or commit messages |
 | `build-step` | skill | Build one requirement: failing test first, smallest change, then `verify` |
 | `verify` | skill | Run the checks for the changed files and report each command with its tail |
 | `reviewer` | agent | Read a diff and return one JSON verdict. It never edits a file |
 | `tester` | agent | Write tests only, each with a requirement ID, red first |
+
+## The ste skill
+
+The `ste` skill has four modes. Write makes new text. Rewrite converts text that you paste in the chat. Audit lists findings and changes nothing. Fix edits files in place.
+
+Fix mode has three targets:
+
+| Target | Input | Checked by |
+|---|---|---|
+| Docs | Markdown files, or a glob of them | Prose rules of Markdown |
+| Comments | Source files with comments or docstrings | Comment and docstring rules. Code lines are skipped |
+| Commits | A git range, such as `main..HEAD` | Subject and body rules of commit messages |
+
+The checker picks its rules from the input. A `.md` file uses the Markdown rules. A source file uses the source rules. A commit message uses the commit rules.
+
+## The checker
+
+`ste_check` routes each input to its rule set. It prints one line for each finding, as `file:line: rule type detail`. Use `--format json` to get a list of findings for a script or a tool. Each item has `path`, `line`, `rule`, `kind` and `detail`.
+
+| Input | Command |
+|---|---|
+| Markdown file | `make ste-check FILE=docs/guide.md` |
+| Source file | `make ste-check FILE=src/app.py` |
+| Commit message from stdin | `ste_check --commit-msg -` |
+| Commits in a range | `make ste-commits RANGE=main..HEAD` |
+
+`make ste-commits` checks every commit in the range. Each finding line starts with the first seven characters of the commit ID.
 
 ## Needs
 

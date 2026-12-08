@@ -101,7 +101,8 @@ A chain is an ordered list of models in `models.yaml`, under `roles.<role>.chain
 |---|---|
 | `make check` | The one gate before every commit |
 | `make route APP=<app>` | Pick the regulation documents |
-| `make ste-check FILE=<md> PROFILE=<name>` | STE findings for one file |
+| `make ste-check FILE=<file> [PROFILE=<name>]` | STE findings for one file |
+| `make ste-commits [RANGE=<range>]` | STE findings for commit messages |
 | `make slice-check BASE=HEAD REPORT=1` | Size and requirement IDs of one slice |
 | `make evidence BASE=HEAD APP=<app>` | Evidence page for a change |
 | `make test-intent APP=<app>` | Test intent page of one app |

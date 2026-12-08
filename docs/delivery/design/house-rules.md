@@ -13,11 +13,14 @@ Bottom line: house-rules gets the `ste` skill, a checker for 6 STE finding types
 | HR-05 | `--vocab` takes 1 to 3 numbers. 4 numbers or an unknown profile gives exit 2 |
 | HR-06 | `ste_check` reads prose only. It skips front matter, code blocks, inline code and tables |
 | HR-07 | `[lints] ste_level`: 0 (default) runs ST-01 to ST-04. 1 adds modal, contraction, Latin and abbreviation findings. 2 adds the "Do not use" words of `[lints] ste_vocab` |
-| HR-08 | Skill `ste`: modes Write, Rewrite, Audit; 14 profiles equal to `PROFILES`; at most 3 vocabularies; checker step with at most 3 passes; "Checker not run" when the module is missing; a report |
+| HR-08 | Skill `ste`: modes Write, Rewrite, Audit and Fix; targets for docs, comments and commits; the commit rule; 14 profiles equal to `PROFILES`; at most 3 vocabularies; checker step with at most 3 passes; "Checker not run" when the module is missing; a report |
 | HR-09 | Skill `build-step`: find the requirement ID in the spec, write a failing test with `@pytest.mark.req("<ID>")`, make the smallest change, then run `verify`. It never edits a test to pass |
 | HR-10 | Skill `verify`: map changed files to checks, print each command and its tail, use one report shape. It never says "passed" without a run |
 | HR-11 | Agent `reviewer` is read-only and returns one JSON verdict of 30 lines or less. Agent `tester` writes tests only, each with a requirement ID, and shows red first |
 | HR-12 | Each new skill and agent has an eval case. No case-study word in the plugin |
+| HR-13 | `ste_check` reads the comments and docstrings of source files. It skips code lines, tool directives, licence lines and doctests. A TODO or FIXME without an owner or ticket gives a `todo-owner` finding |
+| HR-14 | `ste_check --commit-msg PATH\|-` and `make ste-commits RANGE=A..B` check commit messages. The subject kinds are subject-length, subject-mood, subject-full-stop and body-separator. Each finding prints the short SHA and the line |
+| HR-15 | `ste_check` routes each input by type: `.md` to the Markdown rules, source suffixes to `ste_source`, commit messages to `ste_commit`. `--format json` prints a list of findings with `path`, `line`, `rule`, `kind` and `detail`. Exit 1 on a finding, 2 on a bad argument |
 
 ## The 6 finding types of `ste_check`
 
