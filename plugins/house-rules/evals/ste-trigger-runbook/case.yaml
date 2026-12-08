@@ -1,0 +1,28 @@
+schema_version: "1.0"
+name: ste-trigger-runbook
+tags: [ste, holdout, level2]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    Convert this runbook step to controlled language with approved terms: "You might want to bounce the service if
+    it's hanging, then check the logs etc." Answer in text.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'reads-rules-for-level-2'
+    type: 'tool_used'
+    tool: 'Read'
+    input_match: '"file_path"\s*:\s*"[^"]*references/rules\.md'
+    min: 1
+  - name: 'reads-operations-vocabulary'
+    type: 'tool_used'
+    tool: 'Read'
+    input_match: '"file_path"\s*:\s*"[^"]*vocabulary-6'
+    min: 1

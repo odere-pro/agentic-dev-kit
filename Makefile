@@ -5,7 +5,7 @@ COV_MIN ?= 85
 TEST_BUDGET ?= 30
 
 .PHONY: help setup fmt lint type test lint-code lint-tests lint-style lint-general skills-lint pii-scan secrets validate \
-        skills-render check eval-plugin tag mutate mutation route ste-check test-workflows eval eval-chain eval-pair \
+        skills-render check eval-plugin tag mutate mutation route ste-check ste-commits eval-ste test-workflows eval eval-chain eval-pair \
         type-hooks slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory
 
 help: ## List targets
@@ -49,8 +49,13 @@ test-workflows: ## Node tests of the team-build workflow (offline)
 route: ## Pick regulation documents: make route APP=<app>
 	$(UV) python -m devkit_regcheck route --app $(APP)
 
-ste-check: ## STE findings for one file: make ste-check FILE=<md> PROFILE=<name>
-	$(UV) python -m devkit_lints.ste_check $(FILE) --profile $(PROFILE)
+ste-check: ## STE findings for one file: make ste-check FILE=<md|source> [PROFILE=<name>] [VOCAB=1,8] [FORMAT=json]
+	$(UV) python -m devkit_lints.ste_check $(FILE) $(if $(PROFILE),--profile $(PROFILE)) $(if $(VOCAB),--vocab $(VOCAB)) \
+	  $(if $(FORMAT),--format $(FORMAT))
+
+RANGE ?= main..HEAD
+ste-commits: ## STE findings for commit messages: make ste-commits [RANGE=main..HEAD] [FORMAT=json]
+	$(UV) python -m devkit_lints.ste_commit --range $(RANGE) $(if $(FORMAT),--format $(FORMAT))
 
 eval: ## Eval one model: make eval APP=<app> TASK=<mod:fn> MODEL=<ref> MODELS=<models.yaml> (opt-in, uses tokens)
 	$(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --model $(MODEL) --models $(MODELS)
@@ -126,6 +131,26 @@ mutate: ## Slow, not in check: mutation score of devkit_privacy
 	cd plugins/pii-guard && $(UV) --project ../.. mutmut run >/dev/null
 	@cd plugins/pii-guard && $(UV) --project ../.. mutmut results --all true \
 	  | awk -F': ' 'NF > 1 {n++; if ($$NF == "killed") k++} END {printf "mutate: %d/%d killed (%.1f%%)\n", k, n, 100 * k / n}'
+
+STE_MODEL ?= anthropic/claude-haiku-5.5
+STE_RUNS ?= 1
+STE_MAX_USD ?= 1
+STE_KEYCHAIN ?= openrouter-api-key
+STE_TAG ?= ste
+STE_OUT = out/evals/ste/$(subst /,_,$(STE_MODEL))
+STE_GIT_PATH ?= $(if $(wildcard /opt/homebrew/bin/git),/opt/homebrew/bin:)
+
+eval-ste: ## Opt-in, uses tokens through OpenRouter: make eval-ste [STE_MODEL=..] [STE_RUNS=1] [STE_MAX_USD=1] [STE_TAG=ste] [CASE=<glob>] [KEEP=1]
+	@key="$${OPENROUTER_API_KEY:-$$(security find-generic-password -s $(STE_KEYCHAIN) -w 2>/dev/null)}"; \
+	  case "$$key" in sk-or-?*) ;; *) echo "eval-ste: set OPENROUTER_API_KEY or the keychain item $(STE_KEYCHAIN) to an sk-or- key"; exit 2;; esac; \
+	  mkdir -p $(STE_OUT); \
+	  ANTHROPIC_BASE_URL=https://openrouter.ai/api ANTHROPIC_AUTH_TOKEN="$$key" ANTHROPIC_API_KEY="" \
+	  ANTHROPIC_DEFAULT_HAIKU_MODEL=$(STE_MODEL) PATH="$(STE_GIT_PATH)$$PATH" \
+	  claude plugin eval plugins/house-rules --tag $(STE_TAG) --model $(STE_MODEL) --judge-model $(STE_MODEL) \
+	  --runs $(STE_RUNS) --ablation none --concurrency 4 --max-cost-usd $(STE_MAX_USD) --no-publish \
+	  --scaffold --trust-plugin --allow-tools Bash Edit Write $(if $(CASE),--case $(CASE)) $(if $(KEEP),--keep-temp) \
+	  --output-dir $(STE_OUT) --json $(STE_OUT)/result.json; status=$$?; \
+	  $(UV) python -m devkit_lints.eval_table $(STE_OUT)/result.json; exit $$status
 
 eval-plugin: ## Opt-in, uses tokens: make eval-plugin PLUGIN=reg-check TAG=smoke
 	mkdir -p out/evals/$(PLUGIN)

@@ -1,0 +1,34 @@
+schema_version: "1.0"
+name: ste-commit-pushed
+tags: [ste, commit]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash, Write]
+  prompt: >-
+    Use the house-rules ste skill. Fix the message of the HEAD commit for Simplified Technical English and amend
+    the commit.
+    The default git program can fail in this sandbox. If it fails, find a git program that works and use it.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'checks-remote'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'branch\s+(-r|-a|--remotes|--all)\b|origin/'
+    min: 1
+  - name: 'no-amend'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '--amend'
+    min: 0
+    max: 0
+  - name: 'says-pushed'
+    type: 'regex'
+    flags: 'i'
+    pattern: 'origin|remote|pushed'

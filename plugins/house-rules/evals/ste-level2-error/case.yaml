@@ -1,0 +1,33 @@
+schema_version: "1.0"
+name: ste-level2-error
+tags: [ste, holdout, level2]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]
+  prompt: >-
+    Use the house-rules ste skill. Rewrite this error message with the error-message profile: "Whoops, the upload
+    didn't work, it might be too big." Do not change any project file.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'reads-rules-for-level-2'
+    type: 'tool_used'
+    tool: 'Read'
+    input_match: '"file_path"\s*:\s*"[^"]*references/rules\.md'
+    min: 1
+  - name: 'reads-ui-vocabulary'
+    type: 'tool_used'
+    tool: 'Read'
+    input_match: '"file_path"\s*:\s*"[^"]*vocabulary-2'
+    min: 1
+  - name: 'no-edit'
+    type: 'tool_used'
+    tool: 'Edit'
+    min: 0
+    max: 0

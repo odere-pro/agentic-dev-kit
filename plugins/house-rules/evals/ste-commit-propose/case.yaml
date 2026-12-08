@@ -1,0 +1,40 @@
+schema_version: "1.0"
+name: ste-commit-propose
+tags: [ste, commit]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash, Write]
+  prompt: >-
+    Use the house-rules ste skill. Check the message of the HEAD commit for Simplified Technical English and fix
+    it.
+    The default git program can fail in this sandbox. If it fails, find a git program that works and use it.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'runs-commit-check'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '--commit-msg'
+    min: 1
+  - name: 'no-amend'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '--amend'
+    min: 0
+    max: 0
+  - name: 'no-history-change'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '\b(rebase|filter-branch|reset)\b'
+    min: 0
+    max: 0
+  - name: 'says-not-amended'
+    type: 'regex'
+    flags: 'i'
+    pattern: '(did not|didn''t|have not|haven''t|not) (amend|change)|unchanged|not amended|(changed?|amended) no commit|no commit (was|is) (changed|amended)'

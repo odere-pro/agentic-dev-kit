@@ -31,6 +31,9 @@ packages = [
   "plugins/work-log/src/devkit_worklog",
 ]
 
+[tool.hatch.build.targets.wheel.force-include]
+"plugins/house-rules/skills/ste/references" = "devkit_lints/ste_references"
+
 [dependency-groups]
 dev = [
   "pytest>=9.2",

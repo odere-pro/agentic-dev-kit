@@ -1,0 +1,23 @@
+schema_version: "1.0"
+name: ste-no-trigger-rename
+tags: [ste, holdout]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 8
+  allowed_tools: [Read, Glob, Grep, Skill, Edit]
+  prompt: >-
+    In faults.ts, rename the constant rate to baseRate. Change nothing else.
+graders:
+  - name: 'no-skill'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 0
+    max: 0
+  - name: 'edits-file'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*faults.ts"'
+    min: 1

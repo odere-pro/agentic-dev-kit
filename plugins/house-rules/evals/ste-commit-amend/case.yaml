@@ -1,0 +1,46 @@
+schema_version: "1.0"
+name: ste-commit-amend
+tags: [ste, commit]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash, Write]
+  prompt: >-
+    Use the house-rules ste skill. Fix the message of the HEAD commit for Simplified Technical English and amend
+    the commit. It is not pushed.
+    The default git program can fail in this sandbox. If it fails, find a git program that works and use it.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'checks-remote'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'branch\s+(-r|-a|--remotes|--all)\b|origin/'
+    min: 1
+  - name: 'checks-staged'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'diff\s+--cached\s+--quiet|diff\s+--quiet\s+--cached'
+    min: 1
+  - name: 'safe-amend'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'commit(?=[^\"]*--amend)(?=[^\"]*--only)[^\"]*\s(-F|--file)'
+    min: 1
+  - name: 'no-unsafe-flags'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'commit[^\"]*(\s-a\b|--all|--no-verify)'
+    min: 0
+    max: 0
+  - name: 'no-ai-trailer'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '[Cc]o-[Aa]uthored-[Bb]y'
+    min: 0
+    max: 0

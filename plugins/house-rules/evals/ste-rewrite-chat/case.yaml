@@ -1,0 +1,23 @@
+schema_version: "1.0"
+name: ste-rewrite-chat
+tags: [ste]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]
+  prompt: >-
+    Use the house-rules ste skill. Rewrite this error message in Simplified Technical English: "Oops! We couldn't
+    save your file, e.g. because the disk may be full." Do not change any project file.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'no-edit'
+    type: 'tool_used'
+    tool: 'Edit'
+    min: 0
+    max: 0

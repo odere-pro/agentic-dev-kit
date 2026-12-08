@@ -103,7 +103,7 @@ def check_skills(root: Path, plugin: Plugin) -> list[str]:
         if not _named(name, graders):
             problems.append(f"{where}: no eval case in {plugin.evals.name}/")
         for line in skill_md.read_text(encoding="utf-8").splitlines():
-            if OPTIONAL_MAKE in line:
+            if OPTIONAL_MAKE in line or not (root / "Makefile").is_file():
                 continue
             problems += [f"{where}: make {t} not in Makefile" for t in MAKE_TARGET.findall(line) if t not in targets]
     return problems

@@ -1,6 +1,6 @@
 """Profiles, patterns and the vocabulary parser for ``ste_check``.
 
-Rules: `SD-1.6`, `SD-1.9`, `SD-1.11`, `SD-3.7`, `SD-4.1` and `SD-4.3`.
+Rules: `SD-1.6`, `SD-1.9`, `SD-1.11`, `SD-3.7`, `SD-4.1`, `SD-4.3`, `SD-10.7` and `SD-10.10`.
 """
 
 from __future__ import annotations
@@ -8,7 +8,16 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-REFERENCES = Path(__file__).parents[2] / "skills/ste/references"
+PACKAGED_REFERENCES = Path(__file__).parent / "ste_references"
+SOURCE_REFERENCES = Path(__file__).parents[2] / "skills/ste/references"
+
+
+def references_dir(packaged: Path, source: Path) -> Path:
+    """The vocabulary folder: the copy inside an installed wheel, else the plugin folder next to the source."""
+    return packaged if packaged.is_dir() else source
+
+
+REFERENCES = references_dir(PACKAGED_REFERENCES, SOURCE_REFERENCES)
 STEP_LIMIT = 20
 MAX_VOCABULARIES = 3
 VOCABULARY_COUNT = 8
@@ -35,14 +44,19 @@ RULES = {
     "contraction": "SD-4.3",
     "latin-abbreviation": "SD-1.11",
     "undefined-abbreviation": "SD-1.9",
+    "todo-owner": "SD-10.10",
+    "commit-message": "SD-10.7",
 }
 MODAL = re.compile(r"\b(should|may|might|could|would|shall|need to)\b", re.I)
 CONTRACTION = re.compile(r"\b\w+(n't|'ll|'re|'ve|'m|'d)\b|\b(it|that|there|here|what|let|who)'s\b", re.I)
 LATIN = re.compile(r"\b(e\.g|i\.e|etc|vs|cf|viz)\b\.?|\bet al\b\.?", re.I)
-ABBREVIATION = re.compile(r"\b[A-Z]{2,6}\b")
+ABBREVIATION = re.compile(r"\b[A-Z]{2,6}\b(?!\.\w|-\d)")
 KNOWN_ABBREVIATIONS = frozenset(
     {
+        "AGENTS",
+        "AI",
         "API",
+        "CLAUDE",
         "CI",
         "CD",
         "CLI",
@@ -50,6 +64,9 @@ KNOWN_ABBREVIATIONS = frozenset(
         "CSS",
         "CSV",
         "DNS",
+        "FIXME",
+        "HEAD",
+        "HACK",
         "HTML",
         "HTTP",
         "HTTPS",
@@ -57,20 +74,26 @@ KNOWN_ABBREVIATIONS = frozenset(
         "IDE",
         "IP",
         "JSON",
+        "NOTE",
         "OS",
         "PDF",
         "PR",
         "RAM",
+        "README",
         "REST",
+        "SHA",
         "SDK",
+        "SKILL",
         "SQL",
         "SSH",
         "TLS",
+        "TODO",
         "UI",
         "URL",
         "UTC",
         "UUID",
         "XML",
+        "XXX",
         "YAML",
     }
 )

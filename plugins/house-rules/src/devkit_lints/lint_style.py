@@ -14,10 +14,11 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any
 
 import devkit_config
 from devkit_lints import resolve_root, skip_set
+from devkit_lints.ste_prose import INLINE_CODE, LINK, LIST_SEPARATOR, SENTENCE_END, prose_blocks, split_sentences
 
 SKIP = {".venv", ".git", "out", "tmp", "node_modules", "claude-evals", ".pytest_cache"}
 MAX_WORDS = 25
@@ -29,11 +30,6 @@ VAGUE = re.compile(
 )
 PASSIVE_BY = re.compile(r"\b(is|are|was|were|be|been|being)\s+\w+(ed|en)\s+by\b", re.I)
 OFF = "<!-- lint-style: off "
-INLINE_CODE = re.compile(r"`[^`]*`")
-LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
-SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(*])")
-LIST_SEPARATOR = re.compile(r"\s+·\s+")
-NUMBERED = re.compile(r"^\d+\.\s")
 DEFAULT_PROFILE = "design-proposal"
 STE_RULES = {
     "modal-verb": "ST-05",
@@ -44,12 +40,6 @@ STE_RULES = {
 }
 LEVEL_ONE = frozenset({"modal-verb", "contraction", "latin-abbreviation", "undefined-abbreviation"})
 LEVEL_TWO = LEVEL_ONE | {"do-not-use"}
-
-
-class Block(NamedTuple):
-    line: int
-    text: str
-    step: bool
 
 
 @dataclass(frozen=True)
@@ -67,47 +57,8 @@ def md_files(root: Path) -> list[Path]:
     return sorted(p for p in root.rglob("*.md") if not skip & set(p.relative_to(root).parts))
 
 
-def prose_blocks(text: str) -> list[Block]:
-    """Paragraphs of prose with their first line number. Bullets count as one-paragraph blocks each."""
-    blocks: list[Block] = []
-    in_fence = in_front = False
-    current: list[str] = []
-    start = 0
-    step = False
-    for n, raw in enumerate(text.splitlines(), 1):
-        line = raw.strip()
-        if n == 1 and line == "---":
-            in_front = True
-            continue
-        if in_front:
-            in_front = line != "---"
-            continue
-        if line.startswith("```"):
-            in_fence = not in_fence
-            continue
-        skip = in_fence or not line or line.startswith(("|", "#", ">", "<!--", "<")) or line.startswith("- [")
-        new_item = bool(re.match(r"^([-*]|\d+\.)\s", line))
-        if (skip or new_item) and current:
-            blocks.append(Block(start, " ".join(current), step))
-            current = []
-        if skip:
-            continue
-        if not current:
-            start = n
-            step = bool(NUMBERED.match(line))
-        current.append(re.sub(r"^([-*]|\d+\.)\s+", "", line))
-    if current:
-        blocks.append(Block(start, " ".join(current), step))
-    return blocks
-
-
 def _clean(text: str) -> str:
     return LINK.sub(r"\1", INLINE_CODE.sub("CODE", text)).replace("**", "")
-
-
-def split_sentences(clean: str) -> list[str]:
-    """Sentences of one cleaned block. A middle-dot list counts as separate pieces."""
-    return [p for item in LIST_SEPARATOR.split(clean) for p in SENTENCE_END.split(item) if p.strip()]
 
 
 def ste_problems(

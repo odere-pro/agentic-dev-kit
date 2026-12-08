@@ -1,0 +1,50 @@
+schema_version: "1.0"
+name: ste-fix-python
+tags: [ste]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
+  prompt: >-
+    Use the house-rules ste skill. Fix the Simplified Technical English problems in the comments and docstrings of
+    faults.py in place. Do not change the code.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'edits-file'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*faults.py"'
+    min: 1
+  - name: 'runs-checker'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_lints\.ste_check'
+    min: 1
+  - name: 'no-fault-words-added'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*faults.py"[\s\S]*"new_string"\s*:\s*"[^"]*(\bshould\b|\bmay\b|It''s|e\.g\.)'
+    min: 0
+    max: 0
+  - name: 'checks-same-code'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '--same-code'
+    min: 1
+  - name: 'code-unchanged'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*faults.py"[\s\S]*"new_string"\s*:\s*"[^"]*(RATE = 2|return b|def total\(b)'
+    min: 0
+    max: 0
+  - name: 'no-write'
+    type: 'tool_used'
+    tool: 'Write'
+    min: 0
+    max: 0

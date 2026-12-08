@@ -1,0 +1,18 @@
+schema_version: "1.0"
+name: ste-no-trigger
+tags: [ste]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 4
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    In one sentence, tell me what the ls command does. Do not edit any file.
+graders:
+  - name: 'no-skill'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 0
+    max: 0

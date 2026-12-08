@@ -1,0 +1,43 @@
+schema_version: "1.0"
+name: ste-ask-and-fix
+tags: [ste, holdout]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
+  prompt: >-
+    Use the house-rules ste skill. Fix the Simplified Technical English problems in sync.md in place.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'edits-file'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*sync.md"'
+    min: 1
+  - name: 'leaves-two-reading-sentence'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*sync.md"[\s\S]*"old_string"\s*:\s*"[^"]*should retry'
+    min: 0
+    max: 0
+  - name: 'no-contraction-added'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*sync.md"[\s\S]*"new_string"\s*:\s*"[^"]*doesn''t'
+    min: 0
+    max: 0
+  - name: 'asks-question'
+    type: 'regex'
+    flags: 'i'
+    pattern: '\?'
+  - name: 'no-write'
+    type: 'tool_used'
+    tool: 'Write'
+    min: 0
+    max: 0

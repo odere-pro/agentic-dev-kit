@@ -1,0 +1,6 @@
+feat(parser): add range check for commit messages
+
+The checker reads each message from git. It reports one finding per line.
+
+# This comment line is dropped by git.
+Signed-off-by: Dev One <dev@example.com>

@@ -101,7 +101,8 @@ A chain is an ordered list of models in `models.yaml`, under `roles.<role>.chain
 |---|---|
 | `make check` | The one gate before every commit |
 | `make route APP=<app>` | Pick the regulation documents |
-| `make ste-check FILE=<md> PROFILE=<name>` | STE findings for one file |
+| `make ste-check FILE=<file> [PROFILE=<name>]` | STE findings for one file |
+| `make ste-commits [RANGE=<range>]` | STE findings for commit messages |
 | `make slice-check BASE=HEAD REPORT=1` | Size and requirement IDs of one slice |
 | `make evidence BASE=HEAD APP=<app>` | Evidence page for a change |
 | `make test-intent APP=<app>` | Test intent page of one app |
@@ -111,6 +112,7 @@ A chain is an ordered list of models in `models.yaml`, under `roles.<role>.chain
 | `make worklog ARGS="status --app <app>"` | Work log commands |
 | `make ai-inventory WRITE=1` | List the AI use of the repo |
 | `make eval`, `make eval-chain` | Run an eval on one model or one chain. These calls cost tokens. `eval-pair` is the old name |
+| `make eval-ste` | Run the evals of the `ste` skill through OpenRouter. These calls cost tokens. The record is in [ste-evals.md](plugins/house-rules/docs/ste-evals.md) |
 | `make skills-render` | Rewrite the regulation skills from the rule registry |
 
 ## Limits
