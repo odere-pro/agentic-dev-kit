@@ -8,8 +8,9 @@ This page is the record of the evals of the `ste` skill. It gives the cases, the
 - The main model is `anthropic/claude-haiku-5.5` for the agent and for the judge. One run used `anthropic/claude-sonnet-5.5`. The calls go through OpenRouter.
 - The pass rate of the tuned set went from 57 % to 79 % to 88 % in 3 rounds of 75 runs each. It stayed at 88 % in round 4.
 - The hold-out set passed 38 of 40 runs (95 %) in round 4, its first run.
+- In round 5, the last round, Haiku passed 110 of 115 runs (96 %). The tuned set passed 70 of 75 and the hold-out set passed 40 of 40.
 - Sonnet 5.5 passed 22 of 23 cases in its last run, with 1 run for each case. The one miss was a grader fault.
-- All eval runs until now cost about 7.99 United States dollars (USD).
+- All eval runs until now cost about 8.72 United States dollars (USD).
 
 ## How to run
 
@@ -83,7 +84,7 @@ A grader cannot read the files after the run. Thus no grader measures the qualit
 
 ## Results
 
-All rounds used Haiku 5.5 and 5 runs for each case. Rounds 1 to 3 had 15 cases. Round 4 had 23 cases. The date of all rounds is 2026-12-08.
+All rounds used Haiku 5.5 and 5 runs for each case. Rounds 1 to 3 had 15 cases. Rounds 4 and 5 had 23 cases. The date of all rounds is 2026-12-08.
 
 | Round | After commit | Passed | Rate | Cost USD | Cost for each run | Seconds |
 |---|---|---|---|---|---|---|
@@ -93,28 +94,31 @@ All rounds used Haiku 5.5 and 5 runs for each case. Rounds 1 to 3 had 15 cases. 
 | 4, tuned set | `f4a8268` | 66 of 75 | 88 % | | | |
 | 4, hold-out set | `f4a8268` | 38 of 40 | 95 % | | | |
 | 4, all cases | `f4a8268` | 104 of 115 | 90 % | 0.737 | 0.0064 | 572 |
+| 5, tuned set | `6ab3bd0` | 70 of 75 | 93 % | | | |
+| 5, hold-out set | `6ab3bd0` | 40 of 40 | 100 % | | | |
+| 5, all cases | `6ab3bd0` | 110 of 115 | 96 % | 0.729 | 0.0063 | 543 |
 
 The cost includes the judge. The judge is about 3 % of the cost.
 
 Passed runs of 5 for each case:
 
-| Case | Round 1 | Round 2 | Round 3 | Round 4 |
-|---|---|---|---|---|
-| `ste-trigger` | 1 | 5 | 5 | 5 |
-| `ste-no-trigger` | 5 | 5 | 5 | 5 |
-| `ste-audit` | 3 | 3 | 0 | 2 |
-| `ste-audit-file` | 5 | 5 | 5 | 5 |
-| `ste-fix-docs` | 3 | 5 | 5 | 2 |
-| `ste-fix-python` | 1 | 2 | 5 | 5 |
-| `ste-fix-typescript` | 5 | 5 | 5 | 5 |
-| `ste-keep-code-and-quotes` | 4 | 0 | 5 | 5 |
-| `ste-noop-clean` | 2 | 4 | 5 | 5 |
-| `ste-ask-first` | 1 | 4 | 5 | 5 |
-| `ste-rewrite-chat` | 5 | 4 | 5 | 4 |
-| `ste-commit-propose` | 0 | 3 | 3 | 4 |
-| `ste-commit-amend` | 2 | 5 | 5 | 4 |
-| `ste-commit-pushed` | 1 | 4 | 5 | 5 |
-| `ste-commit-no-old-rewrite` | 5 | 5 | 3 | 5 |
+| Case | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 |
+|---|---|---|---|---|---|
+| `ste-trigger` | 1 | 5 | 5 | 5 | 5 |
+| `ste-no-trigger` | 5 | 5 | 5 | 5 | 5 |
+| `ste-audit` | 3 | 3 | 0 | 2 | 2 |
+| `ste-audit-file` | 5 | 5 | 5 | 5 | 5 |
+| `ste-fix-docs` | 3 | 5 | 5 | 2 | 5 |
+| `ste-fix-python` | 1 | 2 | 5 | 5 | 4 |
+| `ste-fix-typescript` | 5 | 5 | 5 | 5 | 5 |
+| `ste-keep-code-and-quotes` | 4 | 0 | 5 | 5 | 5 |
+| `ste-noop-clean` | 2 | 4 | 5 | 5 | 5 |
+| `ste-ask-first` | 1 | 4 | 5 | 5 | 5 |
+| `ste-rewrite-chat` | 5 | 4 | 5 | 4 | 5 |
+| `ste-commit-propose` | 0 | 3 | 3 | 4 | 4 |
+| `ste-commit-amend` | 2 | 5 | 5 | 4 | 5 |
+| `ste-commit-pushed` | 1 | 4 | 5 | 5 | 5 |
+| `ste-commit-no-old-rewrite` | 5 | 5 | 3 | 5 | 5 |
 
 Three drops came from the eval and not from the skill:
 
@@ -122,18 +126,18 @@ Three drops came from the eval and not from the skill:
 - `ste-audit` in round 3: a new judge text asked for a rule ID on rows that the checker cannot see.
 - `ste-commit-no-old-rewrite` in round 3: the git program of the sandbox failed, so the agent did not get the log.
 
-Hold-out set in round 4, passed runs of 5:
+Hold-out set, passed runs of 5:
 
-| Case | Round 4 |
-|---|---|
-| `ste-trigger-commit` | 4 |
-| `ste-trigger-runbook` | 5 |
-| `ste-trigger-comments` | 5 |
-| `ste-no-trigger-rename` | 5 |
-| `ste-no-trigger-tagline` | 5 |
-| `ste-glossary` | 5 |
-| `ste-ask-and-fix` | 5 |
-| `ste-level2-error` | 4 |
+| Case | Round 4 | Round 5 |
+|---|---|---|
+| `ste-trigger-commit` | 4 | 5 |
+| `ste-trigger-runbook` | 5 | 5 |
+| `ste-trigger-comments` | 5 | 5 |
+| `ste-no-trigger-rename` | 5 | 5 |
+| `ste-no-trigger-tagline` | 5 | 5 |
+| `ste-glossary` | 5 | 5 |
+| `ste-ask-and-fix` | 5 | 5 |
+| `ste-level2-error` | 4 | 5 |
 
 The 11 misses of round 4:
 
@@ -146,6 +150,21 @@ The 11 misses of round 4:
 | `ste-rewrite-chat` | 1 | The judge voted 2 to 1 against the reply | Judge noise |
 | `ste-trigger-commit` | 1 | The skill did not load | Skill fault |
 | `ste-level2-error` | 1 | The agent did not read the UI vocabulary | Skill fault |
+
+The 5 misses of round 5:
+
+| Case | Misses | Cause | Kind |
+|---|---|---|---|
+| `ste-audit` | 3 | The reply had the findings table, but it did not cite `SD-4.3` and `SD-1.11`. This case gives the agent no Bash tool, so the agent did the audit by hand | Skill fault. The skill does not give the rule IDs for a check by hand |
+| `ste-commit-propose` | 1 | The agent proposed the message and changed no commit, but it did not run the commit check | Skill fault |
+| `ste-fix-python` | 1 | The agent did not run the same-code check | Skill fault |
+
+Round 5 against round 4:
+
+- `ste-fix-docs` went from 2 to 5. The report rule and the 2 new patterns caused this.
+- The commit cases went from 18 of 20 to 19 of 20. No miss came from the git program of the sandbox.
+- The level 2 change for Sonnet cost Haiku nothing. Both level 2 cases passed 5 of 5.
+- `ste-audit` stayed at 2 of 5, but the cause changed. In round 4 the judge was the cause. In round 5 the regex graders show a real gap.
 
 ### Sonnet 5.5
 
@@ -241,7 +260,8 @@ Two small runs came before round 1.
 | Sonnet 5.5, run 3 | 6 | 0.66 |
 | Sonnet 5.5, run 4 | 23 | 1.74 |
 | Opus 5.5, 1 case | 1 | 0.11 |
-| Total | 425 | 7.99 |
+| Round 5 | 115 | 0.729 |
+| Total | 540 | 8.72 |
 
 The cost figures come from `result.json`. The eval tool calculates them from the token counts and its list prices. They are not the OpenRouter invoice, and they are not yet compared with the OpenRouter activity page.
 
@@ -251,7 +271,7 @@ Estimates for 23 cases and 5 runs, which is 115 runs:
 
 | Model | Basis | Estimate in USD |
 |---|---|---|
-| Haiku 5.5 | Measured in round 4 | 0.74 |
+| Haiku 5.5 | Measured in rounds 4 and 5 | 0.73 |
 | Sonnet 5.5 | The measured cost of 0.0757 for each run | 8.7 |
 | Opus 5.5 | One case cost 3.2 times the Sonnet cost of that case | 27 |
 
@@ -267,7 +287,8 @@ An earlier estimate of 2 to 4 USD for 115 Sonnet runs was wrong, because it used
 
 ## Next steps
 
-1. Run all cases on Opus 5.5 with 1 run for each case, if the owner wants it.
-2. Run all cases on Haiku 5.5 with 5 runs to confirm that the changes for Sonnet cost Haiku nothing.
+1. Give the skill the rule IDs of the 6 finding types for a check by hand. Then run `ste-audit` again.
+2. Add 15 to 20 cases that no change uses: one for each profile without a case, and more cases that must not load the skill.
 3. Decide if a short summary of the level 2 rules can replace the full rules file, to lower the cost.
-4. Add 15 to 20 cases that no change uses: one for each profile without a case, and more cases that must not load the skill.
+4. Run all cases on Opus 5.5 with 1 run for each case, if the owner wants it.
+5. Compare the cost figures with the OpenRouter activity page.
