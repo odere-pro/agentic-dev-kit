@@ -185,7 +185,16 @@ The checker prints `file:line: rule type detail` for each finding. Exit 0 means 
 3. Stop at 0 findings or after at most 3 passes.
 4. After pass 3, list each remaining finding in the report with its reason.
 
-When the module `devkit_lints.ste_check` is missing or fails to start, check the 6 finding types by hand. Write "Checker not run" in the report. The 6 types are sentence length, "Do not use" words, modal verbs, contractions, Latin abbreviations and undefined abbreviations.
+When the module `devkit_lints.ste_check` is missing or fails to start, or when no tool can run it, check the 6 finding types by hand. Write "Checker not run" in the report. Cite the rule ID of each finding.
+
+| Finding type | Rule ID |
+|---|---|
+| Sentence length | (SD-4.1) |
+| "Do not use" word | (SD-1.6) |
+| Modal verb | (SD-3.7) |
+| Contraction | (SD-4.3) |
+| Latin abbreviation | (SD-1.11) |
+| Undefined abbreviation | (SD-1.9) |
 
 ### 7. Write the report
 

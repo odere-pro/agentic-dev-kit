@@ -228,6 +228,7 @@ Two small runs came before round 1.
 | The Python fix did not run the same-code check | The Fix loop tells when to copy the file and when to compare | `da209da` |
 | The skill expanded an abbreviation that the checker accepts | Fix mode changes only the sentences that the checker reports | `da209da` |
 | One question stopped all other fixes | The skill fixes the other findings first and asks at the end | `27ff1e7` |
+| An audit by hand cited no rule ID for the contraction and the Latin abbreviation (round 5) | Step 6 has a table of the 6 finding types with their rule IDs | After round 5, not yet tested by a run |
 | A reply with a question had no report (round 4) | The skill writes the report first, then the questions | `1d2f5e5` |
 | Sonnet did not read the rules for a level 2 profile | Step 3 tells the model to read the rules before the text, and that the core rules are not sufficient | `a72ad1c` |
 
@@ -287,7 +288,7 @@ An earlier estimate of 2 to 4 USD for 115 Sonnet runs was wrong, because it used
 
 ## Next steps
 
-1. Give the skill the rule IDs of the 6 finding types for a check by hand. Then run `ste-audit` again.
+1. Run `ste-audit` on Haiku 5.5 with 5 runs to test the table of rule IDs.
 2. Add 15 to 20 cases that no change uses: one for each profile without a case, and more cases that must not load the skill.
 3. Decide if a short summary of the level 2 rules can replace the full rules file, to lower the cost.
 4. Run all cases on Opus 5.5 with 1 run for each case, if the owner wants it.

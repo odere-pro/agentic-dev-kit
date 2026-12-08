@@ -294,3 +294,10 @@ def test_level_2_profiles_must_read_the_rules_before_the_text() -> None:
     text = _text()
     assert "For a level 2 profile, read `references/rules.md` before you write the text" in text
     assert "The 10 core rules are not sufficient for level 2" in text
+
+
+def test_the_check_by_hand_gives_a_rule_id_for_each_finding_type() -> None:
+    text = _text()
+    for rule in ("SD-4.1", "SD-1.6", "SD-3.7", "SD-4.3", "SD-1.11", "SD-1.9"):
+        assert f"({rule})" in text.split("check the 6 finding types by hand")[1].split("### 7.")[0]
+    assert "Cite the rule ID of each finding" in text
