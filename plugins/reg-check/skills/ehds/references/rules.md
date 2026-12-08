@@ -1,6 +1,6 @@
 # European Health Data Space: rules
 
-**Law:** Regulation (EU) 2025/327 (EHR system duties from 2029/2031).
+**Law:** Regulation (EU) 2025/327 (electronic health record (EHR) system duties from 2029/2031).
 
 **Sources:** [EHDS 2025/327, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng) · [European Commission EHDS page](https://health.ec.europa.eu/ehealth-digital-health-and-care/european-health-data-space-regulation-ehds_en)
 

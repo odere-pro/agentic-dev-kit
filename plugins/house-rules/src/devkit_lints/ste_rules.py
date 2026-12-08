@@ -50,10 +50,12 @@ RULES = {
 MODAL = re.compile(r"\b(should|may|might|could|would|shall|need to)\b", re.I)
 CONTRACTION = re.compile(r"\b\w+(n't|'ll|'re|'ve|'m|'d)\b|\b(it|that|there|here|what|let|who)'s\b", re.I)
 LATIN = re.compile(r"\b(e\.g|i\.e|etc|vs|cf|viz)\b\.?|\bet al\b\.?", re.I)
-ABBREVIATION = re.compile(r"\b[A-Z]{2,6}\b")
+ABBREVIATION = re.compile(r"\b[A-Z]{2,6}\b(?!\.\w|-\d)")
 KNOWN_ABBREVIATIONS = frozenset(
     {
+        "AGENTS",
         "API",
+        "CLAUDE",
         "CI",
         "CD",
         "CLI",
@@ -62,6 +64,7 @@ KNOWN_ABBREVIATIONS = frozenset(
         "CSV",
         "DNS",
         "FIXME",
+        "HEAD",
         "HACK",
         "HTML",
         "HTTP",
@@ -75,8 +78,11 @@ KNOWN_ABBREVIATIONS = frozenset(
         "PDF",
         "PR",
         "RAM",
+        "README",
         "REST",
+        "SHA",
         "SDK",
+        "SKILL",
         "SQL",
         "SSH",
         "TLS",

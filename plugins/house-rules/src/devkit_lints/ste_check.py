@@ -72,7 +72,8 @@ def _abbreviations(line: int, text: str, known: Collection[str], seen: set[str])
         if token in seen or token in known:
             continue
         seen.add(token)
-        defined = text[: m.start()].endswith("(") or text[m.end() :].startswith(" (")
+        after = text[m.end() :]
+        defined = (text[: m.start()].endswith("(") and after.startswith(")")) or after.startswith(" (")
         if not defined:
             out.append(Finding(line, "undefined-abbreviation", f"'{token}': write the full term, then '({token})'"))
     return out
