@@ -276,3 +276,9 @@ def test_fix_mode_keeps_known_abbreviations_tables_and_code_blocks() -> None:
     text = _text()
     assert "Do not expand an abbreviation that the checker accepts, such as API, CPU or JSON" in text
     assert "The checker skips tables and code blocks. In Fix mode, leave them unchanged" in text
+
+
+def test_fix_mode_fixes_the_rest_and_asks_all_questions_at_the_end() -> None:
+    text = _text()
+    assert "Fix every other finding first" in text
+    assert "Ask all questions together at the end of the reply" in text

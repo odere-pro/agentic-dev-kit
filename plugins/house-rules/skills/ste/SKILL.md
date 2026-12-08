@@ -36,6 +36,7 @@ Fix mode rules:
 - Do not expand an abbreviation that the checker accepts, such as API, CPU or JSON.
 - The checker skips tables and code blocks. In Fix mode, leave them unchanged.
 - When a modal verb in a sentence can mean *must* or *can*, ask the user. Leave that sentence unchanged until the user answers.
+- Fix every other finding first. Ask all questions together at the end of the reply.
 
 ## Targets
 

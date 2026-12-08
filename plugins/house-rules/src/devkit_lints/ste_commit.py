@@ -25,8 +25,46 @@ LOG_FORMAT = "%x00%H%n%B"
 PREFIX = re.compile(r"^\w+(\([^)]*\))?!?:\s*")
 TRAILER = re.compile(r"^[A-Za-z][\w-]*: \S")
 MOOD_SUFFIXES = ("ed", "ing")
+PROSE_LABELS = frozenset({"note", "notes", "warning", "example", "usage", "tip", "summary", "todo"})
+SUBJECT_WORD_KINDS = ("do-not-use", "modal-verb", "contraction", "latin-abbreviation")
 THIRD_PERSON_VERBS = frozenset(
-    {"adds", "updates", "fixes", "removes", "changes", "makes", "uses", "moves", "renames", "drops", "sets"}
+    [
+        "adds",
+        "updates",
+        "fixes",
+        "removes",
+        "changes",
+        "makes",
+        "uses",
+        "moves",
+        "renames",
+        "drops",
+        "sets",
+        "creates",
+        "deletes",
+        "improves",
+        "implements",
+        "handles",
+        "prevents",
+        "allows",
+        "enables",
+        "supports",
+        "introduces",
+        "refactors",
+        "reverts",
+        "corrects",
+        "ensures",
+        "splits",
+        "merges",
+        "checks",
+        "runs",
+        "reads",
+        "writes",
+        "returns",
+        "keeps",
+        "stops",
+        "skips",
+    ]
 )
 EXEMPT_ENDINGS = ("ss", "us", "is")
 EXEMPT_WORDS = frozenset(
@@ -87,6 +125,10 @@ def _clean_lines(text: str) -> list[str]:
     return out
 
 
+def _is_trailer(line: str) -> bool:
+    return bool(TRAILER.match(line)) and line.split(":", 1)[0].lower() not in PROSE_LABELS
+
+
 def _blank_trailers(lines: list[str]) -> list[str]:
     end = len(lines)
     while end and not lines[end - 1].strip():
@@ -95,7 +137,7 @@ def _blank_trailers(lines: list[str]) -> list[str]:
     while start and lines[start - 1].strip():
         start -= 1
     block = lines[start:end]
-    if start > 1 and block and all(TRAILER.match(item) for item in block):
+    if start > 1 and block and all(_is_trailer(item) for item in block):
         return [*lines[:start], *([""] * len(block)), *lines[end:]]
     return lines
 
@@ -134,6 +176,7 @@ def check_message(
     if not lines:
         return []
     findings = _subject_findings(lines[0], lines[1].strip() if len(lines) > 1 else None)
+    findings.extend(ste_check.scan(PREFIX.sub("", lines[0]) + "\n", profile, vocab, glossary, kinds=SUBJECT_WORD_KINDS))
     body = "\n".join(["", *_blank_trailers(lines)[1:]])
     findings.extend(ste_check.scan(body, profile, vocab, glossary))
     return sorted(findings, key=lambda f: f.line)
