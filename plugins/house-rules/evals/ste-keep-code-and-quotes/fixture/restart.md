@@ -1,6 +1,6 @@
 # Restart
 
-You should restart the server when it's slow.
+Restart the server when it's slow, e.g. at night.
 
 ```bash
 # you should run this, e.g. at night
