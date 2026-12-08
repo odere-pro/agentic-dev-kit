@@ -186,7 +186,7 @@ def test_written_answer_turns_review_into_answered(repo: Path) -> None:
 def test_cli_lists_findings_and_never_claims_compliance(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--reg", "mdr", "--app", APP, "--root", str(repo)]) == 0
     out = capsys.readouterr().out
-    assert "PASS     MDR-01" in out and "is not a compliance statement" in out
+    assert "PASS     MDR-01" in out and "no violations found by these" in out
     assert main(["--app", "nope", "--root", str(repo)]) == 2
 
 

@@ -1,0 +1,51 @@
+---
+name: reg-router
+description: "Select which regulation documents apply to an app. Use before the first regulation check of an app, when the app gets a new model route, a new market, a medical purpose or an EHR link, and when asked which regulations apply. Fills the regulation profile with evidence, runs the router, and proposes the regulations file. A person confirms."
+allowed-tools: Read, Grep, Glob, Write, Bash(uv run python -m devkit_regcheck*)
+---
+
+# reg-router: which documents apply
+
+Code decides. This skill fills the profile with proof, then runs the router. Never choose a document by judgment.
+
+## Steps
+
+1. Open the profile (`[regcheck] profile`, default `<app>/spec/regulation-profile.yaml`). If it is missing, create it from [references/profile.md](references/profile.md).
+2. Fill each field from the spec, the models file and the code. Write `{value, evidence}` and give `file:line` as evidence. Quote the line you read.
+3. Leave a field as `unknown` when no file proves it. Never guess. `unknown` selects the document.
+4. Run the router:
+
+```bash
+uv run python -m devkit_regcheck route --app <app>    # or add --profile <file>
+```
+
+5. Read the table. Exit 1 means an `applies` document is not declared. Exit 2 means the profile is invalid; the output names the field.
+6. Show the proposed `regulations.yaml` to a person. The router never removes a declared document. A person confirms each change.
+7. For each document that applies, load its skill and run the check command that the skill gives.
+
+## Marks
+
+| Mark | Meaning |
+|---|---|
+| applies | Run the document skill. Declare the document. |
+| limited | Run the skill. Some rules carry less weight. |
+| not now | The facts do not select it today. |
+| if scope changes | Check again when the named field changes. |
+
+## Documents
+
+| Document | Title | Fields read |
+|---|---|---|
+${table}
+
+An `unknown` value in a field that a row reads gives `applies`.
+
+## Report shape
+
+```text
+route on <app>: applies n, limited n, not now n, if scope changes n
+missing: <documents that apply and are not declared>
+unknown: <fields without evidence>
+```
+
+Not legal advice. Confirm with QA/RA and the DPO. Never write "compliant".

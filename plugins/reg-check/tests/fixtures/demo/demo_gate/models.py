@@ -7,7 +7,7 @@ import yaml
 
 def load(path: Path) -> dict[str, object]:
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    for name, route in data["routes"].items():
-        if not route.get("zdr"):
-            raise ValueError(f"route {name} has no zdr")
+    for route in data["routes"].values():
+        if not route.get("provider", route).get("zdr"):
+            raise ValueError("a route has no zdr")
     return dict(data)

@@ -1,12 +1,15 @@
 {
   "name": "reg-check",
-  "version": "0.2.0",
-  "description": "One skill per regulation: GDPR, Swedish patient data, MDR, AI Act, EHDS, NIS2. A code checker reports PASS, FAIL or REVIEW per rule, with file and line.",
+  "version": "0.3.0",
+  "description": "Twelve regulation documents, each a skill with a code checker: GDPR, Swedish patient data, audit and secrecy rules, MDR and device standards, AI Act, EHDS, NIS2, OWASP LLM. Rules have 4 severities. A router picks the documents. A person answers the review rules.",
   "license": "MIT",
   "dependencies": [
     "pii-guard"
   ],
   "author": {
     "name": "odere-pro"
-  }
+  },
+  "agents": [
+    "./agents/compliance-officer.md"
+  ]
 }

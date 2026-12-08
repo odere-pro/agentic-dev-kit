@@ -15,6 +15,7 @@ DEFAULTS: dict[str, object] = {
     "regulations": "{app}/spec/regulations.yaml",
     "requirements": "{app}/spec/2-requirements.md",
     "readme": "{app}/spec/README.md",
+    "profile": "{app}/spec/regulation-profile.yaml",
     "answers": "{app}/docs/reg-review.md",
     "app_src": "{app}/src",
     "eval_dir": "{app}/eval",
@@ -26,7 +27,15 @@ DEFAULTS: dict[str, object] = {
     "audit": "",
     "models": "",
     "models_loader": "",
+    "loader_paths": [],
+    "ai_inventory": "docs/ai-inventory.md",
+    "gateway_call": "gateway.run",
     "allowed_hosts": ["localhost", "127.0.0.1", "example.com", "example.se"],
+    "audit_fields": [],
+    "audit_call": "AuditWriter",
+    "lock_file": "",
+    "output_schema": "",
+    "hazards": [],
 }
 
 
@@ -57,3 +66,11 @@ class Config:
     def hosts(self) -> set[str]:
         raw = self.values["allowed_hosts"]
         return {str(h) for h in raw} if isinstance(raw, list) else set()
+
+    def strings(self, key: str) -> list[str]:
+        raw = self.values[key]
+        return [str(s) for s in raw] if isinstance(raw, list) else []
+
+    def tables(self, key: str) -> list[dict[str, object]]:
+        raw = self.values[key]
+        return [dict(row) for row in raw if isinstance(row, dict)] if isinstance(raw, list) else []

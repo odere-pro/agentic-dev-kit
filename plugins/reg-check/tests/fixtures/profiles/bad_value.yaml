@@ -1,0 +1,4 @@
+schema: regulation-profile
+version: 1
+fields:
+  model_route: {value: sometimes, evidence: "app/spec/README.md:3"}

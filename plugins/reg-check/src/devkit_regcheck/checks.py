@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib
 import io
 import re
 import tokenize
@@ -10,6 +9,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from devkit_regcheck.core import REG_IDS, Check, Ctx, Finding, declared_ids
+from devkit_regcheck.loader import load_models
 
 SKIP_DIRS = {".venv", ".git", "node_modules", "__pycache__", "out", "tmp", ".mypy_cache", ".ruff_cache", "vendor"}
 SKILLS_DIR = Path(__file__).resolve().parents[2] / "skills"
@@ -71,11 +71,29 @@ def requirements_text(ctx: Ctx) -> str:
     return reqs.read_text(encoding="utf-8") if reqs and reqs.is_file() else ""
 
 
+def iter_tests(ctx: Ctx) -> Iterator[Path]:
+    return (p for base in code_bases(ctx) for p in py_files(base, tests=True) if _is_test(p))
+
+
 def has_test(ctx: Ctx, req: str) -> bool:
     """True when a test file in the app or the code dirs carries ``req("<req>")``."""
     mark = re.compile(rf"""req\(\s*["']{re.escape(req)}["']""")
-    files = (p for base in code_bases(ctx) for p in py_files(base, tests=True) if _is_test(p))
-    return any(mark.search(p.read_text(encoding="utf-8", errors="ignore")) for p in files)
+    return any(mark.search(p.read_text(encoding="utf-8", errors="ignore")) for p in iter_tests(ctx))
+
+
+def prompt_files(ctx: Ctx) -> list[Path]:
+    return sorted(p for p in ctx.app_dir.rglob("*.md") if "prompts" in p.parent.relative_to(ctx.app_dir).parts)
+
+
+def prompts_versioned(rule: str) -> Check:
+    def check(ctx: Ctx) -> list[Finding]:
+        return [
+            Finding(rule, "FAIL", "prompt file without @vN in its name", ctx.rel(p))
+            for p in prompt_files(ctx)
+            if "@v" not in p.name
+        ]
+
+    return check
 
 
 def code_bases(ctx: Ctx) -> list[Path]:
@@ -89,6 +107,22 @@ def grep(ctx: Ctx, rule: str, files: Iterator[Path], pattern: re.Pattern[str], m
             if pattern.search(line):
                 out.append(Finding(rule, "FAIL", msg, f"{ctx.rel(p)}:{n}"))
     return out
+
+
+def key_unset(rule: str, key: str) -> Finding:
+    return Finding(rule, "FAIL", f"set [regcheck] {key} in devkit.toml", "devkit.toml")
+
+
+def schema_path(ctx: Ctx, rule: str) -> Path | Finding:
+    raw = ctx.cfg.text("output_schema")
+    if not raw:
+        return key_unset(rule, "output_schema")
+    path = ctx.root / raw
+    return path if path.is_file() else Finding(rule, "FAIL", f"schema file {raw} does not exist", raw)
+
+
+def schema_text(path: Path) -> str:
+    return code_text(path) if path.suffix == ".py" else path.read_text(encoding="utf-8")
 
 
 def _configured(ctx: Ctx, rule: str, key: str) -> Path | Finding:
@@ -144,21 +178,9 @@ def no_content_in_traces(rule: str) -> Check:
     return check
 
 
-def _load_models(ctx: Ctx, rule: str) -> list[Finding]:
-    models, loader = ctx.cfg.path("models"), ctx.cfg.text("models_loader")
-    if models is None or not loader:
-        return [Finding(rule, "FAIL", "set [regcheck] models and models_loader in devkit.toml", "devkit.toml")]
-    module, _, func = loader.partition(":")
-    try:
-        getattr(importlib.import_module(module), func)(models)
-    except Exception as exc:  # noqa: BLE001 - any loader error is a finding, not a crash
-        return [Finding(rule, "FAIL", f"{models.name}: {exc}", ctx.rel(models))]
-    return []
-
-
 def endpoints_policy(rule: str) -> Check:
     def check(ctx: Ctx) -> list[Finding]:
-        out = _load_models(ctx, rule)
+        out = load_models(ctx, rule)
         allowed = ctx.cfg.hosts()
         for p in py_files(ctx.app_dir):
             for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):

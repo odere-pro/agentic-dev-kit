@@ -1,0 +1,57 @@
+---
+name: hslf-fs
+description: "Check this repo for violations of HSLF-FS 2016:40 audit and access log rules. Use automatically before finishing any change to audit lines, access logs, who read which record, the fields of an audit event, or how an audit call is written around a read; also when asked whether a change is allowed under HSLF-FS 2016:40 audit and access log rules. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
+---
+
+# hslf-fs: HSLF-FS 2016:40 audit and access log rules
+
+**Applies when** an app lists `hslf-fs` in its regulations file (`[regcheck] regulations` in `devkit.toml`, default `<app>/spec/regulations.yaml`). If no app lists it, say so and stop.
+
+## Run
+
+Use `make regcheck REG=hslf-fs APP=<app>` if the Makefile has it. Else:
+
+```bash
+uv run python -m devkit_regcheck --reg hslf-fs --app <app>    # or --app all
+```
+
+## Steps
+
+1. Run the command. Every `FAIL` is a critical or high violation that code found. Fix it, or say why it is a false positive. A `WARN` is a medium or low finding: answer its `human:` line.
+2. Answer every `REVIEW` row from the files it names. Quote `file:line`. Write "unknown" when the files do not say.
+3. To close a `REVIEW` row, write the answer in the answers file (`[regcheck] answers`, default `<app>/docs/reg-review.md`) as `| ID | answer with file:line |`. The row then shows `ANSWERED`.
+4. For a change in this task, read [references/rules.md](references/rules.md). It shows what a violation looks like. Check the diff against each rule.
+5. For a strict gate, add `--strict`. One open `REVIEW` row then gives exit 1.
+6. Report in the shape below. Never write "compliant" or "approved". Write "no violations found by these N checks".
+
+## Rules
+
+| ID | Rule | Severity | Kind |
+|---|---|---|---|
+| HSLF-01 | Audit code writes each configured audit field | high | code |
+| HSLF-02 | The audit call sits in a finally block | high | code |
+| HSLF-03 | Audit fields include the model that answered | high | code |
+| HSLF-04 | Log follow-up has an owner and a rhythm | medium | review |
+| HSLF-05 | Audit lines are kept for the stated period | low | review |
+
+Code-checked: HSLF-01, HSLF-02, HSLF-03. Review-only: HSLF-04, HSLF-05.
+
+## Report shape
+
+```text
+hslf-fs on <app>: FAIL n, WARN n, REVIEW n, ANSWERED n, PASS n, SKIP n
+FAIL   <ID> <severity> <what> (<file:line>)  -> fix: <one line>
+WARN   <ID> <severity> <what> (<file:line>)  -> human: <answer>
+REVIEW <ID> <question> -> <answer with file:line, or unknown>
+```
+
+## Sample
+
+```text
+== <app>
+PASS     HSLF-01  Audit code writes each configured audit field
+regcheck: PASS n, REVIEW n; no violations found by these n checks.
+```
+
+Not legal advice. Confirm with QA/RA and the DPO before any real-data pilot.

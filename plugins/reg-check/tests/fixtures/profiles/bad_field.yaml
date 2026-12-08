@@ -1,0 +1,4 @@
+schema: regulation-profile
+version: 1
+fields:
+  shoe_size: {value: true, evidence: "app/spec/README.md:3"}

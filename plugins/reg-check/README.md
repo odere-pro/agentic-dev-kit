@@ -1,6 +1,6 @@
 # reg-check
 
-One skill per regulation: GDPR, Swedish patient data, MDR, AI Act, EHDS, NIS2. A code checker reports PASS, FAIL or REVIEW per rule, with file and line.
+One skill per regulation document, 12 in all, with a code checker. The checker reports PASS, FAIL, WARN or REVIEW per rule, with file and line. It never claims compliance.
 
 ## What it does
 
@@ -13,6 +13,31 @@ built_by: {PDL-01: REQ-10, AIA-04: REQ-10}
 ```
 
 The rule is SKIP with `not built yet: REQ-10` until a test carries `req("REQ-10")`. Then the rule runs as usual. A requirement id that is not in the requirements file is a FAIL. Only rules that look for code that must exist accept `built_by`: PDL-01, AIA-01, AIA-04, EHDS-01 and NIS2-01. These rules read code tokens only, so a comment or a docstring does not satisfy them.
+
+## Job skills and agent
+
+| Name | Use |
+|---|---|
+| `reg-router` | Fills the regulation profile and runs `route` to pick the documents. |
+| `compliance-review` | Runs every declared document and reports one table. |
+| `reg-review` | Answers the open `REVIEW` rows with `file:line`. |
+| `compliance-officer` | Agent. Reviews a diff and returns one report. It never edits a file. |
+
+## Drift check
+
+Run `uv run python -m devkit_regcheck drift --app <app>`. It reads the answers file. An answer is `STALE` when the file or line that it cites is gone. Add `#hash` to a citation to catch a changed line: `src/gate.py:42#1a2b3c4d`. Get the hash from `devkit_regcheck.drift.line_hash`. Exit 1 means at least one answer is stale.
+
+## Model chains
+
+Each role in the models file lists chains: `roles.<role>.chains."<n>": {models: [<ref>, ...]}`. A chain has one or more models. The rules check every model and route of every chain. They check the allowed host, a fixed model id, and zero retention with no data collection on cloud routes. A run-1 `pairs:` entry reads as a chain of two models.
+
+## AI inventory
+
+Run `uv run python -m devkit_regcheck.ai_inventory`. It checks the inventory page (`[regcheck] ai_inventory`) against the models file and the code. The page has one row per chain with its owner role, weights and data class. Add `--write` to refresh the page. Exit 1 means a finding. Exit 2 means a bad models file.
+
+## Exit codes
+
+Exit 0: no violation. Exit 1: a rule failed. Exit 2: a check cannot run, such as an import failure in the loader (status `ERROR`).
 
 ## Needs
 

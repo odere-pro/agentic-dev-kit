@@ -18,3 +18,5 @@ Article numbers are a working baseline (checked 2026-12-02); confirm with QA/RA.
 | GDPR-08 | Human decides | Art 22 | an output that sends, rejects or pages without a person |
 | GDPR-09 | DPIA before real data | Art 35 | real data planned without a DPIA gate |
 | GDPR-10 | Every model call goes through the gateway | Art 25, 28, 32 | a model provider imported outside the configured gateway file |
+| GDPR-11 | A non-local fallback route is zero-retention and denies data collection | Art 28, 44 | a fallback route off localhost whose `provider` lacks `zdr: true` or `data_collection: deny` |
+| GDPR-12 | Each route of a chain is on the allowed hosts | Art 28, 44 | a chain model whose route host is not in `allowed_hosts` |

@@ -1,0 +1,7 @@
+schema: regulation-profile
+version: 1
+app: app
+fields:
+  personal_data: {value: false}
+  health_data: {value: false, evidence: ""}
+  uses_model: {value: false, evidence: "app/spec/README.md:7"}

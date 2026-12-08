@@ -1,0 +1,30 @@
+# Regulation profile fields
+
+Bottom line: the profile has 9 closed fields. Each field is `{value, evidence}`. Evidence is `file:line`. A field without evidence counts as `unknown`.
+
+| Field | Values | Question |
+|---|---|---|
+| personal_data | true, false, unknown | Does the app handle data about a person? |
+| health_data | true, false, unknown | Does it handle data about health? |
+| sweden | true, false, unknown | Is the app used in Sweden? |
+| medical_purpose | true, false, unknown | Does the intended purpose name a diagnosis, test, urgency or treatment? |
+| uses_model | true, false, unknown | Does the app call an AI model? |
+| model_route | local_only, cloud_fallback, cloud_only, none, unknown | Where does the model run? |
+| user_type | clinician, patient, staff, unknown | Who uses the output? |
+| inside_ehr | true, false, unknown | Does the app run inside, or write to, an EHR? |
+| essential_supplier | true, false, unknown | Does the app supply an essential service? |
+| incident_signal | true, false, unknown | Does the app give an early signal of a cyber incident? |
+
+## Example
+
+```yaml
+schema: regulation-profile
+version: 1
+app: <app>
+fields:
+  uses_model: {value: true, evidence: "models.yaml:1"}
+  model_route: {value: cloud_fallback, evidence: "models.yaml:8"}
+  inside_ehr: {value: unknown}
+```
+
+Other keys give exit 2, and the output names the key.

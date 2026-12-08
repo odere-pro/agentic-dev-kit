@@ -1,14 +1,15 @@
 """Rule registry, findings and the runner. A rule is code-checked or review-only.
 
-Statuses: PASS, FAIL (a violation found by code), REVIEW (a person or Claude must answer from the
-cited files), ANSWERED (a review rule with a written answer), SKIP (nothing to check yet). Never "compliant".
+Statuses: PASS, FAIL (a critical or high violation found by code), WARN (a medium or low finding that a
+person answers), REVIEW (a person or Claude must answer from the cited files), ANSWERED (a review rule with a
+written answer), SKIP (nothing to check yet), ERROR (a check could not run; exit 2). Never "compliant".
 """
 
 from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 
@@ -16,8 +17,24 @@ import yaml
 
 from devkit_regcheck.config import Config
 
-Status = Literal["PASS", "FAIL", "REVIEW", "ANSWERED", "SKIP"]
-REG_IDS = ("gdpr", "pdl", "mdr", "ai-act", "ehds", "nis2")
+Status = Literal["PASS", "FAIL", "WARN", "REVIEW", "ANSWERED", "SKIP", "ERROR"]
+SEVERITIES = ("critical", "high", "medium", "low")
+FAIL_SEVERITIES = ("critical", "high")
+DEFAULT_HUMAN = "Confirm with QA/RA."
+REG_IDS = (
+    "gdpr",
+    "pdl",
+    "mdr",
+    "ai-act",
+    "ehds",
+    "nis2",
+    "hslf-fs",
+    "osl",
+    "iec-62304",
+    "iso-14971",
+    "iec-62366",
+    "owasp-llm",
+)
 ANSWER_ROW = re.compile(r"^\|\s*([A-Z0-9]+-\d+)\s*\|\s*(.+?)\s*\|", re.M)
 MIN_ANSWER = 20
 
@@ -28,6 +45,10 @@ class Finding:
     status: Status
     detail: str
     where: str = ""
+    severity: str = ""
+    why: str = ""
+    fix: str = ""
+    human: str = ""
 
 
 @dataclass(frozen=True)
@@ -68,13 +89,30 @@ Check = Callable[[Ctx], list[Finding]]
 
 @dataclass(frozen=True)
 class Rule:
-    """A rule with no `check` is review-only: a person or Claude answers `question` from the cited files."""
+    """A rule with no `check` is review-only: a person or Claude answers `question` from the cited files.
+
+    A code rule needs `why` (document and article) and `fix` (one action), or construction raises ValueError.
+    """
 
     id: str
     title: str
     source: str
     check: Check | None = None
     question: str = ""
+    severity: str = "high"
+    why: str = ""
+    fix: str = ""
+    human: str = ""
+
+    def __post_init__(self) -> None:
+        if self.severity not in SEVERITIES:
+            raise ValueError(f"{self.id}: severity must be one of {', '.join(SEVERITIES)}")
+        if self.check is not None and not (self.why and self.fix):
+            raise ValueError(f"{self.id}: a code rule needs why and fix")
+
+    @property
+    def blocks(self) -> bool:
+        return self.severity in FAIL_SEVERITIES
 
 
 def load_declared(cfg: Config, app: str) -> dict[str, object] | None:
@@ -105,7 +143,15 @@ def _review(rule: Rule, ctx: Ctx, written: dict[str, str]) -> Finding:
     if len(answer) >= MIN_ANSWER:
         where = ctx.cfg.path("answers", ctx.app)
         return Finding(rule.id, "ANSWERED", rule.question or rule.title, ctx.rel(where) if where else "")
-    return Finding(rule.id, "REVIEW", rule.question or rule.title)
+    return Finding(rule.id, "REVIEW", rule.question or rule.title, severity=rule.severity)
+
+
+def _graded(rule: Rule, found: Finding) -> Finding:
+    if found.status != "FAIL":
+        return found
+    status: Status = "FAIL" if rule.blocks else "WARN"
+    human = "" if rule.blocks else rule.human or rule.question or DEFAULT_HUMAN
+    return replace(found, status=status, severity=rule.severity, why=rule.why, fix=rule.fix, human=human)
 
 
 def run_rules(rules: list[Rule], ctx: Ctx) -> list[Finding]:
@@ -116,5 +162,5 @@ def run_rules(rules: list[Rule], ctx: Ctx) -> list[Finding]:
             out.append(_review(rule, ctx, written))
             continue
         found = rule.check(ctx)
-        out.extend(found or [Finding(rule.id, "PASS", rule.title)])
+        out.extend([_graded(rule, f) for f in found] or [Finding(rule.id, "PASS", rule.title)])
     return out

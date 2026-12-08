@@ -1,4 +1,6 @@
-"""Render each regulation skill from the rule registry, so the skill table and the code never drift.
+"""Render each regulation skill and the `reg-router` skill from the rule registry and the router table.
+
+The skill tables and the code never drift.
 
 `python -m devkit_regcheck.skills --write` rewrites `skills/<id>/SKILL.md`. A test fails when a file on
 disk differs from the rendered text. `references/rules.md` stays hand-written; the linter checks its ids.
@@ -12,16 +14,20 @@ from dataclasses import dataclass
 from pathlib import Path
 from string import Template
 
+from devkit_regcheck.router import TABLE
 from devkit_regcheck.rules import REGISTRY
 
 SKILLS = Path(__file__).resolve().parents[2] / "skills"
 TEMPLATE = Path(__file__).with_name("skill.md.tmpl")
+ROUTER_TEMPLATE = Path(__file__).with_name("router.md.tmpl")
+ROUTER = "reg-router"
 
 
 @dataclass(frozen=True)
 class Meta:
     title: str
     triggers: str
+    tools: tuple[str, ...] = ()
 
 
 META = {
@@ -44,6 +50,10 @@ META = {
         "EU AI Act",
         "AI output shown to people, labels on AI findings, human oversight, logging of AI use, eval sets and "
         "thresholds, model choice and heritage, or user-facing limits",
+        (
+            "`uv run python -m devkit_regcheck.ai_inventory` checks the AI inventory page: one row per model "
+            "chain with its owner role, and every gateway call site. Add `--write` to refresh the page.",
+        ),
     ),
     "ehds": Meta(
         "European Health Data Space",
@@ -54,17 +64,48 @@ META = {
         "fallbacks and outages, secrets and keys, suppliers (models, endpoints, packages), incident alerts, "
         "or the hand-off from an alert to the incident process",
     ),
+    "hslf-fs": Meta(
+        "HSLF-FS 2016:40 audit and access log rules",
+        "audit lines, access logs, who read which record, the fields of an audit event, or how an audit call "
+        "is written around a read",
+    ),
+    "osl": Meta(
+        "Swedish secrecy law (OSL)",
+        "traces, error messages, logs or exceptions that could carry record text, or suppliers that see record text",
+    ),
+    "iec-62304": Meta(
+        "IEC 62304 software life cycle",
+        "model ids, model chains, dependency or lock files, prompt file names and versions, or software safety class",
+    ),
+    "iso-14971": Meta(
+        "ISO 14971 risk management",
+        "hazard lists, risk controls, the tests that prove a control, or a change to a model or prompt that could "
+        "add a hazard",
+    ),
+    "iec-62366": Meta(
+        "IEC 62366-1 usability",
+        "the output schema, what the user sees next to an AI finding, UI wording, status labels, or user tests",
+    ),
+    "owasp-llm": Meta(
+        "OWASP Top 10 for LLM applications",
+        "model calls, tools or functions given to a model, output schemas, prompt files, injection test cases, "
+        "or keys near prompts",
+    ),
 }
+
+
+def _tools(meta: Meta) -> str:
+    return "## Tools\n\n" + "\n".join(f"- {t}" for t in meta.tools) + "\n\n" if meta.tools else ""
 
 
 def render(reg: str) -> str:
     meta, rules = META[reg], REGISTRY[reg]
     desc = (
         f"Check this repo for violations of {meta.title}. Use automatically before finishing any change to "
-        f"{meta.triggers}; also when asked whether a change is allowed under {meta.title}. Reports PASS, FAIL or "
+        f"{meta.triggers}; also when asked whether a change is allowed under {meta.title}. Reports PASS, FAIL, WARN or "
         "REVIEW per rule with file and line, and never claims compliance."
     )
-    table = "\n".join(f"| {r.id} | {r.title} | {'code' if r.check else 'review'} |" for r in rules)
+    table = "\n".join(f"| {r.id} | {r.title} | {r.severity} | {'code' if r.check else 'review'} |" for r in rules)
     code = ", ".join(r.id for r in rules if r.check) or "none"
     review = ", ".join(r.id for r in rules if not r.check) or "none"
     first = rules[0].id
@@ -75,13 +116,28 @@ def render(reg: str) -> str:
         table=table,
         code=code,
         review=review,
+        tools=_tools(meta),
         first=first,
         first_title=rules[0].title,
     )
 
 
-def stale() -> list[str]:
+def render_router() -> str:
+    lines = []
+    for row in TABLE:
+        title = META[row.doc].title if row.label == row.doc else "GDPR processor and transfer rules"
+        lines.append(f"| {row.label} | {title} | {', '.join((*row.reads, *row.then))} |")
+    return Template(ROUTER_TEMPLATE.read_text(encoding="utf-8")).substitute(table="\n".join(lines))
+
+
+def stale_regs() -> list[str]:
     return [reg for reg in REGISTRY if (SKILLS / reg / "SKILL.md").read_text(encoding="utf-8") != render(reg)]
+
+
+def stale() -> list[str]:
+    path = SKILLS / ROUTER / "SKILL.md"
+    drift = path.read_text(encoding="utf-8") != render_router() if path.is_file() else True
+    return [*stale_regs(), *([ROUTER] if drift else [])]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -91,6 +147,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.write:
         for reg in REGISTRY:
             (SKILLS / reg / "SKILL.md").write_text(render(reg), encoding="utf-8")
+        (SKILLS / ROUTER).mkdir(exist_ok=True)
+        (SKILLS / ROUTER / "SKILL.md").write_text(render_router(), encoding="utf-8")
     drift = stale()
     print(f"reg skills: {len(drift)} out of date{': ' + ', '.join(drift) if drift else ''}")
     return 1 if drift else 0

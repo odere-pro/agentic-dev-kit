@@ -1,6 +1,6 @@
 ---
 name: pdl
-description: "Check this repo for violations of Swedish patient data rules. Use automatically before finishing any change to code or specs that read patient records, write audit or access logs, define who can see what, or store prompts and traces of patient text; also when asked whether a change is allowed under Swedish patient data rules. Reports PASS, FAIL or REVIEW per rule with file and line, and never claims compliance."
+description: "Check this repo for violations of Swedish patient data rules. Use automatically before finishing any change to code or specs that read patient records, write audit or access logs, define who can see what, or store prompts and traces of patient text; also when asked whether a change is allowed under Swedish patient data rules. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 
@@ -18,28 +18,30 @@ uv run python -m devkit_regcheck --reg pdl --app <app>    # or --app all
 
 ## Steps
 
-1. Run the command. Every `FAIL` is a violation that code found. Fix it, or say why it is a false positive.
+1. Run the command. Every `FAIL` is a critical or high violation that code found. Fix it, or say why it is a false positive. A `WARN` is a medium or low finding: answer its `human:` line.
 2. Answer every `REVIEW` row from the files it names. Quote `file:line`. Write "unknown" when the files do not say.
 3. To close a `REVIEW` row, write the answer in the answers file (`[regcheck] answers`, default `<app>/docs/reg-review.md`) as `| ID | answer with file:line |`. The row then shows `ANSWERED`.
 4. For a change in this task, read [references/rules.md](references/rules.md). It shows what a violation looks like. Check the diff against each rule.
-5. Report in the shape below. Never write "compliant" or "approved". Write "no violations found by these N checks".
+5. For a strict gate, add `--strict`. One open `REVIEW` row then gives exit 1.
+6. Report in the shape below. Never write "compliant" or "approved". Write "no violations found by these N checks".
 
 ## Rules
 
-| ID | Rule | Kind |
-|---|---|---|
-| PDL-01 | Audit line per check that reads patient data | code |
-| PDL-02 | Audit fields allow log follow-up (user, subject_ref) | code |
-| PDL-03 | Prompts and traces stay confidential | code |
-| PDL-04 | Access follows the user's care relationship | review |
+| ID | Rule | Severity | Kind |
+|---|---|---|---|
+| PDL-01 | Audit line per check that reads patient data | high | code |
+| PDL-02 | Audit fields allow log follow-up (user, subject_ref) | high | code |
+| PDL-03 | Prompts and traces stay confidential | high | code |
+| PDL-04 | Access follows the user's care relationship | high | review |
 
 Code-checked: PDL-01, PDL-02, PDL-03. Review-only: PDL-04.
 
 ## Report shape
 
 ```text
-pdl on <app>: FAIL n, REVIEW n, ANSWERED n, PASS n, SKIP n
-FAIL   <ID> <what> (<file:line>)  -> fix: <one line>
+pdl on <app>: FAIL n, WARN n, REVIEW n, ANSWERED n, PASS n, SKIP n
+FAIL   <ID> <severity> <what> (<file:line>)  -> fix: <one line>
+WARN   <ID> <severity> <what> (<file:line>)  -> human: <answer>
 REVIEW <ID> <question> -> <answer with file:line, or unknown>
 ```
 
@@ -48,7 +50,7 @@ REVIEW <ID> <question> -> <answer with file:line, or unknown>
 ```text
 == <app>
 PASS     PDL-01  Audit line per check that reads patient data
-regcheck: PASS n, REVIEW n. No violations found by these checks is not a compliance statement.
+regcheck: PASS n, REVIEW n; no violations found by these n checks.
 ```
 
 Not legal advice. Confirm with QA/RA and the DPO before any real-data pilot.

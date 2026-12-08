@@ -1,0 +1,13 @@
+schema: regulation-profile
+version: 1
+app: app
+fields:
+  personal_data: {value: true, evidence: "app/spec/README.md:3"}
+  health_data: {value: true, evidence: "app/spec/README.md:3"}
+  sweden: {value: true, evidence: "app/spec/README.md:3"}
+  medical_purpose: {value: false, evidence: "app/spec/regulations.yaml:4"}
+  uses_model: {value: true, evidence: "models.yaml:1"}
+  model_route: {value: cloud_fallback, evidence: "models.yaml:8"}
+  user_type: {value: clinician, evidence: "app/spec/README.md:3"}
+  inside_ehr: {value: true, evidence: "app/spec/README.md:3"}
+  essential_supplier: {value: true, evidence: "app/spec/README.md:3"}

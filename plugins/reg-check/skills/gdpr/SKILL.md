@@ -1,6 +1,6 @@
 ---
 name: gdpr
-description: "Check this repo for violations of GDPR. Use automatically before finishing any change to code, data, prompts, logs, traces, config or specs that touch personal or health data, a model call, an endpoint, a log line, synthetic data, or a release with real data; also when asked whether a change is allowed under GDPR. Reports PASS, FAIL or REVIEW per rule with file and line, and never claims compliance."
+description: "Check this repo for violations of GDPR. Use automatically before finishing any change to code, data, prompts, logs, traces, config or specs that touch personal or health data, a model call, an endpoint, a log line, synthetic data, or a release with real data; also when asked whether a change is allowed under GDPR. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 
@@ -18,34 +18,38 @@ uv run python -m devkit_regcheck --reg gdpr --app <app>    # or --app all
 
 ## Steps
 
-1. Run the command. Every `FAIL` is a violation that code found. Fix it, or say why it is a false positive.
+1. Run the command. Every `FAIL` is a critical or high violation that code found. Fix it, or say why it is a false positive. A `WARN` is a medium or low finding: answer its `human:` line.
 2. Answer every `REVIEW` row from the files it names. Quote `file:line`. Write "unknown" when the files do not say.
 3. To close a `REVIEW` row, write the answer in the answers file (`[regcheck] answers`, default `<app>/docs/reg-review.md`) as `| ID | answer with file:line |`. The row then shows `ANSWERED`.
 4. For a change in this task, read [references/rules.md](references/rules.md). It shows what a violation looks like. Check the diff against each rule.
-5. Report in the shape below. Never write "compliant" or "approved". Write "no violations found by these N checks".
+5. For a strict gate, add `--strict`. One open `REVIEW` row then gives exit 1.
+6. Report in the shape below. Never write "compliant" or "approved". Write "no violations found by these N checks".
 
 ## Rules
 
-| ID | Rule | Kind |
-|---|---|---|
-| GDPR-01 | Regulations declared, each with a skill and requirements | code |
-| GDPR-02 | No PII outside synthetic data | code |
-| GDPR-03 | Gateway refuses unmasked PII | code |
-| GDPR-04 | Traces hold no content | code |
-| GDPR-05 | Audit lines are content-free | code |
-| GDPR-06 | Endpoints on the allowlist; OpenRouter zdr + no data collection | code |
-| GDPR-07 | No free text in log calls | code |
-| GDPR-08 | Human decides | review |
-| GDPR-09 | DPIA before real data | review |
-| GDPR-10 | Every model call goes through the gateway | code |
+| ID | Rule | Severity | Kind |
+|---|---|---|---|
+| GDPR-01 | Regulations declared, each with a skill and requirements | high | code |
+| GDPR-02 | No PII outside synthetic data | critical | code |
+| GDPR-03 | Gateway refuses unmasked PII | critical | code |
+| GDPR-04 | Traces hold no content | critical | code |
+| GDPR-05 | Audit lines are content-free | high | code |
+| GDPR-06 | Endpoints on the allowlist; OpenRouter zdr + no data collection | high | code |
+| GDPR-07 | No free text in log calls | high | code |
+| GDPR-08 | Human decides | critical | review |
+| GDPR-09 | DPIA before real data | high | review |
+| GDPR-10 | Every model call goes through the gateway | critical | code |
+| GDPR-11 | Each cloud route of a chain is zero-retention and denies data collection | critical | code |
+| GDPR-12 | Each route of a chain is on the allowed hosts | high | code |
 
-Code-checked: GDPR-01, GDPR-02, GDPR-03, GDPR-04, GDPR-05, GDPR-06, GDPR-07, GDPR-10. Review-only: GDPR-08, GDPR-09.
+Code-checked: GDPR-01, GDPR-02, GDPR-03, GDPR-04, GDPR-05, GDPR-06, GDPR-07, GDPR-10, GDPR-11, GDPR-12. Review-only: GDPR-08, GDPR-09.
 
 ## Report shape
 
 ```text
-gdpr on <app>: FAIL n, REVIEW n, ANSWERED n, PASS n, SKIP n
-FAIL   <ID> <what> (<file:line>)  -> fix: <one line>
+gdpr on <app>: FAIL n, WARN n, REVIEW n, ANSWERED n, PASS n, SKIP n
+FAIL   <ID> <severity> <what> (<file:line>)  -> fix: <one line>
+WARN   <ID> <severity> <what> (<file:line>)  -> human: <answer>
 REVIEW <ID> <question> -> <answer with file:line, or unknown>
 ```
 
@@ -54,7 +58,7 @@ REVIEW <ID> <question> -> <answer with file:line, or unknown>
 ```text
 == <app>
 PASS     GDPR-01  Regulations declared, each with a skill and requirements
-regcheck: PASS n, REVIEW n. No violations found by these checks is not a compliance statement.
+regcheck: PASS n, REVIEW n; no violations found by these n checks.
 ```
 
 Not legal advice. Confirm with QA/RA and the DPO before any real-data pilot.

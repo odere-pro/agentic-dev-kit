@@ -1,2 +1,27 @@
+models:
+  local/fake-a:
+    route: local
+    id: "qwen2.5:7b-instruct"
+    heritage: {open_weights: true}
+  cloud/fake-b:
+    route: cloud
+    id: "vendor/model-2025-01-15"
+    heritage: {open_weights: false}
+  local/fake-c:
+    route: local
+    id: "llama3.2:3b-instruct"
+    heritage: {open_weights: true}
 routes:
-  local: {base_url: "http://localhost:11434/v1", zdr: true}
+  local:
+    base_url: "http://localhost:11434/v1"
+    provider: {zdr: true, data_collection: deny}
+  cloud:
+    base_url: "https://example.com/v1"
+    key_env: CLOUD_KEY
+    provider: {zdr: true, data_collection: deny}
+roles:
+  extract:
+    primary: local/fake-a
+    owner: tech lead
+    chains:
+      "1": {models: [local/fake-a, cloud/fake-b, local/fake-c], switch_after_s: [4, 4], total_s: 10}

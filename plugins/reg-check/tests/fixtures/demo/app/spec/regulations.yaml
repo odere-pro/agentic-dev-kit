@@ -10,3 +10,9 @@ regulations:
   - {id: ai-act, level: direct, why: AI output shown, met_by: [A-M1]}
   - {id: ehds, level: indirect, why: inside an EHR, met_by: [A-M1]}
   - {id: nis2, level: indirect, why: supplier, met_by: [A-M1]}
+  - {id: hslf-fs, level: indirect, why: device software and AI controls, met_by: [A-M1]}
+  - {id: osl, level: indirect, why: device software and AI controls, met_by: [A-M1]}
+  - {id: iec-62304, level: indirect, why: device software and AI controls, met_by: [A-M1]}
+  - {id: iso-14971, level: indirect, why: device software and AI controls, met_by: [A-M1]}
+  - {id: iec-62366, level: indirect, why: device software and AI controls, met_by: [A-M1]}
+  - {id: owasp-llm, level: indirect, why: device software and AI controls, met_by: [A-M1]}

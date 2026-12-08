@@ -1,0 +1,4 @@
+schema: regulation-profile
+version: 1
+fields:
+  uses_model: {value: true, evidence: "see the spec"}

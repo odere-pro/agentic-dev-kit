@@ -9,3 +9,11 @@ tracing = "demo_gate/tracing.py"
 audit = "demo_gate/audit.py"
 models = "models.yaml"
 models_loader = "demo_gate.models:load"
+audit_fields = ["user", "subject_ref", "action", "model_id"]
+audit_call = "AuditWriter"
+lock_file = "deps.lock"
+output_schema = "demo_gate/schema.py"
+hazards = [
+  {id = "H1", control = "A person confirms each finding", test = "test_person_confirms"},
+  {id = "H2", control = "Each finding shows its evidence", test = "test_output_has_evidence"},
+]
