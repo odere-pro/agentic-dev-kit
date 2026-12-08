@@ -288,3 +288,9 @@ def test_the_report_is_written_when_the_reply_has_a_question() -> None:
     text = _text()
     assert "Write the report in every mode except Audit, also when the reply has a question" in text
     assert "Write the report, then ask all questions together at the end of the reply" in text
+
+
+def test_level_2_profiles_must_read_the_rules_before_the_text() -> None:
+    text = _text()
+    assert "For a level 2 profile, read `references/rules.md` before you write the text" in text
+    assert "The 10 core rules are not sufficient for level 2" in text

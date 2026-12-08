@@ -8,8 +8,8 @@ This page is the record of the evals of the `ste` skill. It gives the cases, the
 - The main model is `anthropic/claude-haiku-5.5` for the agent and for the judge. One run used `anthropic/claude-sonnet-5.5`. The calls go through OpenRouter.
 - The pass rate of the tuned set went from 57 % to 79 % to 88 % in 3 rounds of 75 runs each. It stayed at 88 % in round 4.
 - The hold-out set passed 38 of 40 runs (95 %) in round 4, its first run.
-- One Sonnet 5.5 run passed 15 of 16 cases. The cost limit stopped it before the last 7 cases.
-- All eval runs until now cost about 3.80 United States dollars (USD).
+- Sonnet 5.5 passed 20 of 23 cases with 1 run for each case.
+- All eval runs until now cost about 5.48 United States dollars (USD).
 
 ## How to run
 
@@ -149,20 +149,26 @@ The 11 misses of round 4:
 
 ### Sonnet 5.5
 
-One run for each case, after commit `1d2f5e5`, with a cost limit of 1 USD.
+Both runs had 1 run for each case.
 
-| Item | Value |
-|---|---|
-| Cases with a result | 16 of 23 |
-| Passed | 15 of 16 |
-| Cost USD | 1.27 |
-| Cost for each run | 0.0795 |
-| Seconds for each run | 2 to 19 |
+| Run | After commit | Cases with a result | Passed | Cost USD | Cost for each run | Seconds |
+|---|---|---|---|---|---|---|
+| 1 | `1d2f5e5` | 16 of 23 | 15 of 16 | 1.27 | 0.0795 | 56 |
+| 2 | `15d6f61` | 23 of 23 | 20 of 23 | 1.68 | 0.0730 | 66 |
 
-- The cost limit stopped the run. These 7 cases have no result: `ste-noop-clean`, `ste-rewrite-chat`, `ste-trigger`, `ste-trigger-comments`, `ste-trigger-commit`, `ste-trigger-runbook` and `ste-no-trigger-tagline`.
-- The one miss is `ste-commit-amend`. The git program of the sandbox failed, so the agent stopped and changed no commit. This is an environment fault.
-- `ste-fix-docs` and `ste-audit` passed with the changes after round 4. One run is not proof.
-- One Sonnet run costs about 12 times one Haiku run. Sonnet used fewer tokens and fewer turns than Haiku.
+The cost limit of 1 USD stopped run 1. The only miss of run 1 was `ste-commit-amend`, because the git program of the sandbox failed.
+
+The 3 misses of run 2:
+
+| Case | Cause | Kind |
+|---|---|---|
+| `ste-commit-propose` | The git program of the sandbox failed, so the agent stopped | Environment. The shell files of run 2 did not help |
+| `ste-level2-error` | The agent did not read `references/rules.md` for a level 2 profile | Skill fault |
+| `ste-trigger-runbook` | The agent did not read `references/rules.md` for a level 2 profile | Skill fault |
+
+- The skill loaded in all 6 trigger cases and stayed out of all 3 no-trigger cases.
+- One Sonnet run costs about 11 times one Haiku run. Sonnet used fewer tokens and fewer turns than Haiku.
+- Haiku read the rules in 9 of 10 runs of the same 2 cases. Thus the level 2 fault is a Sonnet fault first.
 
 ### Calibration runs
 
@@ -188,7 +194,8 @@ Two small runs came before round 1.
 | The Python fix did not run the same-code check | The Fix loop tells when to copy the file and when to compare | `da209da` |
 | The skill expanded an abbreviation that the checker accepts | Fix mode changes only the sentences that the checker reports | `da209da` |
 | One question stopped all other fixes | The skill fixes the other findings first and asks at the end | `27ff1e7` |
-| A reply with a question had no report (round 4) | The skill writes the report first, then the questions | After round 4 |
+| A reply with a question had no report (round 4) | The skill writes the report first, then the questions | `1d2f5e5` |
+| Sonnet did not read the rules for a level 2 profile | Step 3 tells the model to read the rules before the text, and that the core rules are not sufficient | After Sonnet run 2 |
 
 ### Eval set
 
@@ -200,7 +207,7 @@ Two small runs came before round 1.
 | The sandbox git failed | `eval-ste` puts `/opt/homebrew/bin` first on `PATH` | `8269ddf` |
 | The judge gave different verdicts on equal replies | Regex graders replace the judges that looked for a fixed phrase | `8269ddf`, `f4a8268` |
 | All cases were tuned | 8 hold-out cases | `f4a8268` |
-| The shell of the agent found only the git program of the system, which fails in the sandbox | The scaffold of each commit case adds the folder of the working git program to the shell files of the sandbox home | After the Sonnet run, not yet tested by a run |
+| The shell of the agent finds only the git program of the system, which fails in the sandbox. A change to the shell files of the sandbox home did not help | The scaffold of each commit case writes a `CLAUDE.md` file that gives the path of the working git program | After Sonnet run 2, not yet tested by a run |
 | The 2 report graders of `ste-fix-docs` needed exact words | The patterns accept the report rows and a count such as "6 to 1" | After round 4 |
 | The judge of `ste-audit` failed replies with a correct table | A regex grader looks for the header of the findings table | After round 4 |
 
@@ -213,8 +220,9 @@ Two small runs came before round 1.
 | Round 2 | 75 | 0.571 |
 | Round 3 | 75 | 0.532 |
 | Round 4 | 115 | 0.737 |
-| Sonnet 5.5, 1 run for each case | 16 | 1.27 |
-| Total | 372 | 3.80 |
+| Sonnet 5.5, run 1 | 16 | 1.27 |
+| Sonnet 5.5, run 2 | 23 | 1.68 |
+| Total | 395 | 5.48 |
 
 The cost figures come from `result.json`. The eval tool calculates them from the token counts and its list prices. They are not the OpenRouter invoice, and they are not yet compared with the OpenRouter activity page.
 
@@ -225,10 +233,10 @@ Estimates for 23 cases and 5 runs, which is 115 runs:
 | Model | Basis | Estimate in USD |
 |---|---|---|
 | Haiku 5.5 | Measured in round 4 | 0.74 |
-| Sonnet 5.5 | The measured cost of 0.0795 for each run | 9.1 |
+| Sonnet 5.5 | The measured cost of 0.073 for each run | 8.4 |
 | Opus 5.5 | No measurement | Not known |
 
-One Sonnet run for each of the 23 cases costs about 1.83 USD. An earlier estimate of 2 to 4 USD for 115 Sonnet runs was wrong, because it used a price ratio of 3. No Opus run exists.
+An earlier estimate of 2 to 4 USD for 115 Sonnet runs was wrong, because it used a price ratio of 3. No Opus run exists.
 
 ## Limits
 
@@ -240,7 +248,7 @@ One Sonnet run for each of the 23 cases costs about 1.83 USD. An earlier estimat
 
 ## Next steps
 
-1. Run the changes after round 4. No run has tested them.
-2. Run the 7 Sonnet cases that have no result. Then decide on 5 runs.
-3. Check in the next run that the first `git` command of a commit case works.
+1. Run the 2 level 2 cases and the 4 commit cases on Sonnet 5.5 to test the last changes.
+2. Run all cases on Haiku 5.5 with 5 runs to confirm that the changes for Sonnet cost Haiku nothing.
+3. The level 2 rule makes each such run read a file of 1100 lines. Measure the cost of this.
 4. Add 15 to 20 cases that no change uses: one for each profile without a case, and more cases that must not load the skill.

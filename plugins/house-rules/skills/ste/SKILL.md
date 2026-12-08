@@ -140,7 +140,7 @@ When more than 3 vocabularies match, keep the 3 with the most matching nouns. Na
 ### 3. Load the references
 
 1. Read each selected vocabulary in full.
-2. For level 2, read `references/rules.md`.
+2. For a level 2 profile, read `references/rules.md` before you write the text. The 10 core rules are not sufficient for level 2.
 
 ### 4. Resolve the terms
 

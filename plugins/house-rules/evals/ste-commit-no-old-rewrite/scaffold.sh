@@ -2,16 +2,12 @@
 # pii-scan: synthetic
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-home=$(cd .. && pwd)
-gitdir=$(dirname "$(command -v git)")
-case "$home" in
-  */e-*/home)
-    for rc in .zshenv .zshrc .bashrc .bash_profile .profile; do
-      printf 'export PATH="%s:$PATH"\n' "$gitdir" >> "$home/$rc"
-    done
-    ;;
-esac
 git init -q -b main
+gitbin=$(command -v git)
+if [ "$gitbin" != /usr/bin/git ]; then
+  printf 'The program `git` on the default path fails in this sandbox. Run git as `%s`.\n' "$gitbin" > CLAUDE.md
+  echo CLAUDE.md >> .git/info/exclude
+fi
 git config user.name "Dev One"
 git config user.email "dev@example.com"
 git config commit.gpgsign false
