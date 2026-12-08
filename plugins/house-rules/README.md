@@ -32,6 +32,8 @@ For commits, Fix mode proposes each new message in a file. It amends `HEAD` only
 
 The checker picks its rules from the input. A `.md` file uses the Markdown rules. A source file uses the source rules. A commit message uses the commit rules.
 
+The eval record of the skill is in [docs/ste-evals.md](docs/ste-evals.md). It gives the cases, the model, the results and the cost.
+
 ## The checker
 
 `ste_check` routes each input to its rule set. It prints one line for each finding, as `file:line: rule type detail`. Use `--format json` to get a list of findings for a script or a tool. Each item has `path`, `line`, `rule`, `kind` and `detail`.

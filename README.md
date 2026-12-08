@@ -112,6 +112,7 @@ A chain is an ordered list of models in `models.yaml`, under `roles.<role>.chain
 | `make worklog ARGS="status --app <app>"` | Work log commands |
 | `make ai-inventory WRITE=1` | List the AI use of the repo |
 | `make eval`, `make eval-chain` | Run an eval on one model or one chain. These calls cost tokens. `eval-pair` is the old name |
+| `make eval-ste` | Run the evals of the `ste` skill through OpenRouter. These calls cost tokens. The record is in [ste-evals.md](plugins/house-rules/docs/ste-evals.md) |
 | `make skills-render` | Rewrite the regulation skills from the rule registry |
 
 ## Limits
