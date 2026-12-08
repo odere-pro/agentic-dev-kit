@@ -3,4 +3,14 @@
 apps = []
 
 [lints]
+ste_level = 1
+ste_glossary = ["AGENTS", "AI", "AIA", "AST", "BY", "CC", "DPO", "EDPB", "EHDS", "EU", "EUR", "FAIL", "FHIR", "FS", "GDPR", "HSLF", "IEC", "ISO", "LLM", "MDCG", "MDR", "MIT", "ONE", "OSL", "OWASP", "PASS", "PDL", "PII", "QA", "RA", "README", "REVIEW", "SA", "SKILL", "SKIP", "WARN", "ANSWERED", "STALE"]
 skip = ["evals", "fixtures", ".uv-cache"]
+
+[slice]
+lines = 300
+ids = 1
+
+[mutation]
+threshold = 80
+target = 90

@@ -2,11 +2,15 @@
 
 ## Goal
 
-This repo is a public Claude Code marketplace. It ships three plugins for work with AI coding agents:
+This repo is a public Claude Code marketplace. It ships seven plugins for work with AI coding agents and two agent teams:
 
 - `pii-guard` stops personal data before it reaches the model.
 - `reg-check` checks code against declared regulations.
-- `house-rules` sets standing rules for work with AI and lints them.
+- `house-rules` sets standing rules for work with AI and lints them. It also holds the slice check, the evidence page, test intent and mutation.
+- `work-log` keeps the AI work log and the approval of test intent.
+- `gateway-guard` blocks a model call that skips the gateway.
+- `eval-kit` runs evals on one model or one model chain.
+- `team-build` holds the delivery team, the role team and the solo default.
 
 ## Hard rules
 
@@ -17,7 +21,7 @@ This repo is a public Claude Code marketplace. It ships three plugins for work w
 5. **No comments in Python.** Docstrings are allowed. `make lint-code` enforces this.
 6. **Small code.** A module has 300 lines or less. A function has complexity 10 or less.
 7. **Simplified Technical English** in every Markdown file. `make lint-style` enforces this.
-8. **Hooks use the standard library only.** They import only from their own plugin.
+8. **Hooks use the standard library only.** They import only from their own plugin. Each plugin keeps its own `hooklib.py`. `make type-hooks` checks them one plugin at a time.
 9. **Git.** Do not push or add a remote unless the owner asks. Commit only after `make check` is green. Add no AI attribution.
 10. **Secrets.** Never read `.env` files. Keys reach code only through environment variables.
 
@@ -27,13 +31,15 @@ This repo is a public Claude Code marketplace. It ships three plugins for work w
 - `make test`: offline tests with a coverage gate and a time budget.
 - `make check`: the gate before every commit.
 - `make skills-render`: rewrite the regulation skills from the rule registry.
+- `make slice-check`, `make evidence`, `make verify`: checks for one slice and one app.
 - `make tag`: tag each plugin at its manifest version.
 
 ## Map
 
 ```text
 .claude-plugin/   marketplace.json
-plugins/          pii-guard, reg-check, house-rules (each: src, hooks, skills, evals)
+plugins/          pii-guard, reg-check, house-rules, work-log, gateway-guard, eval-kit, team-build
+                  (each: src or scripts, hooks, skills, evals)
 docs/adr/         architecture decisions
-devkit.toml       settings for this repo; devkit.toml replaces the old regkit.toml
+devkit.toml       settings for this repo
 ```

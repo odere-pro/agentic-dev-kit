@@ -1,13 +1,21 @@
 [project]
 name = "agentic-dev-kit"
-version = "0.1.0"
-description = "Python side of the agentic-dev-kit plugins: PII policy and scan, regulation checks, house lints."
+version = "0.3.0"
+description = "Python side of the agentic-dev-kit plugins: PII policy and scan, regulation checks, evals, house lints."
 requires-python = ">=3.11"
 dependencies = ["pyyaml>=6.0", "pydantic>=2.10"]
 
 [project.scripts]
 devkit-pii-scan = "devkit_privacy.scan:main"
 devkit-regcheck = "devkit_regcheck.__main__:main"
+devkit-ste-check = "devkit_lints.ste_check:main"
+devkit-eval = "devkit_evals.run:main"
+devkit-ai-inventory = "devkit_regcheck.ai_inventory:main"
+devkit-slice-check = "devkit_lints.slice_check:main"
+devkit-evidence = "devkit_lints.evidence:main"
+devkit-intent = "devkit_lints.intent:main"
+devkit-mutation = "devkit_lints.mutation:main"
+devkit-worklog = "devkit_worklog.__main__:main"
 
 [build-system]
 requires = ["hatchling>=1.27"]
@@ -19,6 +27,8 @@ packages = [
   "plugins/pii-guard/src/devkit_privacy",
   "plugins/reg-check/src/devkit_regcheck",
   "plugins/house-rules/src/devkit_lints",
+  "plugins/eval-kit/src/devkit_evals",
+  "plugins/work-log/src/devkit_worklog",
 ]
 
 [dependency-groups]
@@ -44,7 +54,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF", "C901", "BLE001"]
 max-complexity = 10
 
 [tool.ruff.lint.isort]
-known-first-party = ["devkit_config", "devkit_privacy", "devkit_regcheck", "devkit_lints", "hooklib"]
+known-first-party = ["devkit_config", "devkit_privacy", "devkit_regcheck", "devkit_lints", "devkit_evals", "devkit_worklog", "hooklib"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/test_*.py" = ["S101", "S105", "S106", "S603", "S607"]
@@ -61,8 +71,10 @@ mypy_path = [
   "plugins/pii-guard/src",
   "plugins/reg-check/src",
   "plugins/house-rules/src",
+  "plugins/eval-kit/src",
+  "plugins/work-log/src",
 ]
-exclude = ["/evals/", "/fixtures/", "/mutants/"]
+exclude = ["/evals/", "/fixtures/", "/mutants/", "^plugins/[^/]+/scripts/"]
 
 [[tool.mypy.overrides]]
 module = ["hooklib", "prompt_pii_guard", "pii_guard", "read_pii_guard", "output_pii_alert", "session_rules", "activity"]
@@ -77,6 +89,8 @@ pythonpath = [
   "plugins/pii-guard/src",
   "plugins/reg-check/src",
   "plugins/house-rules/src",
+  "plugins/eval-kit/src",
+  "plugins/work-log/src",
 ]
 markers = [
   "claude: runs the real claude CLI; opt-in with make test-claude",

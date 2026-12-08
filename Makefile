@@ -2,10 +2,11 @@
 SHELL := /bin/bash
 UV := uv run
 COV_MIN ?= 85
-TEST_BUDGET ?= 20
+TEST_BUDGET ?= 30
 
 .PHONY: help setup fmt lint type test lint-code lint-tests lint-style lint-general skills-lint pii-scan secrets validate \
-        skills-render check eval-plugin tag mutate
+        skills-render check eval-plugin tag mutate mutation route ste-check test-workflows eval eval-chain eval-pair \
+        type-hooks slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -21,16 +22,72 @@ lint: ## ruff check and format check
 	$(UV) ruff check .
 	$(UV) ruff format --check .
 
-type: ## mypy strict
+type: type-hooks ## mypy strict
 	$(UV) mypy
+
+HOOK_PATH := $(CURDIR)/plugins/pii-guard/src:$(CURDIR)/plugins/reg-check/src:$(CURDIR)/plugins/house-rules/src:$(CURDIR)/plugins/eval-kit/src:$(CURDIR)/plugins/work-log/src
+
+type-hooks: ## mypy strict, once per plugin scripts folder (each has its own hooklib)
+	@for d in plugins/*/scripts; do \
+	  (cd $$d && MYPYPATH=$(HOOK_PATH) $(CURDIR)/.venv/bin/mypy --config-file $(CURDIR)/pyproject.toml \
+	    --explicit-package-bases --exclude 'x^' . >/dev/null) || { echo "type-hooks: $$d failed"; exit 1; }; \
+	done; echo "type-hooks: ok"
 
 test: ## Offline tests with a coverage gate and a time budget; no sockets, no keys
 	@start=$$(date +%s); \
 	env -u ANTHROPIC_API_KEY -u ROUTER_API_KEY -u OPENROUTER_API_KEY -u CLAUDE_PROJECT_DIR \
 	  $(UV) pytest -n auto --disable-socket --allow-unix-socket \
 	  --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q; rc=$$?; \
+	[ $$rc -ne 0 ] || $(MAKE) --no-print-directory test-workflows || rc=$$?; \
 	el=$$(( $$(date +%s) - start )); echo "make test: $${el}s (budget $(TEST_BUDGET)s)"; \
 	[ $$rc -eq 0 ] || exit $$rc; [ $$el -le $(TEST_BUDGET) ] || { echo "FAIL: over budget"; exit 1; }
+
+test-workflows: ## Node tests of the team-build workflow (offline)
+	@command -v node >/dev/null || { echo "test-workflows: node missing"; exit 1; }
+	node --test plugins/team-build/workflows/
+
+route: ## Pick regulation documents: make route APP=<app>
+	$(UV) python -m devkit_regcheck route --app $(APP)
+
+ste-check: ## STE findings for one file: make ste-check FILE=<md> PROFILE=<name>
+	$(UV) python -m devkit_lints.ste_check $(FILE) --profile $(PROFILE)
+
+eval: ## Eval one model: make eval APP=<app> TASK=<mod:fn> MODEL=<ref> MODELS=<models.yaml> (opt-in, uses tokens)
+	$(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --model $(MODEL) --models $(MODELS)
+
+eval-chain: ## Eval one model chain: make eval-chain APP=<app> TASK=<mod:fn> CHAIN=<n> MODELS=<models.yaml> (opt-in, uses tokens)
+	$(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --chain $(or $(CHAIN),$(PAIR)) --models $(MODELS)
+
+eval-pair: eval-chain ## Same as eval-chain; PAIR is the run-1 name of CHAIN
+
+slice-check: ## Slice size check: make slice-check BASE=HEAD REPORT=1
+	$(UV) python -m devkit_lints.slice_check --base $(or $(BASE),HEAD) $(if $(REPORT),--report,)
+
+slice-report: ## Slice check in report mode (the gate prints the size, never fails): used by check
+	@$(UV) python -m devkit_lints.slice_check --base HEAD --report | tail -1
+
+evidence: ## Evidence page for a change: make evidence BASE=HEAD APP=<app>
+	$(UV) python -m devkit_lints.evidence --base $(or $(BASE),HEAD) $(if $(APP),--app $(APP),)
+
+test-intent: ## Test intent page for one app: make test-intent APP=<app>
+	$(UV) python -m devkit_lints.intent --app $(APP)
+
+mutation: ## Mutation score of one app: make mutation APP=<app> (slow, not in check)
+	$(UV) python -m devkit_lints.mutation --app $(APP)
+
+verify: acceptance ## Requirement to test to status: make verify APP=<app> STRICT=1
+
+acceptance: ## Acceptance rows and approvals: make acceptance APP=<app> STRICT=1
+	$(UV) python -m devkit_worklog.acceptance --app $(APP) $(if $(STRICT),--strict,)
+
+approve: ## A person approves test intent: make approve APP=<app> ROLE=<role> ALL=1
+	$(UV) python -m devkit_worklog.approve --app $(APP) $(if $(ROLE),--role $(ROLE),) $(if $(ALL),--all,)
+
+worklog: ## Work log: make worklog ARGS="status --app <app>"
+	$(UV) devkit-worklog $(ARGS)
+
+ai-inventory: ## AI inventory of the repo: make ai-inventory WRITE=1
+	$(UV) python -m devkit_regcheck.ai_inventory $(if $(WRITE),--write,)
 
 lint-code: ## No comments in Python code
 	$(UV) python -m devkit_lints.lint_code
@@ -63,7 +120,7 @@ validate: ## claude plugin validate on the marketplace and on each plugin
 skills-render: ## Rewrite the regulation skills from the rule registry
 	$(UV) python -m devkit_regcheck.skills --write
 
-check: lint lint-code lint-tests lint-style lint-general type test skills-lint pii-scan secrets validate ## The gate before every commit
+check: lint lint-code lint-tests lint-style lint-general type test skills-lint slice-report pii-scan secrets validate ## The gate before every commit
 
 mutate: ## Slow, not in check: mutation score of devkit_privacy
 	cd plugins/pii-guard && $(UV) --project ../.. mutmut run >/dev/null
