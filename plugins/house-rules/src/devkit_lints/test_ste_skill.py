@@ -281,4 +281,10 @@ def test_fix_mode_keeps_known_abbreviations_tables_and_code_blocks() -> None:
 def test_fix_mode_fixes_the_rest_and_asks_all_questions_at_the_end() -> None:
     text = _text()
     assert "Fix every other finding first" in text
-    assert "Ask all questions together at the end of the reply" in text
+    assert "ask all questions together at the end of the reply" in text
+
+
+def test_the_report_is_written_when_the_reply_has_a_question() -> None:
+    text = _text()
+    assert "Write the report in every mode except Audit, also when the reply has a question" in text
+    assert "Write the report, then ask all questions together at the end of the reply" in text

@@ -36,7 +36,7 @@ Fix mode rules:
 - Do not expand an abbreviation that the checker accepts, such as API, CPU or JSON.
 - The checker skips tables and code blocks. In Fix mode, leave them unchanged.
 - When a modal verb in a sentence can mean *must* or *can*, ask the user. Leave that sentence unchanged until the user answers.
-- Fix every other finding first. Ask all questions together at the end of the reply.
+- Fix every other finding first. Write the report, then ask all questions together at the end of the reply.
 
 ## Targets
 
@@ -189,7 +189,7 @@ When the module `devkit_lints.ste_check` is missing or fails to start, check the
 
 ### 7. Write the report
 
-Put the report after the deliverable. Omit a row with a count of 0, except the first 2 rows.
+Put the report after the deliverable. Write the report in every mode except Audit, also when the reply has a question. Keep the title of the template. Omit a row with a count of 0, except the first 2 rows.
 
 ```markdown
 **STE report**

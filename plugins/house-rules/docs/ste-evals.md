@@ -74,8 +74,8 @@ These cases have the tags `ste` and `holdout`. No change of the skill text used 
 | Type | Count | What it reads |
 |---|---|---|
 | `tool_used` | Most graders | The tool calls of the run and their input |
-| `regex` | 14 | The last reply of the agent |
-| `llm` | 2 | The last reply, read by the judge model |
+| `regex` | 15 | The last reply of the agent |
+| `llm` | 1 | The last reply, read by the judge model |
 
 A grader cannot read the files after the run. Thus no grader measures the quality of the final text.
 
@@ -138,7 +138,7 @@ The 11 misses of round 4:
 | Case | Misses | Cause | Kind |
 |---|---|---|---|
 | `ste-fix-docs` | 3 | The reply had no report with the title "STE report", or no row "before and after". The reply ended with the question | Skill fault, and a new regex grader that is strict |
-| `ste-audit` | 3 | The judge failed a reply that had the findings table and more text | Not clear. The judge text needs a check |
+| `ste-audit` | 3 | The judge failed a reply that had the findings table and more text | Judge fault. All 5 replies had the table |
 | `ste-commit-amend` | 1 | The git program of the sandbox failed again | Environment |
 | `ste-commit-propose` | 1 | The git program of the sandbox failed, so the agent did not run the commit check | Environment |
 | `ste-rewrite-chat` | 1 | The judge voted 2 to 1 against the reply | Judge noise |
@@ -169,6 +169,7 @@ Two small runs came before round 1.
 | The Python fix did not run the same-code check | The Fix loop tells when to copy the file and when to compare | `da209da` |
 | The skill expanded an abbreviation that the checker accepts | Fix mode changes only the sentences that the checker reports | `da209da` |
 | One question stopped all other fixes | The skill fixes the other findings first and asks at the end | `27ff1e7` |
+| A reply with a question had no report (round 4) | The skill writes the report first, then the questions | After round 4 |
 
 ### Eval set
 
@@ -180,6 +181,8 @@ Two small runs came before round 1.
 | The sandbox git failed | `eval-ste` puts `/opt/homebrew/bin` first on `PATH` | `8269ddf` |
 | The judge gave different verdicts on equal replies | Regex graders replace the judges that looked for a fixed phrase | `8269ddf`, `f4a8268` |
 | All cases were tuned | 8 hold-out cases | `f4a8268` |
+| The 2 report graders of `ste-fix-docs` needed exact words | The patterns accept the report rows and a count such as "6 to 1" | After round 4 |
+| The judge of `ste-audit` failed replies with a correct table | A regex grader looks for the header of the findings table | After round 4 |
 
 ## Cost
 
@@ -214,8 +217,7 @@ No Sonnet run and no Opus run exists.
 
 ## Next steps
 
-1. Make the skill write the report when the reply also has a question. Then relax the 2 report graders of `ste-fix-docs`.
-2. Read the failed replies of `ste-audit` and correct the judge text or the skill.
+1. Run the changes after round 4. No run has tested them.
+2. Run Sonnet 5.5 with 1 run for each case, then decide on 5 runs.
 3. Find why the sandbox still uses the wrong git program in some runs.
 4. Add 15 to 20 cases that no change uses: one for each profile without a case, and more cases that must not load the skill.
-5. Decide on one Sonnet 5.5 run for each case.
