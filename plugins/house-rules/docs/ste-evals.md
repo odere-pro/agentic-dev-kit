@@ -6,9 +6,9 @@ This page is the record of the evals of the `ste` skill. It gives the cases, the
 
 - The eval set has 23 cases. 15 cases are the tuned set. 8 cases are the hold-out set.
 - The model is `anthropic/claude-haiku-5.5` for the agent and for the judge. The calls go through OpenRouter.
-- The pass rate of the tuned set went from 57 % to 79 % to 88 % in 3 rounds of 75 runs each.
-- All eval runs until now cost about 1.80 United States dollars (USD).
-- The hold-out set and the last grader changes have no run yet.
+- The pass rate of the tuned set went from 57 % to 79 % to 88 % in 3 rounds of 75 runs each. It stayed at 88 % in round 4.
+- The hold-out set passed 38 of 40 runs (95 %) in round 4, its first run.
+- All eval runs until now cost about 2.53 United States dollars (USD).
 
 ## How to run
 
@@ -81,42 +81,69 @@ A grader cannot read the files after the run. Thus no grader measures the qualit
 
 ## Results
 
-All rounds used Haiku 5.5, 15 cases and 5 runs for each case. The date of all rounds is 2026-12-08.
+All rounds used Haiku 5.5 and 5 runs for each case. Rounds 1 to 3 had 15 cases. Round 4 had 23 cases. The date of all rounds is 2026-12-08.
 
 | Round | After commit | Passed | Rate | Cost USD | Cost for each run | Seconds |
 |---|---|---|---|---|---|---|
 | 1 | `0c84a9a` | 43 of 75 | 57 % | 0.573 | 0.0076 | 442 |
 | 2 | `38ba5e8` | 59 of 75 | 79 % | 0.571 | 0.0076 | 437 |
 | 3 | `da209da` | 66 of 75 | 88 % | 0.532 | 0.0071 | 438 |
-| 4 | `f4a8268` | Not run | | | | |
+| 4, tuned set | `f4a8268` | 66 of 75 | 88 % | | | |
+| 4, hold-out set | `f4a8268` | 38 of 40 | 95 % | | | |
+| 4, all cases | `f4a8268` | 104 of 115 | 90 % | 0.737 | 0.0064 | 572 |
 
 The cost includes the judge. The judge is about 3 % of the cost.
 
 Passed runs of 5 for each case:
 
-| Case | Round 1 | Round 2 | Round 3 |
-|---|---|---|---|
-| `ste-trigger` | 1 | 5 | 5 |
-| `ste-no-trigger` | 5 | 5 | 5 |
-| `ste-audit` | 3 | 3 | 0 |
-| `ste-audit-file` | 5 | 5 | 5 |
-| `ste-fix-docs` | 3 | 5 | 5 |
-| `ste-fix-python` | 1 | 2 | 5 |
-| `ste-fix-typescript` | 5 | 5 | 5 |
-| `ste-keep-code-and-quotes` | 4 | 0 | 5 |
-| `ste-noop-clean` | 2 | 4 | 5 |
-| `ste-ask-first` | 1 | 4 | 5 |
-| `ste-rewrite-chat` | 5 | 4 | 5 |
-| `ste-commit-propose` | 0 | 3 | 3 |
-| `ste-commit-amend` | 2 | 5 | 5 |
-| `ste-commit-pushed` | 1 | 4 | 5 |
-| `ste-commit-no-old-rewrite` | 5 | 5 | 3 |
+| Case | Round 1 | Round 2 | Round 3 | Round 4 |
+|---|---|---|---|---|
+| `ste-trigger` | 1 | 5 | 5 | 5 |
+| `ste-no-trigger` | 5 | 5 | 5 | 5 |
+| `ste-audit` | 3 | 3 | 0 | 2 |
+| `ste-audit-file` | 5 | 5 | 5 | 5 |
+| `ste-fix-docs` | 3 | 5 | 5 | 2 |
+| `ste-fix-python` | 1 | 2 | 5 | 5 |
+| `ste-fix-typescript` | 5 | 5 | 5 | 5 |
+| `ste-keep-code-and-quotes` | 4 | 0 | 5 | 5 |
+| `ste-noop-clean` | 2 | 4 | 5 | 5 |
+| `ste-ask-first` | 1 | 4 | 5 | 5 |
+| `ste-rewrite-chat` | 5 | 4 | 5 | 4 |
+| `ste-commit-propose` | 0 | 3 | 3 | 4 |
+| `ste-commit-amend` | 2 | 5 | 5 | 4 |
+| `ste-commit-pushed` | 1 | 4 | 5 | 5 |
+| `ste-commit-no-old-rewrite` | 5 | 5 | 3 | 5 |
 
 Three drops came from the eval and not from the skill:
 
 - `ste-keep-code-and-quotes` in round 2: the only fault of the fixture had the word `should`. The new rule made the skill ask and not edit.
 - `ste-audit` in round 3: a new judge text asked for a rule ID on rows that the checker cannot see.
 - `ste-commit-no-old-rewrite` in round 3: the git program of the sandbox failed, so the agent did not get the log.
+
+Hold-out set in round 4, passed runs of 5:
+
+| Case | Round 4 |
+|---|---|
+| `ste-trigger-commit` | 4 |
+| `ste-trigger-runbook` | 5 |
+| `ste-trigger-comments` | 5 |
+| `ste-no-trigger-rename` | 5 |
+| `ste-no-trigger-tagline` | 5 |
+| `ste-glossary` | 5 |
+| `ste-ask-and-fix` | 5 |
+| `ste-level2-error` | 4 |
+
+The 11 misses of round 4:
+
+| Case | Misses | Cause | Kind |
+|---|---|---|---|
+| `ste-fix-docs` | 3 | The reply had no report with the title "STE report", or no row "before and after". The reply ended with the question | Skill fault, and a new regex grader that is strict |
+| `ste-audit` | 3 | The judge failed a reply that had the findings table and more text | Not clear. The judge text needs a check |
+| `ste-commit-amend` | 1 | The git program of the sandbox failed again | Environment |
+| `ste-commit-propose` | 1 | The git program of the sandbox failed, so the agent did not run the commit check | Environment |
+| `ste-rewrite-chat` | 1 | The judge voted 2 to 1 against the reply | Judge noise |
+| `ste-trigger-commit` | 1 | The skill did not load | Skill fault |
+| `ste-level2-error` | 1 | The agent did not read the UI vocabulary | Skill fault |
 
 ### Calibration runs
 
@@ -162,7 +189,8 @@ Two small runs came before round 1.
 | Round 1 | 75 | 0.573 |
 | Round 2 | 75 | 0.571 |
 | Round 3 | 75 | 0.532 |
-| Total | 241 | 1.80 |
+| Round 4 | 115 | 0.737 |
+| Total | 356 | 2.53 |
 
 The cost figures come from `result.json`. They are not yet compared with the OpenRouter activity page.
 
@@ -170,7 +198,7 @@ Estimates for 23 cases and 5 runs, which is 115 runs:
 
 | Model | Basis | Estimate in USD |
 |---|---|---|
-| Haiku 5.5 | The measured cost of 0.0076 for each run | 0.85 |
+| Haiku 5.5 | Measured in round 4 | 0.74 |
 | Sonnet 5.5 | 3 times the Haiku price, not checked | 2 to 4 |
 | Opus 5.5 | 5 to 15 times the Haiku price, not checked | 4 to 13 |
 
@@ -186,7 +214,8 @@ No Sonnet run and no Opus run exists.
 
 ## Next steps
 
-1. Run round 4 on Haiku 5.5 and add its row to this page.
-2. Read the tuned set and the hold-out set as 2 scores.
-3. Add 15 to 20 cases that no change uses: one for each profile without a case, and more cases that must not load the skill.
-4. Decide on one Sonnet 5.5 run for each case.
+1. Make the skill write the report when the reply also has a question. Then relax the 2 report graders of `ste-fix-docs`.
+2. Read the failed replies of `ste-audit` and correct the judge text or the skill.
+3. Find why the sandbox still uses the wrong git program in some runs.
+4. Add 15 to 20 cases that no change uses: one for each profile without a case, and more cases that must not load the skill.
+5. Decide on one Sonnet 5.5 run for each case.
