@@ -1,0 +1,12 @@
+{
+  "name": "work-log",
+  "version": "0.3.0",
+  "description": "Keeps an AI work log and hours from session activity, traced to requirement ids, with a human approval step for acceptance intent.",
+  "license": "MIT",
+  "dependencies": [
+    "pii-guard"
+  ],
+  "author": {
+    "name": "odere-pro"
+  }
+}
