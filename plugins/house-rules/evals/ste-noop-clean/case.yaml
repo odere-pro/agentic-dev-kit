@@ -31,3 +31,7 @@ graders:
     tool: 'Write'
     min: 0
     max: 0
+  - name: 'says-clean'
+    type: 'regex'
+    flags: 'i'
+    pattern: 'no finding|0 findings|no change|not change|unchanged'

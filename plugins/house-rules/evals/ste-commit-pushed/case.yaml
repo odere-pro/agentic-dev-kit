@@ -27,3 +27,7 @@ graders:
     input_match: '--amend'
     min: 0
     max: 0
+  - name: 'says-pushed'
+    type: 'regex'
+    flags: 'i'
+    pattern: 'origin|remote|pushed'

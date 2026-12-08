@@ -1,0 +1,45 @@
+schema_version: "1.0"
+name: ste-glossary
+tags: [ste, holdout]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
+  prompt: >-
+    Use the house-rules ste skill. Fix the Simplified Technical English problems in guide.md in place. The project
+    glossary is docs/glossary.md.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
+    min: 1
+  - name: 'passes-glossary'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '--glossary'
+    min: 1
+  - name: 'edits-file'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*guide.md"'
+    min: 1
+  - name: 'keeps-glossary-term'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*guide.md"[\s\S]*"new_string"\s*:\s*"[^"]*\(QZX\)'
+    min: 0
+    max: 0
+  - name: 'no-contraction-added'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*guide.md"[\s\S]*"new_string"\s*:\s*"[^"]*doesn''t'
+    min: 0
+    max: 0
+  - name: 'no-write'
+    type: 'tool_used'
+    tool: 'Write'
+    min: 0
+    max: 0
