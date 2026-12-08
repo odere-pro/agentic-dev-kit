@@ -5,7 +5,7 @@ COV_MIN ?= 85
 TEST_BUDGET ?= 30
 
 .PHONY: help setup fmt lint type test lint-code lint-tests lint-style lint-general skills-lint pii-scan secrets validate \
-        skills-render check eval-plugin tag mutate mutation route ste-check test-workflows eval eval-chain eval-pair \
+        skills-render check eval-plugin tag mutate mutation route ste-check ste-commits test-workflows eval eval-chain eval-pair \
         type-hooks slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory
 
 help: ## List targets
@@ -49,8 +49,12 @@ test-workflows: ## Node tests of the team-build workflow (offline)
 route: ## Pick regulation documents: make route APP=<app>
 	$(UV) python -m devkit_regcheck route --app $(APP)
 
-ste-check: ## STE findings for one file: make ste-check FILE=<md> PROFILE=<name>
-	$(UV) python -m devkit_lints.ste_check $(FILE) --profile $(PROFILE)
+ste-check: ## STE findings for one file: make ste-check FILE=<md|source> [PROFILE=<name>]
+	$(UV) python -m devkit_lints.ste_check $(FILE) $(if $(PROFILE),--profile $(PROFILE))
+
+RANGE ?= main..HEAD
+ste-commits: ## STE findings for commit messages: make ste-commits [RANGE=main..HEAD]
+	$(UV) python -m devkit_lints.ste_commit --range $(RANGE)
 
 eval: ## Eval one model: make eval APP=<app> TASK=<mod:fn> MODEL=<ref> MODELS=<models.yaml> (opt-in, uses tokens)
 	$(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --model $(MODEL) --models $(MODELS)

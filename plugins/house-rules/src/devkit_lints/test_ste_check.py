@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import io
+import json
 import re
 from pathlib import Path
 
@@ -183,3 +185,105 @@ def test_findings_carry_the_first_line_of_the_paragraph() -> None:
 )
 def test_each_pattern_is_detected(text: str, kind: str) -> None:
     assert kind in _kinds(text)
+
+
+SOURCE_LINE = re.compile(r"^.+\.(py|ts):\d+: SD-\d+\.\d+ [a-z-]+ .+$")
+
+
+@pytest.mark.req("HR-15")
+def test_python_source_file_uses_the_source_checker_with_its_default_profile(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    code, lines = _run([str(FIXTURES / "faults.py")], capsys)
+
+    assert code == 1
+    assert lines
+    assert all(SOURCE_LINE.match(line) for line in lines)
+
+
+@pytest.mark.req("HR-15")
+def test_typescript_source_file_is_checked(capsys: pytest.CaptureFixture[str]) -> None:
+    code, lines = _run([str(FIXTURES / "faults.ts")], capsys)
+
+    assert code == 1
+    assert all(SOURCE_LINE.match(line) for line in lines)
+
+
+@pytest.mark.req("HR-15")
+def test_clean_source_file_exits_zero(capsys: pytest.CaptureFixture[str]) -> None:
+    code, lines = _run([str(FIXTURES / "clean.py")], capsys)
+
+    assert (code, lines) == (0, [])
+
+
+@pytest.mark.req("HR-15")
+def test_unsupported_suffix_exits_two_with_a_message(capsys: pytest.CaptureFixture[str]) -> None:
+    code = ste_check.main([str(FIXTURES / "unknown.xyz")])
+
+    assert code == 2
+    assert "suffix" in capsys.readouterr().err
+
+
+@pytest.mark.req("HR-15")
+def test_markdown_profile_is_optional(capsys: pytest.CaptureFixture[str]) -> None:
+    code, lines = _run([str(FIXTURES / "clean.md")], capsys)
+
+    assert (code, lines) == (0, [])
+
+
+@pytest.mark.req("HR-15")
+def test_commit_message_file_reports_findings_with_the_commit_rule(capsys: pytest.CaptureFixture[str]) -> None:
+    code, lines = _run(["--commit-msg", str(FIXTURES / "commit-faults.txt")], capsys)
+
+    assert code == 1
+    assert any("SD-10.7" in line for line in lines)
+
+
+@pytest.mark.req("HR-15")
+def test_clean_commit_message_exits_zero(capsys: pytest.CaptureFixture[str]) -> None:
+    code, lines = _run(["--commit-msg", str(FIXTURES / "commit-clean.txt")], capsys)
+
+    assert (code, lines) == (0, [])
+
+
+@pytest.mark.req("HR-15")
+def test_commit_message_is_read_from_stdin(capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    text = (FIXTURES / "commit-faults.txt").read_text(encoding="utf-8")
+    monkeypatch.setattr("sys.stdin", io.StringIO(text))
+
+    code, lines = _run(["--commit-msg", "-"], capsys)
+
+    assert code == 1
+    assert lines
+
+
+@pytest.mark.req("HR-15")
+def test_file_and_commit_msg_together_exit_two(capsys: pytest.CaptureFixture[str]) -> None:
+    assert ste_check.main([str(FIXTURES / "clean.md"), "--commit-msg", "-"]) == 2
+    assert ste_check.main([]) == 2
+
+
+@pytest.mark.req("HR-15")
+def test_json_format_prints_a_list_of_objects_with_stable_keys(capsys: pytest.CaptureFixture[str]) -> None:
+    code = ste_check.main([str(FIXTURES / "faults.py"), "--format", "json"])
+    data = json.loads(capsys.readouterr().out)
+
+    assert code == 1
+    assert data
+    assert all(set(item) == {"path", "line", "rule", "kind", "detail"} for item in data)
+
+
+@pytest.mark.req("HR-15")
+def test_json_format_of_a_clean_file_is_an_empty_list(capsys: pytest.CaptureFixture[str]) -> None:
+    code = ste_check.main([str(FIXTURES / "clean.py"), "--format", "json"])
+
+    assert (code, json.loads(capsys.readouterr().out)) == (0, [])
+
+
+@pytest.mark.req("HR-15")
+def test_python_syntax_error_exits_two(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    broken = tmp_path / "broken.py"
+    broken.write_text("def (:\n")
+
+    assert ste_check.main([str(broken)]) == 2
+    assert "cannot parse Python" in capsys.readouterr().err

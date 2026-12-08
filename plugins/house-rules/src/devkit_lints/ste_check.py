@@ -1,14 +1,17 @@
-"""Check Markdown prose against Simplified Technical English (`python -m devkit_lints.ste_check FILE --profile P`).
+"""Check prose and source comments against Simplified Technical English (`python -m devkit_lints.ste_check FILE`).
 
-Usage: ``ste_check FILE --profile P [--vocab 1,8] [--glossary G]``. It prints ``file:line: rule type detail`` for each
-finding and exits 1 when it finds one, 2 for a bad argument, else 0. It reads prose only: front matter, code blocks,
-inline code, headings and tables are skipped. The 6 types are sentence-length, do-not-use, modal-verb, contraction,
-latin-abbreviation and undefined-abbreviation. ``--vocab`` selects 1 to 3 vocabularies for the do-not-use type.
+Usage: ``ste_check (FILE | --commit-msg PATH|-) [--profile P] [--vocab 1,8] [--glossary G] [--format text|json]``.
+A ``.md`` file is Markdown prose, a source suffix goes to ``ste_source`` and ``--commit-msg`` to ``ste_commit``.
+It prints ``file:line: rule type detail`` for each finding and exits 1 when it finds one, 2 for a bad argument,
+else 0. For Markdown it reads prose only: front matter, code blocks, inline code, headings and tables are skipped.
+The 6 Markdown types are sentence-length, do-not-use, modal-verb, contraction, latin-abbreviation and
+undefined-abbreviation. ``--vocab`` selects 1 to 3 vocabularies for the do-not-use type.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from collections.abc import Collection, Mapping
@@ -104,12 +107,20 @@ def _glossary_terms(path: Path) -> frozenset[str]:
     return frozenset(ste_rules.ABBREVIATION.findall(path.read_text(encoding="utf-8")))
 
 
+MARKDOWN_PROFILE = "readme"
+SOURCE_PROFILE = "code-comment"
+COMMIT_PROFILE = "commit-message"
+JSON_KEYS = ("path", "line", "rule", "kind", "detail")
+
+
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="ste_check", description=__doc__)
-    ap.add_argument("file", type=Path)
-    ap.add_argument("--profile", required=True, choices=sorted(ste_rules.PROFILES))
+    ap.add_argument("file", type=Path, nargs="?", default=None)
+    ap.add_argument("--commit-msg", default=None, metavar="PATH|-", help="a commit message file, or - for stdin")
+    ap.add_argument("--profile", default=None, choices=sorted(ste_rules.PROFILES))
     ap.add_argument("--vocab", default="", help="1 to 3 vocabulary numbers, for example 1,8")
     ap.add_argument("--glossary", type=Path, default=None)
+    ap.add_argument("--format", default="text", choices=("text", "json"), dest="output")
     return ap
 
 
@@ -118,21 +129,44 @@ def _fail(message: str) -> int:
     return USAGE_ERROR
 
 
+def _findings(args: argparse.Namespace, vocab: Mapping[str, str], glossary: Collection[str]) -> list[Finding]:
+    from devkit_lints import ste_commit, ste_source
+
+    if args.commit_msg is not None:
+        raw = sys.stdin.read() if args.commit_msg == "-" else Path(args.commit_msg).read_text(encoding="utf-8")
+        return ste_commit.check_message(raw)
+    suffix = args.file.suffix.lstrip(".").lower()
+    if suffix in ("md", "markdown"):
+        return scan(args.file.read_text(encoding="utf-8"), args.profile or MARKDOWN_PROFILE, vocab, glossary)
+    if suffix not in ste_source.SUPPORTED_SUFFIXES:
+        raise ValueError(f"unsupported suffix '.{suffix}' for {args.file}")
+    return ste_source.check_source(args.file, suffix, args.profile or SOURCE_PROFILE, vocab, glossary)
+
+
+def _emit(findings: list[Finding], label: str, output: str) -> None:
+    if output == "json":
+        rows = [dict(zip(JSON_KEYS, (label, f.line, f.rule, f.kind, f.detail), strict=True)) for f in findings]
+        print(json.dumps(rows, indent=2))
+        return
+    for finding in findings:
+        print(finding.format(label))
+
+
 def main(argv: list[str] | None = None) -> int:
     try:
         args = _parser().parse_args(argv)
     except SystemExit as err:
         return int(err.code or 0)
+    if (args.file is None) == (args.commit_msg is None):
+        return _fail("give a file or --commit-msg, not both and not neither")
     try:
         numbers = ste_rules.parse_numbers(args.vocab) if args.vocab else ()
         vocab = ste_rules.load_vocabulary(numbers)
         glossary = _glossary_terms(args.glossary) if args.glossary else frozenset()
-        text = args.file.read_text(encoding="utf-8")
+        findings = _findings(args, vocab, glossary)
     except (ValueError, OSError) as err:
         return _fail(str(err))
-    findings = scan(text, args.profile, vocab, glossary)
-    for finding in findings:
-        print(finding.format(str(args.file)))
+    _emit(findings, str(args.file or f"commit-msg:{args.commit_msg}"), args.output)
     return 1 if findings else 0
 
 

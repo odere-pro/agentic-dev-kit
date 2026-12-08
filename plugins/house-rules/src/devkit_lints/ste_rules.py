@@ -1,6 +1,6 @@
 """Profiles, patterns and the vocabulary parser for ``ste_check``.
 
-Rules: `SD-1.6`, `SD-1.9`, `SD-1.11`, `SD-3.7`, `SD-4.1` and `SD-4.3`.
+Rules: `SD-1.6`, `SD-1.9`, `SD-1.11`, `SD-3.7`, `SD-4.1`, `SD-4.3`, `SD-10.7` and `SD-10.10`.
 """
 
 from __future__ import annotations
@@ -35,6 +35,8 @@ RULES = {
     "contraction": "SD-4.3",
     "latin-abbreviation": "SD-1.11",
     "undefined-abbreviation": "SD-1.9",
+    "todo-owner": "SD-10.10",
+    "commit-message": "SD-10.7",
 }
 MODAL = re.compile(r"\b(should|may|might|could|would|shall|need to)\b", re.I)
 CONTRACTION = re.compile(r"\b\w+(n't|'ll|'re|'ve|'m|'d)\b|\b(it|that|there|here|what|let|who)'s\b", re.I)
@@ -50,6 +52,8 @@ KNOWN_ABBREVIATIONS = frozenset(
         "CSS",
         "CSV",
         "DNS",
+        "FIXME",
+        "HACK",
         "HTML",
         "HTTP",
         "HTTPS",
@@ -57,6 +61,7 @@ KNOWN_ABBREVIATIONS = frozenset(
         "IDE",
         "IP",
         "JSON",
+        "NOTE",
         "OS",
         "PDF",
         "PR",
@@ -66,11 +71,13 @@ KNOWN_ABBREVIATIONS = frozenset(
         "SQL",
         "SSH",
         "TLS",
+        "TODO",
         "UI",
         "URL",
         "UTC",
         "UUID",
         "XML",
+        "XXX",
         "YAML",
     }
 )
