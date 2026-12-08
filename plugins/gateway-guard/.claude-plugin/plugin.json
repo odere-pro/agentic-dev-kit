@@ -1,0 +1,14 @@
+{
+  "name": "gateway-guard",
+  "version": "0.3.0",
+  "description": "Blocks a model call that skips the gateway, at write time and in Bash: provider imports, HTTP clients and hosts off the allowlist.",
+  "license": "MIT",
+  "keywords": [
+    "gateway",
+    "hooks",
+    "guard"
+  ],
+  "author": {
+    "name": "odere-pro"
+  }
+}
