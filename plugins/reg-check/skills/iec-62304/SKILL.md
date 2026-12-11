@@ -1,6 +1,6 @@
 ---
 name: iec-62304
-description: "Check this repo for violations of IEC 62304 software life cycle. Use automatically before finishing any change to model ids, model chains, dependency or lock files, prompt file names and versions, or software safety class; also when asked whether a change is allowed under IEC 62304 software life cycle. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "Check this repo for violations of IEC 62304 software life cycle. For the medical domain only: skip it unless the profile sets `domain: medical`. Use automatically before finishing any change to model ids, model chains, dependency or lock files, prompt file names and versions, or software safety class; also when asked whether a change is allowed under IEC 62304 software life cycle. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 

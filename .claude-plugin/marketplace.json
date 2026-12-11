@@ -15,7 +15,7 @@
       "name": "reg-check",
       "source": "./plugins/reg-check",
       "description": "Twelve regulation documents, each a skill with a code checker. Rules have 4 severities. A router picks the documents. Model chains and an AI inventory. A person answers the review rules.",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "name": "house-rules",

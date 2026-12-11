@@ -18,6 +18,9 @@ Bottom line: fix the 4 held items, check every model of a chain, and add the AI 
 | RC-25 | The inventory page has one row per chain: role, chain, models in order, routes, open or closed weights, data class, owner role name. A role without chains gives one row for its `primary` |
 | RC-26 | Inventory findings, exit 1: role without owner, chain ref not in `models`, `open_weights` not set, call site with an unknown role, provider import outside `gateway_factory`, page differs. Bad models file: exit 2 |
 | RC-27 | `skill.md.tmpl` renders a "Tools" section from `Meta.tools`. The `ai-act` skill names `python -m devkit_regcheck.ai_inventory`. `skills.py` drift gives exit 1 |
+| RC-28 | `Fields` adds the closed field `domain`: `medical`, `general`, `unknown`. Rows `pdl`, `mdr`, `ehds`, `hslf-fs`, `osl`, `iec-62304`, `iso-14971` and `iec-62366` are medical rows. A medical row gives `if scope changes` when `domain` is not `medical`, `unknown` included. Other rows do not read `domain` |
+| RC-29 | The skill of each medical row says that it is for the medical domain only. The router skill lists `domain` in the fields of each medical row |
+| RC-30 | AIA-06 passes when the README says what the tool does not do, in any domain: "does not" or "is not a". It names no domain |
 
 ## Shapes
 

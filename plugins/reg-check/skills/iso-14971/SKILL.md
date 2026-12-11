@@ -1,6 +1,6 @@
 ---
 name: iso-14971
-description: "Check this repo for violations of ISO 14971 risk management. Use automatically before finishing any change to hazard lists, risk controls, the tests that prove a control, or a change to a model or prompt that could add a hazard; also when asked whether a change is allowed under ISO 14971 risk management. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "Check this repo for violations of ISO 14971 risk management. For the medical domain only: skip it unless the profile sets `domain: medical`. Use automatically before finishing any change to hazard lists, risk controls, the tests that prove a control, or a change to a model or prompt that could add a hazard; also when asked whether a change is allowed under ISO 14971 risk management. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 

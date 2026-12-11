@@ -11,7 +11,7 @@ EVIDENCE = "app/spec/README.md:3"
 
 
 def _marks(**values: object) -> dict[str, Route]:
-    fields = {name: {"value": value, "evidence": EVIDENCE} for name, value in values.items()}
+    fields = {name: {"value": value, "evidence": EVIDENCE} for name, value in {"domain": "medical", **values}.items()}
     profile = Profile.model_validate({"schema": "regulation-profile", "version": 1, "fields": fields})
     return {r.label: r for r in route_profile(profile)}
 

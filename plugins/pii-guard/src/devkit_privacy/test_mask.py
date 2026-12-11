@@ -9,8 +9,8 @@ pytestmark = pytest.mark.req("SH-PII")
 
 PNR = with_check_digit("811218987")
 TEXT = (
-    f"Pat. Anna Lindqvist, {PNR[:6]}-{PNR[6:]}, tel 070-123 45 67, "
-    "anna.l@example.se, Storgatan 12, 123 45 Uppsala. Chest pain 3 months. ECG 2026-11-02."
+    f"Cust. Anna Lindqvist, {PNR[:6]}-{PNR[6:]}, tel 070-123 45 67, "
+    "anna.l@example.se, Storgatan 12, 123 45 Uppsala. Late delivery 3 months. Invoice 2026-11-02."
 )
 
 
@@ -21,9 +21,9 @@ def test_every_kind_is_masked() -> None:
     assert result.counts == {"name": 1, "pnr": 1, "phone": 1, "email": 1, "address": 2}
 
 
-def test_clinical_content_and_dates_stay() -> None:
+def test_free_text_and_dates_stay() -> None:
     result = mask(TEXT)
-    assert "Chest pain 3 months" in result.text
+    assert "Late delivery 3 months" in result.text
     assert "2026-11-02" in result.text
 
 

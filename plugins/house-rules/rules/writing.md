@@ -20,7 +20,7 @@ To write, rewrite, audit or fix a document in Simplified Technical English, load
 7. **Active voice.** Name who does it. "The gateway refuses the call." Not "The call is refused by the gateway."
 8. **One idea per sentence.** Split at "and", "which" or "so that" when a sentence carries two.
 9. **Keep articles** ("the", "a"). Do not write telegraph style.
-10. **Noun clusters:** at most 3 nouns in a row. "Audit line field", not "patient audit line field check rule".
+10. **Noun clusters:** at most 3 nouns in a row. "Audit line field", not "user audit line field check rule".
 
 ## Words
 

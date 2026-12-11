@@ -25,12 +25,12 @@ def test_records_apps_and_counts_only(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     (tmp_path / "devkit.toml").write_text('[project]\napps = ["app"]\n')
     (tmp_path / "app").mkdir()
-    (tmp_path / "app/secret_note.md").write_text("patient text")
+    (tmp_path / "app/secret_note.md").write_text("private text")
     p = _run(tmp_path)
     assert p.returncode == 0 and p.stdout == ""
     line = json.loads((tmp_path / "out/worklog-activity.jsonl").read_text())
     assert line["kind"] == "activity" and line["apps"] == ["app"] and line["files_changed"] == 2
-    assert "patient" not in json.dumps(line) and "secret" not in json.dumps(line)
+    assert "private" not in json.dumps(line) and "secret" not in json.dumps(line)
 
 
 def test_without_devkit_toml_it_writes_nothing(tmp_path: Path) -> None:

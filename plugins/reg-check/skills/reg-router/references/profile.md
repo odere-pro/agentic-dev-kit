@@ -1,9 +1,10 @@
 # Regulation profile fields
 
-Bottom line: the profile has 9 closed fields. Each field is `{value, evidence}`. Evidence is `file:line`. A field without evidence counts as `unknown`.
+Bottom line: the profile has 11 closed fields. Each field is `{value, evidence}`. Evidence is `file:line`. A field without evidence counts as `unknown`.
 
 | Field | Values | Question |
 |---|---|---|
+| domain | medical, general, unknown | Is the app for health or care? Only `medical` selects the medical documents. |
 | personal_data | true, false, unknown | Does the app handle data about a person? |
 | health_data | true, false, unknown | Does it handle data about health? |
 | sweden | true, false, unknown | Is the app used in Sweden? |
@@ -22,6 +23,7 @@ schema: regulation-profile
 version: 1
 app: <app>
 fields:
+  domain: {value: general, evidence: "README.md:1"}
   uses_model: {value: true, evidence: "models.yaml:1"}
   model_route: {value: cloud_fallback, evidence: "models.yaml:8"}
   inside_ehr: {value: unknown}

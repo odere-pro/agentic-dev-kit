@@ -1,7 +1,8 @@
 """The regulation profile: closed fields, each with a value and `file:line` evidence.
 
 A field with no evidence, or with the value `unknown`, counts as `unknown`. The router reads
-`unknown` as "select the document".
+`unknown` as "select the document". The one exception is `domain`: a domain document applies only when
+the profile names its domain with evidence.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 UNKNOWN = "unknown"
 Route = Literal["local_only", "cloud_fallback", "cloud_only", "none", "unknown"]
 User = Literal["clinician", "patient", "staff", "unknown"]
+Domain = Literal["medical", "general", "unknown"]
 
 
 class _Entry(BaseModel):
@@ -34,8 +36,13 @@ class UserEntry(_Entry):
     value: User = "unknown"
 
 
+class DomainEntry(_Entry):
+    value: Domain = "unknown"
+
+
 class Fields(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    domain: DomainEntry = DomainEntry()
     personal_data: Flag = Flag()
     health_data: Flag = Flag()
     sweden: Flag = Flag()

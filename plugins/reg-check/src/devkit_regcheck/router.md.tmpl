@@ -1,6 +1,6 @@
 ---
 name: reg-router
-description: "Select which regulation documents apply to an app. Use before the first regulation check of an app, when the app gets a new model route, a new market, a medical purpose or an EHR link, and when asked which regulations apply. Fills the regulation profile with evidence, runs the router, and proposes the regulations file. A person confirms."
+description: "Select which regulation documents apply to an app. Use before the first regulation check of an app, when the app gets a new model route, a new market or a new domain, and when asked which regulations apply. Fills the regulation profile with evidence, runs the router, and proposes the regulations file. A person confirms."
 allowed-tools: Read, Grep, Glob, Write, Bash(uv run python -m devkit_regcheck*)
 ---
 
@@ -11,7 +11,7 @@ Code decides. This skill fills the profile with proof, then runs the router. Nev
 ## Steps
 
 1. Open the profile (`[regcheck] profile`, default `<app>/spec/regulation-profile.yaml`). If it is missing, create it from [references/profile.md](references/profile.md).
-2. Fill each field from the spec, the models file and the code. Write `{value, evidence}` and give `file:line` as evidence. Quote the line you read.
+2. Set `domain` first: `medical` for a health or care app, else `general`. Fill each field from the spec, the models file and the code. Write `{value, evidence}` and give `file:line` as evidence. Quote the line you read.
 3. Leave a field as `unknown` when no file proves it. Never guess. `unknown` selects the document.
 4. Run the router:
 
@@ -38,7 +38,7 @@ uv run python -m devkit_regcheck route --app <app>    # or add --profile <file>
 |---|---|---|
 ${table}
 
-An `unknown` value in a field that a row reads gives `applies`.
+An `unknown` value in a field that a row reads gives `applies`. A row that reads `domain` is a domain document: it applies only when `domain` has that value with evidence. Any other value, `unknown` included, gives `if scope changes`.
 
 ## Report shape
 
