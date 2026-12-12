@@ -21,6 +21,7 @@ Bottom line: you write docs for one task. The task gives the spec and the accept
 
 ## Rules
 
+- If the prompt gives a plan version that is newer than your task, read its entry in `PLAN-CHANGES.md` first. Keep work that fits the new acceptance criteria. Remove work that conflicts with them.
 - Never write a number that no command output or file shows.
 - Touch only the files of your lane. Never touch a frozen file.
 

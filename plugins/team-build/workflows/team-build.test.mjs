@@ -125,3 +125,106 @@ test('TB-16 owner-blocked run reports it', async () => {
   )
   assert.match(r.result.status, /blocked on owner/)
 })
+
+const H = 'a'.repeat(40)
+const printText = (tasks, saved) => [
+  ...(saved ? ['SAVED VERSION 1', `SAVED HEAD ${H}`, `SAVED FILE ${saved} T.md`, 'SAVED FILE 3 P.md'] : []),
+  `HEAD ${H}`, `FILE ${tasks} T.md`, 'FILE 3 P.md',
+].join('\n')
+const TASK = { id: 'T-1', lane: 'code', phase: 'P1', title: 'one', spec: 's', ac: ['a'] }
+const PASSED = ['after the plan', 'before the close'].map(stop => ({ stop, person: 'owner' }))
+
+function orch({ print, picks = [DONE] }) {
+  let pick = 0
+  return (p, opts) => {
+    if (opts.label === 'orchestrator:profile') return PROFILE
+    if (opts.label.startsWith('orchestrator:print')) return { stdout: print(opts.label), handover: false }
+    if (/and pick the next tasks/.test(p)) return picks[Math.min(pick++, picks.length - 1)]
+    return { done: true, stdout: '', handover: false }
+  }
+}
+const labels = r => r.calls.map(c => c.opts.label)
+const firstIndex = (r, re) => labels(r).findIndex(l => re.test(l))
+
+test('TB-27 a resumed run with a changed task file replans before the first pick', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('2', '1') }), pm: { decisions: [{ item: 'T-1', action: 'split', reason: 'new AC' }], handover: false } },
+  )
+  const replan = firstIndex(r, /^pm:replan/)
+  const pick = r.calls.findIndex(c => /and pick the next tasks/.test(c.prompt))
+  assert.ok(replan >= 0 && replan < pick, labels(r).join())
+  assert.ok(!labels(r).includes('pm:validate'))
+  const write = r.calls.find(c => c.prompt.includes('PLAN-CHANGES.md') && c.prompt.includes('## Plan version 2'))
+  assert.ok(write)
+  assert.match(write.prompt, /since the last run/)
+  assert.match(r.calls[pick].prompt, /Plan version 2/)
+  assert.equal(r.result.stats.replans, 1)
+  assert.equal(r.result.status, 'finished')
+})
+
+test('TB-27 a resumed run with no change does not replan', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1') }) },
+  )
+  assert.equal(firstIndex(r, /^pm:replan/), -1)
+  assert.equal(r.result.stats.replans, 0)
+})
+
+test('TB-28 a change during a round pauses the next pick until the replan is done', async () => {
+  let built = false
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    {
+      orchestrator: orch({ print: () => printText(built ? '5' : '1', '1'), picks: [{ ...DONE, finished: false, open_count: 1, next: [TASK] }, DONE] }),
+      developer: { done: true, summary: 's', files: ['src/a.py'], follow_ups: [], handover: false },
+      qa: () => { built = true; return { pass: true, failures: [], handover: false } },
+      pm: { decisions: [], handover: false },
+    },
+  )
+  const picks = r.calls.map((c, i) => (/and pick the next tasks/.test(c.prompt) ? i : -1)).filter(i => i >= 0)
+  const replan = firstIndex(r, /^pm:replan/)
+  assert.equal(picks.length, 2)
+  assert.ok(picks[0] < replan && replan < picks[1], labels(r).join())
+  assert.match(r.calls[picks[1]].prompt, /Plan version 2/)
+  assert.match(r.calls.find(c => c.prompt.includes('## Plan version 2')).prompt, /during the run/)
+})
+
+test('TB-28 a source change before a fix round marks the task stale, not blocked', async () => {
+  let failed = false
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    {
+      orchestrator: orch({ print: l => printText(failed && l.endsWith('T-1') ? '9' : '1', '1'), picks: [{ ...DONE, finished: false, open_count: 1, next: [TASK] }, DONE] }),
+      developer: { done: true, summary: 's', files: [], follow_ups: [], handover: false },
+      qa: () => { failed = true; return { pass: false, failures: [{ ac: 'a', fix: 'f' }], handover: false } },
+    },
+  )
+  assert.equal(r.calls.filter(c => c.opts.label.startsWith('developer')).length, 1)
+  assert.equal(r.result.stats.blocked, 0)
+  assert.equal(r.result.stats.stale, 1)
+  const pick2 = r.calls.filter(c => /and pick the next tasks/.test(c.prompt))[1]
+  assert.match(pick2.prompt, /"stale":true/)
+})
+
+test('TB-29 a large replan waits for the owner', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('2', '1') }), pm: { decisions: [{ item: 'T-1', action: 'cut', reason: 'gone' }], handover: false } },
+  )
+  assert.equal(r.result.status, 'waiting for owner: after a replan')
+  assert.ok(!r.calls.some(c => /and pick the next tasks/.test(c.prompt)))
+  const save = r.calls.find(c => c.prompt.includes('PENDING after a replan'))
+  assert.ok(save)
+})
+
+test('TB-29 a named person passes the replan stop once and the log runs', async () => {
+  const approvals = [...PASSED, { stop: 'after a replan', person: 'owner' }]
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals },
+    { orchestrator: orch({ print: () => printText('2', '1') }), pm: { decisions: [{ item: 'T-1', action: 'cut', reason: 'gone' }], handover: false } },
+  )
+  assert.equal(r.result.status, 'finished')
+  assert.ok(r.calls.some(c => c.prompt.includes('make log') && c.prompt.includes('after a replan')))
+})

@@ -1,6 +1,6 @@
 ---
 name: team-run
-description: "Work a task file until no task is open. Solo mode is the default: one session, tasks in order, then the gate. Use when asked to deliver, build out or finish the tasks in TASKS.md. Team mode and role team run only on request."
+description: "Works a task file such as TASKS.md until no task is open, and finds a change of the code or the tasks since the last run. Use this skill first, before you read the task file or start a task, when the user asks to deliver, build out, finish, continue or resume the tasks in a task file, or to run the role team or team mode. Solo mode is the default: one session, tasks in order, then the gate. Team mode and the role team run only on request, and this skill starts their workflows with the right arguments."
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash
 ---
 
@@ -11,12 +11,14 @@ Bottom line: run the tasks alone, in order, then run the gate. Use the team only
 ## Solo mode (default)
 
 1. Read `TASKS.md`. Pick the first open task.
-2. Read its design card. Write the tests first and see them fail.
-3. Build the task. Run each acceptance command.
-4. If a command fails, fix it and run it again, at most 2 times.
-5. After 2 fix rounds, write the task to `BLOCKED.md` and go on.
-6. Mark the task done only when every acceptance command exits 0.
-7. When no task is open, run the gate and report each exit code.
+2. Before each task, look for a change since the last check: `git rev-parse HEAD`, `git status --porcelain` and the text of `TASKS.md`.
+3. If one changed, read the diff. Update the open tasks, add an entry to `PLAN-CHANGES.md` with the next plan version, then go on. Ask the owner only for a large change. A large change cuts a task, changes the acceptance criteria (AC) of a done task, or touches a red line.
+4. Read the design card of the task. Write the tests first and see them fail.
+5. Build the task. Run each acceptance command.
+6. If a command fails, fix it and run it again, at most 2 times.
+7. After 2 fix rounds, write the task to `BLOCKED.md` and go on.
+8. Mark the task done only when every acceptance command exits 0.
+9. When no task is open, run the gate and report each exit code.
 
 ## Team mode
 
@@ -33,13 +35,15 @@ The role team runs only on request. The owner must say "role team". Never start 
 1. Ask the owner for the profile path. Copy `references/PROFILE.md` to the project plan folder if the project has no profile.
 2. Run the workflow `workflows/team-build.js` with the Workflow tool. Pass `tasks` (the task file) and `profile` (the profile path). Both are required.
 3. Pass `approvals` as `[{ "stop": "after the plan", "person": "<name>" }]` only when the owner names the person. Never invent a name.
-4. The run ends with "waiting for owner: <stop>" at each of its 2 stops. Report that status and ask the owner.
-5. Agents: `product-manager`, `engineering-manager`, `developer`, `document-author`, `qa`, `privacy-officer`. Each agent reads the profile first.
-6. If the session does not load plugin workflows, give the script path `plugins/team-build/workflows/team-build.js` to the Workflow tool.
+4. The run ends with "waiting for owner: <stop>" at each of its stops. Report that status and ask the owner. The stops are "after the plan", "before the close" and "after a replan".
+5. The run looks for a change at its start and before each build round. A change is an edit of the task file, a product or design source of the profile, or code that the team did not write. Then it pauses, the product manager (PM) and the engineering manager (EM) replan the affected tasks, and the plan version goes up. `PLAN-CHANGES.md` next to the task file holds one entry for each version. Each agent prompt names the version.
+6. A large replan ends with "waiting for owner: after a replan". To go on, run again with `resumed: true` and the approval `{ "stop": "after a replan", "person": "<name>" }`. One approval passes one replan stop.
+7. Agents: `product-manager`, `engineering-manager`, `developer`, `document-author`, `qa`, `privacy-officer`. Each agent reads the profile first.
+8. If the session does not load plugin workflows, give the script path `plugins/team-build/workflows/team-build.js` to the Workflow tool.
 
 ## Rules
 
-- Ask the owner only for a failed push, a licence change or a red-line conflict.
+- Ask the owner only for a failed push, a licence change, a red-line conflict or a large replan.
 - Keep each task card to 40 lines or less. Keep each agent answer to 30 lines or less.
 - Push only when the owner sets `push: true` and a remote exists.
 - Never add an attribution line to a commit.

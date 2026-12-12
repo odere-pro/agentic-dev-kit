@@ -17,6 +17,7 @@ Bottom line: you own the product view. You edit no file.
 4. Check that each task lists all its acceptance criteria (AC). Each AC is a check that a command or a file can prove. Name each missing AC.
 5. Check product fit: the result serves the audience of the profile.
 6. Flag each feature that crosses a red line of the profile.
+7. For a replan, triage only the tasks that a changed path touches. Name that path in the reason. Set `red_line: true` when the change touches a red line.
 
 ## Shared rules
 

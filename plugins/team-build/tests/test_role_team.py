@@ -126,14 +126,14 @@ def test_tb19_team_run_has_three_modes() -> None:
 @pytest.mark.req("TB-20")
 def test_tb20_manifest_version_and_workflows() -> None:
     manifest = json.loads(text(".claude-plugin/plugin.json"))
-    assert manifest["version"] == "0.3.0"
+    assert manifest["version"] == "0.4.0"
     assert manifest["workflows"] == ["./workflows/deliver.js", "./workflows/team-build.js"]
 
 
 @pytest.mark.req("TB-20")
 def test_tb20_helpers_and_tests_use_mjs() -> None:
     names = {p.name for p in (ROOT / "workflows").iterdir()}
-    assert {"stop.mjs", "stop.test.mjs", "team-build.test.mjs"} <= names
+    assert {"stop.mjs", "stop.test.mjs", "drift.mjs", "drift.test.mjs", "team-build.test.mjs"} <= names
     assert "stop.js" not in names
 
 
@@ -154,3 +154,24 @@ def test_tb21_readme_lists_teams_workflows_and_shared_agents() -> None:
     for shared in ("reg-check:compliance-officer", "house-rules:reviewer", "house-rules:tester"):
         assert shared in body
     assert "workflows/team-build.js" in body
+
+
+@pytest.mark.req("TB-30")
+@pytest.mark.parametrize("name", ["orchestrator", "developer", "document-author", "qa"])
+def test_tb30_card_says_how_to_act_on_a_plan_change(name: str) -> None:
+    assert "PLAN-CHANGES.md" in text(f"agents/{name}.md")
+
+
+@pytest.mark.req("TB-30")
+@pytest.mark.parametrize("name", ["product-manager", "engineering-manager"])
+def test_tb30_manager_replans_only_affected_tasks(name: str) -> None:
+    assert "For a replan" in text(f"agents/{name}.md")
+
+
+@pytest.mark.req("TB-30")
+def test_tb30_solo_mode_checks_for_a_change_and_the_replan_eval_exists() -> None:
+    skill = text("skills/team-run/SKILL.md")
+    assert "look for a change" in skill
+    assert "after a replan" in skill
+    grader = text("evals/replan-trigger/graders/uses-agent.md")
+    assert "orchestrator" in grader

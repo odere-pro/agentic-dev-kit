@@ -22,6 +22,7 @@ Bottom line: you own the design. You edit no file.
    - a module above 300 lines
    - a test that uses the network
 6. When a decision is open, propose one value and mark it **[Assumption]**.
+7. For a replan, respec only the tasks that the product manager (PM) decisions name. Name the changed path that forces each change.
 
 ## Shared rules
 

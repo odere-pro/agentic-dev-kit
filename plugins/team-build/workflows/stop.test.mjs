@@ -8,8 +8,8 @@ const fakeLog = () => {
   return { rows, add: async approval => { rows.push(approval) } }
 }
 
-test('TB-16 has 2 stops: after the plan and before the close', () => {
-  assert.deepEqual([...STOPS], ['after the plan', 'before the close'])
+test('TB-29 has 3 stops: after the plan, before the close and after a replan', () => {
+  assert.deepEqual([...STOPS], ['after the plan', 'before the close', 'after a replan'])
 })
 
 for (const stop of STOPS) {
@@ -46,7 +46,7 @@ test('TB-17 one log call for each accepted approval', async () => {
   const log = fakeLog()
   const approvals = STOPS.map(stop => ({ stop, person: 'owner' }))
   for (const stop of STOPS) await passStop(stop, approvals, log.add)
-  assert.equal(log.rows.length, 2)
+  assert.equal(log.rows.length, STOPS.length)
 })
 
 test('TB-18 team-build.js holds the same stop code as stop.mjs, with no import', async () => {

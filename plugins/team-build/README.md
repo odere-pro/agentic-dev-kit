@@ -32,7 +32,8 @@ The plugin holds 3 workflow files in `workflows/`.
 |---|---|
 | `deliver.js` | Delivers each phase in 4 steps: design, implement, verify, push |
 | `team-build.js` | Runs the role team. Args `tasks` and `profile` are required |
-| `stop.mjs` | Holds the 2 owner stops. `team-build.js` holds the same code inline |
+| `stop.mjs` | Holds the 3 owner stops. `team-build.js` holds the same code inline |
+| `drift.mjs` | Finds a change and decides a replan. `team-build.js` holds the same code inline |
 
 `plugin.json` lists `deliver.js` and `team-build.js` in its `workflows` key. Claude Code loads them by name. If your Claude Code version does not load plugin workflows, give the Workflow tool the script path, for example `plugins/team-build/workflows/team-build.js`. Helpers and tests use `.mjs` and do not load as workflows.
 
@@ -50,7 +51,19 @@ Each role agent reads the project `PROFILE.md` first and holds no project word. 
 
 ## Owner stops
 
-The role team has 2 stops: "after the plan" and "before the close". A named person in `args.approvals` passes a stop. Without one, the run ends with "waiting for owner: <stop>". A passed stop runs the log command of the profile. An empty log command skips the step.
+The role team has 3 stops: "after the plan", "before the close" and "after a replan". A named person in `args.approvals` passes a stop. Without one, the run ends with "waiting for owner: <stop>". A passed stop runs the log command of the profile. An empty log command skips the step.
+
+## Change and replan
+
+The code or the requirements can change after the last run or during a run. The role team finds the change, pauses, replans and tells each agent.
+
+1. The orchestrator runs a git command that the workflow writes. It prints the commit, a hash of each changed file and a hash of each source. Code compares 2 prints. Prose never decides a change.
+2. A change of the task file or a product source is a requirement change. A change of the profile or a design source is a design change. Other changed files are code changes. Files that the team wrote in the round do not count.
+3. The run checks at its start, before each build round and before each fix round of a task. A workflow cannot stop a running agent, so a check happens only at these points.
+4. On a change, the run picks no new task. The product manager (PM) triages the affected tasks and the engineering manager (EM) respecs them. The orchestrator applies the plan, writes an entry to `PLAN-CHANGES.md` and raises the plan version. A task whose source changed before a fix round becomes stale, not blocked.
+5. Each agent prompt holds the plan version. A builder reads the entry of a newer version first.
+6. A large replan waits for the owner: it cuts a task, it changes a done task, or it touches a red line.
+7. The run keeps its state in `.team-run/plan-state.txt` next to the task file. Set `args.state` to use another path.
 
 ## Rules
 
@@ -58,4 +71,4 @@ The role team has 2 stops: "after the plan" and "before the close". A named pers
 - An agent returns JSON of 30 lines or less. Long output goes to a file.
 - A task gets at most 2 fix rounds. Then it goes to `BLOCKED.md` and the run goes on.
 - Code decides pass or fail from exit codes.
-- The owner decides only a failed push, a licence change or a red-line conflict.
+- The owner decides only a failed push, a licence change, a red-line conflict or a large replan.
