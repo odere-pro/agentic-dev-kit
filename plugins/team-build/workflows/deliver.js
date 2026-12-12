@@ -1,6 +1,7 @@
 export const meta = {
   name: 'deliver',
   description: 'Deliver each phase in 4 steps: design, implement, verify, push',
+  whenToUse: 'Start it only from the team-run skill, in team mode on request.',
   phases: [
     { title: 'Design', detail: 'designer writes the card' },
     { title: 'Implement', detail: 'worker builds the task' },

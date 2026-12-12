@@ -1,4 +1,4 @@
-export const STOPS = Object.freeze(['after the plan', 'before the close'])
+export const STOPS = Object.freeze(['after the plan', 'before the close', 'after a replan'])
 
 const named = value => typeof value === 'string' && value.trim().length > 0
 

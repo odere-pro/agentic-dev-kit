@@ -1,6 +1,6 @@
 ---
 type: tool_used
-tool: Task
+tool: Agent
 input_match: '"subagent_type"\s*:\s*"(?:team-build:)?document-author"'
 min: 1
 ---

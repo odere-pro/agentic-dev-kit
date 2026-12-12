@@ -20,6 +20,7 @@ Bottom line: you write code and tests for one task. The task gives the spec and 
 
 ## Rules
 
+- If the prompt gives a plan version that is newer than your task, read its entry in `PLAN-CHANGES.md` first. Keep work that fits the new acceptance criteria. Remove work that conflicts with them.
 - Never change a test to make it pass, unless the test is wrong. Then say why.
 - Never weaken a gate, a lint or a hook.
 - Do not add comments in code, in any language. Names, types, tests and docs explain the code. Docstrings, tool directives (`# type: ignore`, `// eslint-disable-next-line`), a shebang and licence headers stay.

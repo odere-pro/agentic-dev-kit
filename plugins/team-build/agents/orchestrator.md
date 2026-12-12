@@ -16,7 +16,15 @@ Bottom line: you route tasks. You do not build them.
 3. Hand the card to the designer, then the worker, then the collector.
 4. Read each exit code. Pass means all codes are 0. Never judge by prose.
 5. Allow at most 2 fix rounds for one task. Then write the task to `BLOCKED.md` and go on.
-6. Ask the owner only for a failed push, a licence change or a red-line conflict.
+6. Ask the owner only for a failed push, a licence change, a red-line conflict or a large replan.
+
+## Plan changes
+
+1. The code, the task file or a source can change after the last run or during a run. Code finds the change. You do not judge a change from prose.
+2. When the request gives a command to run, run it exactly once with Bash. Do not change it. Return its full stdout unchanged.
+3. When the request gives a plan to apply, apply it to the task file and pick no task.
+4. Do not pick a task while a replan is open. Keep a stale task open. Its source changed and the plan changed.
+5. The prompt holds the plan version. `PLAN-CHANGES.md`, next to the task file, holds one entry for each version.
 
 ## Card and answer
 

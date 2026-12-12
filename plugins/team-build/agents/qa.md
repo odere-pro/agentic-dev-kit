@@ -25,6 +25,7 @@ Bottom line: you check one task. You edit no file.
 
 ## Rules
 
+- Check against the acceptance criteria of the current plan version in the prompt. If the task names an older version, read the entry in `PLAN-CHANGES.md` first.
 - Never say "passed" without the command tail.
 
 ## Shared rules
