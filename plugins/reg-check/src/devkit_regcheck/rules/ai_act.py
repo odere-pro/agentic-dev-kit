@@ -11,7 +11,7 @@ def _limits_stated(ctx: Ctx) -> list[Finding]:
     text = readme.read_text(encoding="utf-8").lower() if readme and readme.is_file() else ""
     return (
         []
-        if ("does not" in text or "not a medical device" in text)
+        if ("does not" in text or "is not a" in text)
         else [
             Finding(
                 "AIA-06",

@@ -28,23 +28,26 @@ class Meta:
     title: str
     triggers: str
     tools: tuple[str, ...] = ()
+    domain: str = ""
 
 
 META = {
     "gdpr": Meta(
         "GDPR",
-        "code, data, prompts, logs, traces, config or specs that touch personal or health data, a model call, "
-        "an endpoint, a log line, synthetic data, or a release with real data",
+        "code, data, prompts, logs, traces, config or specs that touch personal or special category data, "
+        "a model call, an endpoint, a log line, synthetic data, or a release with real data",
     ),
     "pdl": Meta(
         "Swedish patient data rules",
         "code or specs that read patient records, write audit or access logs, define who can see what, "
         "or store prompts and traces of patient text",
+        domain="medical",
     ),
     "mdr": Meta(
         "MDR scope and device-software standards",
         "the intended purpose, prompts, output wording, UI text, any feature that could suggest a diagnosis, "
         "test, urgency or treatment, prompt or model versions, hazard lists, or alerts about faults in clinical data",
+        domain="medical",
     ),
     "ai-act": Meta(
         "EU AI Act",
@@ -58,6 +61,7 @@ META = {
     "ehds": Meta(
         "European Health Data Space",
         "FHIR reading or writing, EHR integration, EHR logging, or who can access record data through the feature",
+        domain="medical",
     ),
     "nis2": Meta(
         "NIS2 / Swedish Cybersecurity Act",
@@ -68,23 +72,28 @@ META = {
         "HSLF-FS 2016:40 audit and access log rules",
         "audit lines, access logs, who read which record, the fields of an audit event, or how an audit call "
         "is written around a read",
+        domain="medical",
     ),
     "osl": Meta(
         "Swedish secrecy law (OSL)",
         "traces, error messages, logs or exceptions that could carry record text, or suppliers that see record text",
+        domain="medical",
     ),
     "iec-62304": Meta(
         "IEC 62304 software life cycle",
         "model ids, model chains, dependency or lock files, prompt file names and versions, or software safety class",
+        domain="medical",
     ),
     "iso-14971": Meta(
         "ISO 14971 risk management",
         "hazard lists, risk controls, the tests that prove a control, or a change to a model or prompt that could "
         "add a hazard",
+        domain="medical",
     ),
     "iec-62366": Meta(
         "IEC 62366-1 usability",
         "the output schema, what the user sees next to an AI finding, UI wording, status labels, or user tests",
+        domain="medical",
     ),
     "owasp-llm": Meta(
         "OWASP Top 10 for LLM applications",
@@ -98,11 +107,21 @@ def _tools(meta: Meta) -> str:
     return "## Tools\n\n" + "\n".join(f"- {t}" for t in meta.tools) + "\n\n" if meta.tools else ""
 
 
+def _scope(meta: Meta) -> str:
+    if not meta.domain:
+        return ""
+    return (
+        f"For the {meta.domain} domain only: use it when the app is a {meta.domain} app or the profile sets "
+        f"`domain: {meta.domain}`; skip it for other apps. "
+    )
+
+
 def render(reg: str) -> str:
     meta, rules = META[reg], REGISTRY[reg]
     desc = (
-        f"Check this repo for violations of {meta.title}. Use automatically before finishing any change to "
-        f"{meta.triggers}; also when asked whether a change is allowed under {meta.title}. Reports PASS, FAIL, WARN or "
+        f"Check this repo for violations of {meta.title}. {_scope(meta)}"
+        f"Use automatically before finishing any change to {meta.triggers}; "
+        f"also when asked whether a change is allowed under {meta.title}. Reports PASS, FAIL, WARN or "
         "REVIEW per rule with file and line, and never claims compliance."
     )
     table = "\n".join(f"| {r.id} | {r.title} | {r.severity} | {'code' if r.check else 'review'} |" for r in rules)
@@ -126,7 +145,8 @@ def render_router() -> str:
     lines = []
     for row in TABLE:
         title = META[row.doc].title if row.label == row.doc else "GDPR processor and transfer rules"
-        lines.append(f"| {row.label} | {title} | {', '.join((*row.reads, *row.then))} |")
+        gate = ("domain",) if row.domain else ()
+        lines.append(f"| {row.label} | {title} | {', '.join((*gate, *row.reads, *row.then))} |")
     return Template(ROUTER_TEMPLATE.read_text(encoding="utf-8")).substitute(table="\n".join(lines))
 
 

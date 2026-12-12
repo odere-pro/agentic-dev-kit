@@ -1,6 +1,6 @@
 ---
 name: reg-router
-description: "Select which regulation documents apply to an app. Use before the first regulation check of an app, when the app gets a new model route, a new market, a medical purpose or an EHR link, and when asked which regulations apply. Fills the regulation profile with evidence, runs the router, and proposes the regulations file. A person confirms."
+description: "Select which regulation documents apply to an app. Use before the first regulation check of an app, when the app gets a new model route, a new market or a new domain, and when asked which regulations apply. Fills the regulation profile with evidence, runs the router, and proposes the regulations file. A person confirms."
 allowed-tools: Read, Grep, Glob, Write, Bash(uv run python -m devkit_regcheck*)
 ---
 
@@ -11,7 +11,7 @@ Code decides. This skill fills the profile with proof, then runs the router. Nev
 ## Steps
 
 1. Open the profile (`[regcheck] profile`, default `<app>/spec/regulation-profile.yaml`). If it is missing, create it from [references/profile.md](references/profile.md).
-2. Fill each field from the spec, the models file and the code. Write `{value, evidence}` and give `file:line` as evidence. Quote the line you read.
+2. Set `domain` first: `medical` for a health or care app, else `general`. Fill each field from the spec, the models file and the code. Write `{value, evidence}` and give `file:line` as evidence. Quote the line you read.
 3. Leave a field as `unknown` when no file proves it. Never guess. `unknown` selects the document.
 4. Run the router:
 
@@ -38,19 +38,19 @@ uv run python -m devkit_regcheck route --app <app>    # or add --profile <file>
 |---|---|---|
 | gdpr | GDPR | personal_data, health_data |
 | gdpr Art 28, 44 | GDPR processor and transfer rules | model_route |
-| pdl | Swedish patient data rules | sweden, health_data |
-| mdr | MDR scope and device-software standards | medical_purpose |
+| pdl | Swedish patient data rules | domain, sweden, health_data |
+| mdr | MDR scope and device-software standards | domain, medical_purpose |
 | ai-act | EU AI Act | uses_model |
-| ehds | European Health Data Space | inside_ehr, medical_purpose |
+| ehds | European Health Data Space | domain, inside_ehr, medical_purpose |
 | nis2 | NIS2 / Swedish Cybersecurity Act | essential_supplier, incident_signal |
-| hslf-fs | HSLF-FS 2016:40 audit and access log rules | sweden, health_data |
-| osl | Swedish secrecy law (OSL) | sweden, health_data, inside_ehr |
-| iec-62304 | IEC 62304 software life cycle | medical_purpose |
-| iso-14971 | ISO 14971 risk management | medical_purpose |
-| iec-62366 | IEC 62366-1 usability | medical_purpose, user_type |
+| hslf-fs | HSLF-FS 2016:40 audit and access log rules | domain, sweden, health_data |
+| osl | Swedish secrecy law (OSL) | domain, sweden, health_data, inside_ehr |
+| iec-62304 | IEC 62304 software life cycle | domain, medical_purpose |
+| iso-14971 | ISO 14971 risk management | domain, medical_purpose |
+| iec-62366 | IEC 62366-1 usability | domain, medical_purpose, user_type |
 | owasp-llm | OWASP Top 10 for LLM applications | uses_model |
 
-An `unknown` value in a field that a row reads gives `applies`.
+An `unknown` value in a field that a row reads gives `applies`. A row that reads `domain` is a domain document: it applies only when `domain` has that value with evidence. Any other value, `unknown` included, gives `if scope changes`.
 
 ## Report shape
 

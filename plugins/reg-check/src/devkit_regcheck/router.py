@@ -1,7 +1,9 @@
 """The router: one decision table from profile fields to a mark per document.
 
 Marks: `applies`, `limited`, `not now`, `if scope changes`. A field that a row reads and that is `unknown`
-gives `applies`. The router proposes a `regulations.yaml`; it never removes a declared document.
+gives `applies`. A row with a domain, such as `medical`, applies only when the profile sets that domain;
+any other domain, `unknown` included, gives `if scope changes`. The router proposes a `regulations.yaml`;
+it never removes a declared document.
 """
 
 from __future__ import annotations
@@ -39,6 +41,7 @@ class Row:
     reads: tuple[str, ...]
     decide: Callable[[Values], Decision]
     then: tuple[str, ...] = ()
+    domain: str = ""
 
 
 def _gdpr(v: Values) -> Decision:
@@ -121,32 +124,39 @@ def _usability(v: Values) -> Decision:
     return _scope("medical purpose: usability file")(v)
 
 
+MEDICAL = "medical"
+
 TABLE: tuple[Row, ...] = (
     Row("gdpr", "gdpr", ("personal_data", "health_data"), _gdpr),
     Row("gdpr", ART_LABEL, ("model_route",), _articles),
-    Row("pdl", "pdl", ("sweden", "health_data"), _swedish_health),
-    Row("mdr", "mdr", ("medical_purpose",), _scope("medical purpose: device rules")),
+    Row("pdl", "pdl", ("sweden", "health_data"), _swedish_health, domain=MEDICAL),
+    Row("mdr", "mdr", ("medical_purpose",), _scope("medical purpose: device rules"), domain=MEDICAL),
     Row("ai-act", "ai-act", ("uses_model",), _model("a model output reaches people")),
-    Row("ehds", "ehds", ("inside_ehr",), _ehds, ("medical_purpose",)),
+    Row("ehds", "ehds", ("inside_ehr",), _ehds, ("medical_purpose",), domain=MEDICAL),
     Row("nis2", "nis2", ("essential_supplier",), _nis2, ("incident_signal",)),
-    Row("hslf-fs", "hslf-fs", ("sweden", "health_data"), _swedish_health),
-    Row("osl", "osl", ("sweden", "health_data", "inside_ehr"), _osl),
-    Row("iec-62304", "iec-62304", ("medical_purpose",), _scope("medical purpose: software life cycle")),
-    Row("iso-14971", "iso-14971", ("medical_purpose",), _risk),
-    Row("iec-62366", "iec-62366", ("medical_purpose",), _usability, ("user_type",)),
+    Row("hslf-fs", "hslf-fs", ("sweden", "health_data"), _swedish_health, domain=MEDICAL),
+    Row("osl", "osl", ("sweden", "health_data", "inside_ehr"), _osl, domain=MEDICAL),
+    Row("iec-62304", "iec-62304", ("medical_purpose",), _scope("medical purpose: software life cycle"), domain=MEDICAL),
+    Row("iso-14971", "iso-14971", ("medical_purpose",), _risk, domain=MEDICAL),
+    Row("iec-62366", "iec-62366", ("medical_purpose",), _usability, ("user_type",), domain=MEDICAL),
     Row("owasp-llm", "owasp-llm", ("uses_model",), _model("a model reads untrusted text")),
 )
+
+
+def _decide(row: Row, values: Values) -> Decision:
+    if row.domain and values["domain"] != row.domain:
+        return LATER, f"domain is {values['domain']}, not {row.domain}"
+    unknown = [f for f in row.reads if values[f] == UNKNOWN]
+    if unknown:
+        return APPLIES, f"unknown: {', '.join(unknown)}"
+    return row.decide(values)
 
 
 def route_profile(profile: Profile) -> list[Route]:
     values = profile.resolved()
     routes = []
     for row in TABLE:
-        unknown = [f for f in row.reads if values[f] == UNKNOWN]
-        if unknown:
-            mark, reason = APPLIES, f"unknown: {', '.join(unknown)}"
-        else:
-            mark, reason = row.decide(values)
+        mark, reason = _decide(row, values)
         routes.append(Route(row.doc, row.label, mark, reason))
     return routes
 

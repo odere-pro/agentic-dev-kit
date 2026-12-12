@@ -41,18 +41,18 @@ def test_every_row_has_one_of_the_four_marks_and_a_reason() -> None:
 
 
 @pytest.mark.req("RC-08")
-def test_unknown_fields_select_every_document() -> None:
+def test_unknown_fields_select_every_general_document() -> None:
     marks = {r.label: r.mark for r in route_profile(load_profile(PROFILES / "no_evidence.yaml"))}
     assert marks["gdpr"] == "applies"
     assert marks["owasp-llm"] == "not now"
-    assert marks["mdr"] == "applies"
-    assert marks["ehds"] == "applies"
+    assert marks["nis2"] == "applies"
+    assert marks["mdr"] == "if scope changes"
 
 
 @pytest.mark.req("RC-08")
 def test_the_reason_names_the_unknown_field() -> None:
-    row = _marks("no_evidence.yaml")["ehds"]
-    assert "inside_ehr" in row.reason
+    row = _marks("no_evidence.yaml")["nis2"]
+    assert "essential_supplier" in row.reason
     assert "unknown" in row.reason
 
 

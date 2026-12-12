@@ -4,7 +4,7 @@ One skill per regulation document, 12 in all, with a code checker. The checker r
 
 ## What it does
 
-Claude loads the matching skill when a change touches personal data, prompts, logs, intended purpose, FHIR, alerts or suppliers. The checker reads `regulations.yaml` per app and reports each rule with file and line. It never claims compliance.
+Claude loads the matching skill when a change touches personal data, prompts, logs, model calls, alerts or suppliers. The general documents are GDPR, the EU AI Act, NIS2 and the OWASP LLM list. The other 8 documents are for the medical domain only. The router selects them only when the regulation profile sets `domain: medical`. The checker reads `regulations.yaml` per app and reports each rule with file and line. It never claims compliance.
 
 Some rules need app code that only one requirement builds, for example the audit writer. To tie such a rule to its requirement, add `built_by` to `regulations.yaml`:
 

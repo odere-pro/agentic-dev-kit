@@ -89,7 +89,9 @@ Fill `regulation-profile.yaml`. Each field holds a value and a `file:line` as ev
 make route APP=<app>
 ```
 
-The router prints one row per document: `applies`, `limited`, `not now` or `if scope changes`. It also prints a proposed `regulations.yaml`. It exits 1 when an `applies` document is not declared. It never removes a declared document. An `unknown` field gives `applies`. The flag `incident_signal` selects NIS2, and the router also covers EHDS and usability.
+The router prints one row per document: `applies`, `limited`, `not now` or `if scope changes`. It also prints a proposed `regulations.yaml`. It exits 1 when an `applies` document is not declared. It never removes a declared document. An `unknown` field gives `applies`. The flag `incident_signal` selects NIS2.
+
+The medical documents are MDR, IEC 62304, ISO 14971, IEC 62366, EHDS and the Swedish health documents. They apply only when the profile sets `domain: medical`. An `unknown` domain does not select them.
 
 ## Chains
 

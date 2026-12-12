@@ -1,6 +1,6 @@
 ---
 name: mdr
-description: "Check this repo for violations of MDR scope and device-software standards. Use automatically before finishing any change to the intended purpose, prompts, output wording, UI text, any feature that could suggest a diagnosis, test, urgency or treatment, prompt or model versions, hazard lists, or alerts about faults in clinical data; also when asked whether a change is allowed under MDR scope and device-software standards. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "Check this repo for violations of MDR scope and device-software standards. For the medical domain only: use it when the app is a medical app or the profile sets `domain: medical`; skip it for other apps. Use automatically before finishing any change to the intended purpose, prompts, output wording, UI text, any feature that could suggest a diagnosis, test, urgency or treatment, prompt or model versions, hazard lists, or alerts about faults in clinical data; also when asked whether a change is allowed under MDR scope and device-software standards. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 
