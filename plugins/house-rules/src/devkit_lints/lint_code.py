@@ -4,6 +4,7 @@ Names, types and tests explain the code; docs live in the feature folder's AGENT
 Allowed: tool directives (`noqa`, `type: ignore`, `pragma`, `lint-tests: ok`, `pii-scan: synthetic`,
 `fmt:`), encoding lines, licence lines (`SPDX-`, `Copyright`, `Licensed under`) and a shebang on line 1.
 Docstrings are allowed. ``ste_source`` skips the same licence and encoding lines.
+`[lints] code_comments = "allow"` turns the lint off. The default is "ban".
 """
 
 from __future__ import annotations
@@ -16,8 +17,10 @@ import tokenize
 from pathlib import Path
 
 from devkit_lints import resolve_root, skip_set
+from devkit_lints.settings import ConfigError, typed_table
 
 SKIP = {".venv", ".git", "out", "tmp", "__pycache__", "node_modules"}
+COMMENT_MODES = ("ban", "allow")
 DIRECTIVE = re.compile(
     r"^#\s*(noqa\b|type:\s*ignore|pragma:|lint-tests: ok |pii-scan: synthetic|fmt:"
     r"|-\*-|coding[:=]|SPDX-|Copyright\b|\(c\)|©|Licensed under\b)",
@@ -48,6 +51,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", type=Path, default=None)
     args = ap.parse_args(argv)
     root = resolve_root(args.root)
+    try:
+        mode = typed_table(root, "lints", {"code_comments": "ban"})["code_comments"]
+    except ConfigError as exc:
+        print(f"lint-code: {exc}", file=sys.stderr)
+        return 2
+    if mode not in COMMENT_MODES:
+        print(
+            f"lint-code: devkit.toml [lints] code_comments must be one of {', '.join(COMMENT_MODES)}", file=sys.stderr
+        )
+        return 2
+    if mode == "allow":
+        print("lint-code: comments allowed")
+        return 0
     total = 0
     for path in py_files(root):
         for line, _ in comments(path):

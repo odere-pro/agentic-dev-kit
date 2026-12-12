@@ -47,6 +47,18 @@ The eval record of the skill is in [docs/ste-evals.md](docs/ste-evals.md). It gi
 
 `make ste-commits` checks every commit in the range. Each finding line starts with the first seven characters of the commit ID.
 
+## Size lint
+
+`lint_size` keeps code small. Run `make lint-size`.
+
+| Code | Finding |
+|---|---|
+| `SZ-01` | A module has more lines than `[lints] max_module_lines` |
+| `SZ-02` | A function has more complexity than `[lints] max_complexity`. The count follows ruff `C901` |
+| `SZ-03` | A module does not parse |
+
+Test modules count only when `[lints] size_tests = true`. `lint_code` bans comments in Python code. `[lints] code_comments = "allow"` turns it off.
+
 ## Link lint
 
 `lint_links` checks that each Markdown file points at real things. Run `make lint-links`.
