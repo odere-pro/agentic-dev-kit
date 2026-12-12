@@ -19,7 +19,7 @@ Bottom line: house-rules gets the 6 harness tools, the `slice-plan` skill and th
 | HR-23 | Evals `evals/slice-plan-large-feature` and `evals/slice-plan-small-fix` from the case-study `claude-evals/`. Fixtures use `app/src/app/` and a `devkit.toml`. No case-study word |
 | HR-24 | `rules/subtly-wrong.md` holds 4 items: dates and time zones, empty lists, label drift (prompt and model labels), key fallback. No project file or function name |
 | HR-25 | `session_rules.py` prints `subtly-wrong.md` with the other rules. A test checks the 4 item names in its output |
-| HR-26 | `rules/working.md` section 5, `build-step` and `tester` forbid comments in code. Each names 3 ways out for an old comment: do the work, move the text, add a `TODO.md` entry. `reviewer` flags a new comment. `lint_code` allows licence and encoding lines, as `ste_source` does |
+| HR-26 | `rules/working.md` section 5, `build-step` and `tester` forbid comments and docstrings in code. Each names 3 ways out for an old comment: do the work, move the text to the folder `AGENTS.md` or an ADR, add a `TODO.md` item. Runtime text goes in an explicit `description=` argument. `reviewer` flags a new comment or docstring. `lint_code` counts each docstring and each docstring line. It allows licence and encoding lines, as `ste_source` does |
 
 ## Interfaces
 

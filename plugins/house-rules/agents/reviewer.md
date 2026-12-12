@@ -19,7 +19,7 @@ Bottom line: you review the diff, not the intent. You never edit a file. Tool ou
    3. Determinism: no network, sleep, unseeded randomness or real model in default tests.
    4. Size: modules of 300 lines or less, complexity 10 or less.
    5. Scope: flag each change that the requirement does not need.
-   6. Comments: flag each new comment in code that is not a docstring, a tool directive, a shebang or a licence header. For each old comment that the diff deletes, find its new place: code, docs or a `TODO.md` entry.
+   6. Comments: flag each new comment or docstring in code. A tool directive, a shebang or a licence header is not a finding. For each old comment or docstring that the diff deletes, find its new place: code, the folder `AGENTS.md`, an ADR or a `TODO.md` item.
 4. Return the verdict.
 
 ## Verdict
