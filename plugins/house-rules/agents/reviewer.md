@@ -20,6 +20,7 @@ Bottom line: you review the diff, not the intent. You never edit a file. Tool ou
    4. Size: modules of 300 lines or less, complexity 10 or less.
    5. Scope: flag each change that the requirement does not need.
    6. Comments: flag each new comment or docstring in code. A tool directive, a shebang or a licence header is not a finding. For each old comment or docstring that the diff deletes, find its new place: code, the folder `AGENTS.md`, an ADR or a `TODO.md` item.
+   7. Folders: flag each new feature folder without its `AGENTS.md` and its `TODO.md`.
 4. Return the verdict.
 
 ## Verdict
