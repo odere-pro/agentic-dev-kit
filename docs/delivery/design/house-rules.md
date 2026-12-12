@@ -21,6 +21,7 @@ Bottom line: house-rules gets the `ste` skill, a checker for 6 STE finding types
 | HR-13 | `ste_check` reads the comments and docstrings of source files. It skips code lines, tool directives, licence lines and doctests. A TODO or FIXME without an owner or ticket gives a `todo-owner` finding |
 | HR-14 | `ste_check --commit-msg PATH\|-` and `make ste-commits RANGE=A..B` check commit messages. The subject kinds are subject-length, subject-mood, subject-full-stop and body-separator. Each finding prints the short SHA and the line |
 | HR-15 | `ste_check` routes each input by type: `.md` to the Markdown rules, source suffixes to `ste_source`, commit messages to `ste_commit`. `--format json` prints a list of findings with `path`, `line`, `rule`, `kind` and `detail`. Exit 1 on a finding, 2 on a bad argument |
+| HR-16 | `eval_copy SRC DEST` copies a plugin and removes `dependencies` from the manifest of the copy. The source does not change. `make eval-plugin` evaluates the copy, because the eval sandbox drops a plugin with a dependency |
 
 ## The 6 finding types of `ste_check`
 
