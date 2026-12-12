@@ -20,6 +20,7 @@ Bottom line: team-build adds the 6-agent role team beside the delivery team. Eac
 | TB-20 | `plugin.json` sets version 0.3.0 and `"workflows": ["./workflows/deliver.js", "./workflows/team-build.js"]`. Helpers and tests use `.mjs` and do not load as workflows |
 | TB-21 | Each new agent and the role-team mode have an eval case. `README.md` lists 2 teams, 3 workflow files and the shared agents |
 | TB-22 | `developer`, `worker` and `team-run` forbid comments and docstrings in code. Each names 3 ways out for an old comment: do the work, move the text to the folder `AGENTS.md` or an ADR, add a `TODO.md` item with an owner or a ticket. Runtime text goes in an explicit `description=` argument |
+| TB-31 | `developer`, `worker` and `team-run` say: a new feature folder gets its `AGENTS.md` and its `TODO.md` in the same change, and a fact or an open item goes there, not into code |
 
 ## Docs check (TB-20)
 

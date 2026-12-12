@@ -4,7 +4,7 @@ UV := uv run
 COV_MIN ?= 85
 TEST_BUDGET ?= 30
 
-.PHONY: help setup fmt lint type test lint-code lint-size lint-tests lint-links lint-style lint-general skills-lint pii-scan secrets validate \
+.PHONY: help setup fmt lint type test lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general skills-lint pii-scan secrets validate \
         skills-render check eval-plugin tag mutate mutation route ste-check ste-commits eval-ste test-workflows eval eval-chain eval-pair \
         type-hooks commit-lint slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory
 
@@ -97,8 +97,11 @@ worklog: ## Work log: make worklog ARGS="status --app <app>"
 ai-inventory: ## AI inventory of the repo: make ai-inventory WRITE=1
 	$(UV) python -m devkit_regcheck.ai_inventory $(if $(WRITE),--write,)
 
-lint-code: ## No comments in Python code
+lint-code: ## No comments and no docstrings in Python code
 	$(UV) python -m devkit_lints.lint_code
+
+lint-structure: ## Feature folders have AGENTS.md, TODO.md and tests
+	$(UV) python -m devkit_lints.lint_structure
 
 lint-size: ## Module lines and function complexity under the [lints] limits
 	$(UV) python -m devkit_lints.lint_size
@@ -134,7 +137,7 @@ validate: ## claude plugin validate on the marketplace and on each plugin
 skills-render: ## Rewrite the regulation skills from the rule registry
 	$(UV) python -m devkit_regcheck.skills --write
 
-check: lint lint-code lint-size lint-tests lint-links lint-style lint-general type test skills-lint slice-report pii-scan secrets validate ## The gate before every commit
+check: lint lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general type test skills-lint slice-report pii-scan secrets validate ## The gate before every commit
 
 mutate: ## Slow, not in check: mutation score of devkit_privacy
 	cd plugins/pii-guard && $(UV) --project ../.. mutmut run >/dev/null

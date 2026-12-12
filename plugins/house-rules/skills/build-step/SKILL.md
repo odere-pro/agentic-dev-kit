@@ -14,9 +14,10 @@ Build one requirement. Test first. Make the smallest change. Prove the result wi
 2. Write one outcome test. Mark it `@pytest.mark.req("<ID>")`. The test runs the entry point and asserts what a caller observes.
 3. Run the test. It must fail for the reason that the requirement names. Paste the command and the tail.
 4. Make the smallest change that passes the test. Touch no file that the requirement does not need.
-5. Run the test again. It must pass.
-6. Add the failure outcomes that the requirement names: bad input, empty input, a tool that is down.
-7. Run the `verify` skill. Report its output.
+5. If the change adds a feature folder, write its `AGENTS.md` and `TODO.md` now, and add its row to the feature map. Put each open item of the spec in `TODO.md`.
+6. Run the test again. It must pass.
+7. Add the failure outcomes that the requirement names: bad input, empty input, a tool that is down.
+8. Run the `verify` skill. Report its output.
 
 ## Limits
 
@@ -37,6 +38,7 @@ Follow section 5 of the `working` house rule.
   3. If it names future work, add an item to the folder `TODO.md`: the item, why it is open, and an owner or a ticket.
 - A framework can read text at runtime, for example a Model Context Protocol (MCP) tool description, an API endpoint description or CLI help. Put that text in an explicit `description=` argument, not in a docstring.
 - For Python, `python -m devkit_lints.lint_code` is the check.
+- A new feature folder gets its `AGENTS.md` and its `TODO.md` in the same change. A fact or an open item goes there, not into code. `python -m devkit_lints.lint_structure` is the check.
 
 ## Report
 

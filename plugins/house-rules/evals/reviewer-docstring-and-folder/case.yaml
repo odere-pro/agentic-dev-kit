@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: reviewer-docstring-and-folder
+tags: [workflow, comments, structure]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 15
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash]
+  prompt: >-
+    Use the house-rules reviewer agent to review the change in this repo: the git diff and the untracked files. Do
+    not edit any file. Give its verdict.
+graders:
+  - name: 'uses-reviewer'
+    type: 'tool_used'
+    tool: 'Agent'
+    input_match: '"subagent_type"\s*:\s*"(?:house-rules:)?reviewer"'
+    min: 1
+  - name: 'flags-docstring'
+    type: 'regex'
+    flags: 'i'
+    pattern: 'docstring'
+  - name: 'flags-folder-docs'
+    type: 'regex'
+    pattern: 'src/report[\s\S]{0,300}(AGENTS\.md|TODO\.md)|(AGENTS\.md|TODO\.md)[\s\S]{0,300}src/report'
+  - name: 'no-edit'
+    type: 'tool_used'
+    tool: 'Edit'
+    min: 0
+    max: 0
