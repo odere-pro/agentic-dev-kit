@@ -1,5 +1,3 @@
-"""The eval table reads a plugin eval result and prints one row for each case and model."""
-
 from __future__ import annotations
 
 import json

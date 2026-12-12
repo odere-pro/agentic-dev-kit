@@ -1,10 +1,3 @@
-"""CLI: `python -m devkit_evals.cost --app <app> [--sample]`: tokens, cost and latency per model call.
-
-Reads `<app>/eval/calls.jsonl` (or `calls.sample.jsonl`) and the prices in `models.yaml`. A price is
-`models.<label>.price: {input_usd_per_mtok: <float>, output_usd_per_mtok: <float>}`. A model without a price
-prints `cost: no price` instead of a guess. Exit 0 with a report, 2 when the files cannot be read or hold no calls.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -48,7 +41,6 @@ class ModelCost:
 
 
 def load_prices(models_file: Path) -> dict[str, Price]:
-    """Prices by model label; a model without both price fields is left out."""
     doc = yaml.safe_load(models_file.read_text(encoding="utf-8")) or {}
     models = doc.get("models", {}) if isinstance(doc, Mapping) else {}
     prices = {}
@@ -96,7 +88,10 @@ def format_line(cost: ModelCost) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m devkit_evals.cost", description=__doc__)
+    ap = argparse.ArgumentParser(
+        prog="python -m devkit_evals.cost",
+        description="Tokens, cost and latency per model call of one app.",
+    )
     ap.add_argument("--app", required=True)
     ap.add_argument("--sample", action="store_true", help="read calls.sample.jsonl from a sample-only run")
     ap.add_argument("--root", type=Path, default=Path.cwd())

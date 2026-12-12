@@ -1,5 +1,3 @@
-"""Spec of post_edit_fix.py: which edits it fixes and formats, what it leaves alone, how it fails."""
-
 from __future__ import annotations
 
 from pathlib import Path

@@ -1,5 +1,3 @@
-"""Code checks shared by several regulations. Each returns findings for one rule id."""
-
 from __future__ import annotations
 
 import io
@@ -27,7 +25,6 @@ LOG_TEXT = re.compile(
 
 
 def py_files(base: Path, *, tests: bool = False) -> Iterator[Path]:
-    """Python files under ``base``. Skip folders count only below ``base``, never above it."""
     if not base.is_dir():
         return
     for p in base.rglob("*.py"):
@@ -43,10 +40,6 @@ def _is_test(p: Path) -> bool:
 
 
 def code_text(p: Path) -> str:
-    """Code tokens of ``p`` joined without spaces: no comments and no bare strings such as docstrings.
-
-    A file that does not tokenize gives an empty text, so a presence check on it fails.
-    """
     try:
         toks = list(tokenize.generate_tokens(io.StringIO(p.read_text(encoding="utf-8")).readline))
     except (tokenize.TokenError, SyntaxError, UnicodeDecodeError):
@@ -76,7 +69,6 @@ def iter_tests(ctx: Ctx) -> Iterator[Path]:
 
 
 def has_test(ctx: Ctx, req: str) -> bool:
-    """True when a test file in the app or the code dirs carries ``req("<req>")``."""
     mark = re.compile(rf"""req\(\s*["']{re.escape(req)}["']""")
     return any(mark.search(p.read_text(encoding="utf-8", errors="ignore")) for p in iter_tests(ctx))
 
@@ -229,7 +221,6 @@ def audit_is_content_free(rule: str) -> Check:
 
 
 def _tied_to_unbuilt(ctx: Ctx, rule: str, msg: str) -> Finding | None:
-    """SKIP while the requirement named in `built_by` has no test; FAIL when that requirement does not exist."""
     tied = ctx.declared.get("built_by")
     req = tied.get(rule) if isinstance(tied, dict) else None
     if req is None:
@@ -240,11 +231,6 @@ def _tied_to_unbuilt(ctx: Ctx, rule: str, msg: str) -> Finding | None:
 
 
 def needs_code(rule: str, needle: str, msg: str) -> Check:
-    """FAIL when app code never has ``needle`` in its code tokens; SKIP before code exists.
-
-    A rule named in `built_by` of the regulations file also SKIPs until its requirement has a test.
-    """
-
     def check(ctx: Ctx) -> list[Finding]:
         if not ctx.building():
             why = "stage scaffold" if ctx.has_code() else "no app code yet"

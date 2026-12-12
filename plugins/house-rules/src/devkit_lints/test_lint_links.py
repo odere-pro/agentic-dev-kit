@@ -1,5 +1,3 @@
-"""Docs point at real things: links, closed fences, make targets and modules, and repo paths."""
-
 from __future__ import annotations
 
 from pathlib import Path

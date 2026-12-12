@@ -1,5 +1,3 @@
-"""Tests for the diff budget gate and the changed-file reader."""
-
 from __future__ import annotations
 
 import shutil

@@ -1,5 +1,3 @@
-"""HSLF-FS 2016:40 rules: what the audit log must hold and when it is written."""
-
 from __future__ import annotations
 
 import re

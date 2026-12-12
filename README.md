@@ -56,7 +56,7 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[commit]` | `types`, `scope_required`, `subject_words` | common types, `false`, `20` | Header shape that `commit_lint` accepts. `0` words turns the word check off |
 | `[commit]` | `forbid_trailers`, `identity_email` | `[]`, empty | Trailer keys that a message must not have (`*` for all), and the email of every commit in a range |
 | `[lints]` | `max_module_lines`, `max_complexity`, `size_tests` | `300`, `10`, `false` | Limits of `lint_size`, and whether test modules count |
-| `[lints]` | `code_comments` | `ban` | `allow` turns `lint_code` off |
+| `[lints]` | `code_comments` | `ban` | `ban` makes each comment and each docstring a `lint_code` finding. `allow` turns `lint_code` off |
 | `[lints]` | `link_checks` | `links`, `fences`, `commands`, `paths` | Checks that `lint_links` runs on each Markdown file |
 | `[privacy]` | `allowed_dirs` | `data/synthetic`, `tests/fixtures` | Folders where PII-shaped text is allowed |
 | `[privacy]` | `allowed_paths` | `[]` | Glob patterns of project paths where PII-shaped text is allowed, such as `uv.lock` or `tests/cassettes/*`. A `*` also matches `/` |

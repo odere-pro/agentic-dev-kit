@@ -1,5 +1,3 @@
-"""Outcome tests for the approval tool: a person approves acceptance intent in a terminal; an agent cannot."""
-
 from __future__ import annotations
 
 from collections.abc import Iterator

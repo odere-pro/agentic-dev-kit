@@ -1,10 +1,3 @@
-"""Run a hook the way Claude Code does, and write its tests as cases that read as a spec.
-
-Each `Case` names the behaviour in plain words, starting with the verb of its result. Use the name as the
-pytest id, so `pytest -v` prints one spec line for each case. `run_hook` runs the hook as its own process, in an
-empty folder, with an empty PATH and only the variables of the case. Spec: `hook_cases_test.py`.
-"""
-
 from __future__ import annotations
 
 import json
@@ -28,13 +21,11 @@ GIT_COMMIT = (
 
 
 def venv_link(name: str) -> dict[str, str]:
-    """A link `.venv/bin/<name>` to the tool of the test environment, for a case that needs the project tool."""
     local = Path(sys.prefix) / "bin" / name
     return {f".venv/bin/{name}": str(local if local.is_file() else shutil.which(name) or local)}
 
 
 def path_with(name: str) -> dict[str, str]:
-    """A PATH that holds only the folder of one tool, such as git."""
     return {"PATH": str(Path(shutil.which(name) or f"/usr/bin/{name}").parent)}
 
 
@@ -104,8 +95,6 @@ def stop_event(active: bool = False, cwd: str = ROOT) -> dict[str, Any]:
 
 @dataclass(frozen=True)
 class Case:
-    """One behaviour: the event given, the files and links in the folder, and the result."""
-
     name: str
     given: Mapping[str, Any] | str
     then: Result
@@ -121,7 +110,6 @@ class Case:
 
 
 def _setup(root: Path, commands: tuple[tuple[str, ...], ...]) -> None:
-    """Run each command once in the folder of the case, before the hook. Git reads no user or system settings."""
     git_env = {**os.environ, "HOME": str(root), "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
     for argv in commands:
         subprocess.run(argv, cwd=root, env=git_env, capture_output=True, check=True, timeout=RUN_SECONDS)
@@ -140,7 +128,6 @@ def _prepare(root: Path, case: Case) -> str:
 
 
 def run_hook(hook: Path, case: Case) -> Result:
-    """Run the hook as its own process. ``{root}`` in the event, the env and the output is the case folder."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
         stdin = _prepare(root, case)
@@ -162,7 +149,6 @@ def run_hook(hook: Path, case: Case) -> Result:
 
 
 def check(hook: Path, case: Case) -> Result:
-    """Run the case. Raise AssertionError when the result or the files differ, else return the result."""
     result = run_hook(hook, case)
     if result != case.then or result.files != dict(case.after):
         raise AssertionError(f"{case.name}\n got: {result}\nwant: {case.then} files {dict(case.after)}")

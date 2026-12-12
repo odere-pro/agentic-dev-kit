@@ -1,5 +1,4 @@
-"""Commit lint: header shape, types, scope, subject words, trailers, PII and identity. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 import os

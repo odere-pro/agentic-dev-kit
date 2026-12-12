@@ -1,9 +1,3 @@
-"""Read `devkit.toml` from the project root. Standard library only, so hooks can use it.
-
-The project root is `CLAUDE_PROJECT_DIR` when Claude runs a hook, else the nearest folder upward that holds the file,
-else the current folder. A missing file or table gives the defaults of the caller.
-"""
-
 from __future__ import annotations
 
 import os
@@ -39,7 +33,6 @@ def load(root: Path) -> dict[str, Any]:
 
 
 def table(root: Path, name: str, defaults: dict[str, Any] | None = None) -> dict[str, Any]:
-    """The `[name]` table merged over ``defaults``. Unknown keys are kept, so callers can check them."""
     data = load(root).get(name, {})
     if not isinstance(data, dict):
         raise ValueError(f"{FILE}: [{name}] must be a table")

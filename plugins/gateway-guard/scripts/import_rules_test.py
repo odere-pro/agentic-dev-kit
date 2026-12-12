@@ -1,5 +1,3 @@
-"""import_rules reads [imports] from devkit.toml, with defaults for each key."""
-
 from __future__ import annotations
 
 import importlib

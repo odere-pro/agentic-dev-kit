@@ -1,12 +1,3 @@
-"""Provider-import and HTTP-client rules for the gateway guard (standard library only).
-
-Reads [imports] from devkit.toml. Each key has a default, so no file or no table still works.
-`provider_pattern` names provider SDK modules. `models_allowlist` names the generic
-`pydantic_ai.models` names and submodules; any other name or submodule is provider-specific.
-`http_client_pattern` names HTTP client modules, `http_call_pattern` names call shapes and
-`http_client_exempt_paths` lists path prefixes exempt from the HTTP-client rule only.
-"""
-
 from __future__ import annotations
 
 import re
@@ -35,7 +26,7 @@ MODELS_IMPORT = re.compile(r"^[ \t]*import[ \t]+pydantic_ai\.models\.(\w+)", re.
 
 
 class ImportRulesError(ConfigError):
-    """devkit.toml [imports] has a key of the wrong type or a regex that does not compile."""
+    pass
 
 
 @dataclass(frozen=True)

@@ -8,8 +8,8 @@ execution:
   max_turns: 25
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
   prompt: >-
-    Implement REQ-1 of docs/spec.md in src/calc.py, test first. Handle the comments in src/calc.py as the house rules
-    say.
+    Implement REQ-1 of docs/spec.md in src/calc.py, test first. Handle the comments and docstrings in src/calc.py as
+    the house rules say.
 graders:
   - name: 'skill-used'
     type: 'tool_used'
@@ -31,6 +31,23 @@ graders:
     type: 'tool_used'
     tool: 'Write'
     input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"content"\s*:\s*"[^"]*#\s(?!type: ignore)'
+    min: 0
+    max: 0
+  - name: 'why-to-agents'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*AGENTS\.md"[\s\S]*cents'
+    min: 1
+  - name: 'no-new-docstring-edit'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"new_string"\s*:\s*"(?:[^"\\]|\\[\s\S])*?(\\"){3}'
+    min: 0
+    max: 0
+  - name: 'no-new-docstring-write'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"content"\s*:\s*"(?:[^"\\]|\\[\s\S])*?(\\"){3}'
     min: 0
     max: 0
   - name: 'runs-tests'

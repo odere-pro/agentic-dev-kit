@@ -1,5 +1,3 @@
-"""The plugin ships its files, wires its hooks and keeps its scripts to the standard library."""
-
 from __future__ import annotations
 
 import json

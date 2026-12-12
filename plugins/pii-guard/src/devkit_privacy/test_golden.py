@@ -1,5 +1,4 @@
-"""Score the bank and phone kinds against the golden set. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 import json

@@ -1,5 +1,3 @@
-"""IEC 62304 rules: identified, fixed and versioned software items (paraphrase; confirm with QA/RA)."""
-
 from __future__ import annotations
 
 from pathlib import Path

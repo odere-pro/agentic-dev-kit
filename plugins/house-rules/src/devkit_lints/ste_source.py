@@ -1,11 +1,3 @@
-"""Check comments and docstrings in source files against Simplified Technical English.
-
-``check_source(path_or_text, suffix, profile="code-comment")`` builds a Markdown text with the same line count as the
-source. Comment and docstring prose stays on its original line. Every other line is blank. ``ste_check.scan`` then
-reads that text, so the line numbers match the source. Tool directives, shebangs, licence lines, doctests and
-commented-out code are skipped. A TODO or FIXME without an owner or ticket gives a ``todo-owner`` finding.
-"""
-
 from __future__ import annotations
 
 import re
@@ -163,7 +155,6 @@ def _drop_licence(entries: list[Entry]) -> list[Entry]:
 
 
 def _drop_fences(entries: list[Entry]) -> list[Entry]:
-    """Entries without rule lines, fence lines and the lines inside a fence."""
     kept: list[Entry] = []
     in_fence = False
     for entry in sorted(entries, key=lambda e: e.line):
@@ -189,11 +180,6 @@ def check_source(
     vocab: Mapping[str, str] | None = None,
     glossary: Collection[str] = (),
 ) -> list[Finding]:
-    """Findings for the comments and docstrings of ``source`` (a path or the text), in line order.
-
-    ``suffix`` selects the comment syntax. Python source that does not parse raises ``ValueError``.
-    Each comment line is read as its own item, so a finding keeps its real line.
-    """
     name = normalise_suffix(suffix)
     text = source.read_text(encoding="utf-8") if isinstance(source, Path) else source
     python = name == "py"

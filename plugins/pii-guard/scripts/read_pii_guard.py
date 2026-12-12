@@ -1,10 +1,3 @@
-"""PreToolUse (Read|Bash): stop Claude from reading a file with PII outside synthetic data.
-
-Read: scans the target file. Bash: scans existing files named in commands that print files
-(cat, head, tail, less, more, grep, rg, sed, awk, jq, sort, uniq, wc excluded). Reports kinds only.
-Fails closed.
-"""
-
 from __future__ import annotations
 
 import shlex

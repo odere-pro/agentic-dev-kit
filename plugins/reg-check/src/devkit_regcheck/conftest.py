@@ -1,5 +1,3 @@
-"""Shared fixture: a writable copy of the demo project."""
-
 from __future__ import annotations
 
 import shutil

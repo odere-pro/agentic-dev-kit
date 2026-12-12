@@ -1,10 +1,3 @@
-"""Check commit messages against Simplified Technical English (`python -m devkit_lints.ste_commit --range A..B`).
-
-It prints ``<sha7>:<line>: rule kind detail`` for each finding and exits 1 when it finds one. The subject kinds are
-subject-length, subject-mood, subject-full-stop and body-separator. The body goes through ``ste_check`` with the
-``commit-message`` profile. Comment lines, text after the scissors line and trailers are skipped.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -171,7 +164,6 @@ def check_message(
     vocab: Mapping[str, str] | None = None,
     glossary: Collection[str] = (),
 ) -> list[Finding]:
-    """Findings for one commit message, in line order. The body uses ``profile``, ``vocab`` and ``glossary``."""
     lines = _clean_lines(text)
     if not lines:
         return []
@@ -183,7 +175,6 @@ def check_message(
 
 
 def parse_log(raw: str) -> list[tuple[str, str]]:
-    """Split ``git log --format=LOG_FORMAT`` output into ``(sha7, message)`` pairs."""
     out: list[tuple[str, str]] = []
     for chunk in raw.split("\x00"):
         sha, _, message = chunk.partition("\n")
@@ -193,12 +184,10 @@ def parse_log(raw: str) -> list[tuple[str, str]]:
 
 
 def labelled_findings(commits: list[tuple[str, str]]) -> list[tuple[str, Finding]]:
-    """Each finding of each ``(sha7, message)`` pair, with its ``sha7``."""
     return [(sha, f) for sha, message in commits for f in check_message(message)]
 
 
 def format_findings(commits: list[tuple[str, str]]) -> list[str]:
-    """One output line per finding of each ``(sha7, message)`` pair."""
     return [f.format(sha) for sha, f in labelled_findings(commits)]
 
 
@@ -212,7 +201,6 @@ def read_log(revision_range: str) -> str:
 
 
 def check_range(revision_range: str) -> list[tuple[str, Finding]]:
-    """Findings for the commits in ``revision_range``, each with its ``sha7``. Merge commits are skipped."""
     return labelled_findings(parse_log(read_log(revision_range)))
 
 
@@ -222,7 +210,9 @@ def _error_text(err: Exception) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="ste_commit", description=__doc__)
+    ap = argparse.ArgumentParser(
+        prog="ste_commit", description="Check commit messages against Simplified Technical English."
+    )
     ap.add_argument("--range", required=True, dest="revision_range", help="a git range such as main..HEAD")
     ap.add_argument("--format", default="text", choices=("text", "json"), dest="output")
     try:

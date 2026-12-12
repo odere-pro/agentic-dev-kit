@@ -1,5 +1,3 @@
-"""Pytest entry for the shared fixtures of the hook tests."""
-
 from __future__ import annotations
 
 import sys

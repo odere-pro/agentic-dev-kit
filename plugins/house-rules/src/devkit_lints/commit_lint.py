@@ -1,11 +1,3 @@
-"""Lint the shape of commit messages (`python -m devkit_lints.commit_lint --file MSG | --range A..B`).
-
-Checks: a `type(scope): subject` header, the type list, a scope when it is required, the subject word limit,
-a blank line 2, forbidden trailers, PII through the `devkit_privacy` policy and home paths, and in a range the
-author and committer email. `ste_commit` checks the words. Merge commits are skipped. Settings: `[commit]` in
-`devkit.toml`. It prints ``<commit>: <code>: <detail>. <fix>`` and exits 1 on a problem, 2 on a bad setting or range.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -99,7 +91,6 @@ def _pii(text: str, s: Settings) -> list[tuple[str, str, str]]:
 
 
 def lint_message(text: str, settings: Settings, commit: str = "message") -> list[Problem]:
-    """Every problem of one message. A detail names a kind or a key, never a value from the message."""
     lines = text.rstrip("\n").split("\n")
     found = _header(lines[0], settings)
     if len(lines) > 1 and lines[1].strip():
@@ -109,7 +100,6 @@ def lint_message(text: str, settings: Settings, commit: str = "message") -> list
 
 
 def lint_range(rev_range: str, settings: Settings, root: Path) -> tuple[list[Problem], int]:
-    """Problems in the commits of ``rev_range``, newest first, and the count of commits."""
     raw = subprocess.run(
         ["git", "-C", str(root), "log", "--no-merges", f"--format={LOG_FORMAT}", rev_range],
         capture_output=True,
@@ -129,7 +119,7 @@ def lint_range(rev_range: str, settings: Settings, root: Path) -> tuple[list[Pro
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description="Lint the shape of commit messages.")
     what = ap.add_mutually_exclusive_group(required=True)
     what.add_argument("--file", type=Path, help="message file, or - for stdin")
     what.add_argument("--range", dest="rev_range", help="git revision range, as main..HEAD")

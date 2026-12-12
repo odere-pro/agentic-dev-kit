@@ -1,14 +1,3 @@
-"""Approve acceptance intent one requirement at a time: make approve APP=<app> [ROLE=tester] [ALL=1].
-
-Or run `python -m devkit_worklog.approve --app <app>`. A person runs it in a terminal.
-It shows the Given, When and Then lines of each requirement that has no approval,
-and asks: a = approve, n = not approved, s = skip (decide later), q = quit.
---all asks about each requirement; there n clears an approval and s keeps it.
-At the end it lists each ID that the person did not approve, so the intent can be changed.
-An approval sets approved_by to the role and approved_on to today.
-With no terminal (an agent, a pipe, a script), it refuses and changes nothing.
-"""
-
 from __future__ import annotations
 
 import argparse

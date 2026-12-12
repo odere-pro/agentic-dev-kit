@@ -1,5 +1,4 @@
-"""Tests for masking. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 import pytest
 
 from devkit_privacy.mask import find_pii, mask

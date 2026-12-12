@@ -1,10 +1,3 @@
-"""PreToolUse (Write, Edit, MultiEdit): block an agent edit of `approved_by` or `approved_on`.
-
-A person approves the intent in the acceptance file; no agent does. The hook compares the approval
-values of each requirement before and after the edit. Other fields pass. The message holds kinds
-only, never a value. Fails closed on an internal error, but never twice in a row.
-"""
-
 from __future__ import annotations
 
 import re
@@ -28,7 +21,6 @@ def _clean(value: str) -> str:
 
 
 def approvals(text: str) -> dict[str, tuple[str, str]]:
-    """Map each requirement ID to its (approved_by, approved_on) values."""
     found: dict[str, dict[str, str]] = {}
     current = ""
     for line in text.splitlines():

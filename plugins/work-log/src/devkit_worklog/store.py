@@ -1,9 +1,3 @@
-"""The work log: one JSON line per event. Rows are tracked in git; activity pings live in an ignored file.
-
-Events: `activity`, `start` and `stop` (time only), `row` (one line of the AI work log), `measured`
-(minutes read from session logs), `reflection` (the three closing answers). Text fields refuse PII.
-"""
-
 from __future__ import annotations
 
 import json
@@ -44,8 +38,6 @@ class Activity(BaseModel):
 
 
 class Row(BaseModel):
-    """One row of the AI work log template, tied to a requirement id or a plan block."""
-
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     kind: Literal["row"] = "row"
@@ -66,8 +58,6 @@ class Row(BaseModel):
 
 
 class Measured(BaseModel):
-    """Active minutes measured from a source, for example the Claude session logs before the clock started."""
-
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     kind: Literal["measured"] = "measured"

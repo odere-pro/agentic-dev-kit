@@ -1,5 +1,3 @@
-"""route_hosts reads the routes block of a models file line by line."""
-
 from __future__ import annotations
 
 import importlib

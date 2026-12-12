@@ -1,10 +1,3 @@
-"""The regulation profile: closed fields, each with a value and `file:line` evidence.
-
-A field with no evidence, or with the value `unknown`, counts as `unknown`. The router reads
-`unknown` as "select the document". The one exception is `domain`: a domain document applies only when
-the profile names its domain with evidence.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -71,7 +64,7 @@ class Profile(BaseModel):
 
 
 class ProfileError(ValueError):
-    """The profile file is missing, is not a mapping, or breaks the closed schema."""
+    pass
 
 
 def _describe(err: ValidationError) -> str:

@@ -1,5 +1,3 @@
-"""Tests for the mutation score gate. A fake runner stands in for mutmut, so no mutant runs."""
-
 from __future__ import annotations
 
 import json

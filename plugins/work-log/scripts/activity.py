@@ -1,10 +1,3 @@
-"""Stop: record one content-free activity event (time, apps touched, files changed).
-
-The work log turns these timestamps into active minutes, so hours are tracked without effort. The
-event goes to `[worklog] activity` (default `out/worklog-activity.jsonl`, an ignored file), so the
-tracked log does not change on every turn. Standard library only. It never blocks Claude.
-"""
-
 from __future__ import annotations
 
 import json

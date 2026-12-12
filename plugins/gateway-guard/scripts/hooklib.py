@@ -1,8 +1,3 @@
-"""Shared edge for the gateway-guard hooks: read the event, load devkit.toml, answer in Claude Code's JSON.
-
-A hook that fails blocks one time only, so Claude is never stuck. Messages name keys, never values.
-"""
-
 from __future__ import annotations
 
 import json
@@ -36,7 +31,7 @@ BARE_HOST = re.compile(
 
 
 class ConfigError(Exception):
-    """A devkit.toml value has the wrong type or cannot be used. The text names the key, never the value."""
+    pass
 
 
 def project_root() -> Path:
@@ -80,7 +75,6 @@ def _string_list(value: Any) -> bool:
 
 
 def load_config(root: Path) -> dict[str, Any]:
-    """Return `allowed_hosts`, `gateway_factory` and `models` of [regcheck], with defaults."""
     section = table(read_devkit(root), "regcheck")
     config: dict[str, Any] = {
         "allowed_hosts": list(DEFAULT_ALLOWED_HOSTS),
@@ -97,23 +91,17 @@ def load_config(root: Path) -> dict[str, Any]:
 
 
 def permitted_hosts(config: dict[str, Any], root: Path) -> frozenset[str]:
-    """The allowed hosts plus the host of every route in the models file."""
     models = str(config["models"])
     routes = route_hosts(root / models) if models else ()
     return frozenset(host.lower() for host in (*config["allowed_hosts"], *routes))
 
 
 def _templated(url: str) -> bool:
-    """True when the whole host of a URL is template slots, such as `{HOST}` or `${HOST}`. Code cannot know it.
-
-    A host with a slot and a fixed part, such as `api.{region}.host.net`, is not skipped.
-    """
     host = urlparse(url).netloc.rsplit("@", 1)[-1].split(":", 1)[0]
     return bool(SLOT.search(host)) and not SLOT.sub("", host).strip(".-")
 
 
 def off_allowlist(text: str, allowed: Iterable[str]) -> bool:
-    """True when a URL names a host that is not allowed. A URL whose host is a template slot is skipped."""
     permitted = {host.lower() for host in allowed}
     return any(urlparse(url).hostname not in permitted for url in URL.findall(text) if not _templated(url))
 
@@ -123,7 +111,6 @@ def _looks_like_file(host: str) -> bool:
 
 
 def bare_host_off_allowlist(text: str, allowed: Iterable[str]) -> bool:
-    """True when a scheme-less host (dotted name or IPv4, then `/` or `:port`) is not allowed."""
     permitted = {host.lower() for host in allowed}
     found = BARE_HOST.findall(URL.sub(" ", text))
     return any(host.lower() not in permitted and not _looks_like_file(host) for host in found)

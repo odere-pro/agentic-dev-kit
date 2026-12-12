@@ -1,5 +1,3 @@
-"""Swedish patient data rules (PDL, HSLF-FS audit fields)."""
-
 from __future__ import annotations
 
 from devkit_regcheck import checks as c

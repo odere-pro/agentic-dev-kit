@@ -1,9 +1,3 @@
-"""Per-call usage for cost and latency: what a task reports, and the `eval/calls.jsonl` file the runner writes.
-
-A task that calls the gateway returns `traced(output, *gateway_results)`. The runner gives the scorer the
-output and keeps one row per call: ids, model label, token counts and timings. Never text.
-"""
-
 from __future__ import annotations
 
 import json
@@ -20,14 +14,11 @@ SAMPLE_CALLS_FILE = "calls.sample.jsonl"
 
 
 def calls_name(sample: bool, chain: int | None) -> str:
-    """`calls.jsonl` for a model run, `calls.chain-<n>.jsonl` for a chain run; a sample run adds `sample`."""
     stem = "calls.sample" if sample else "calls"
     return f"{stem}.jsonl" if chain is None else f"{stem}.chain-{chain}.jsonl"
 
 
 class GatewayLike(Protocol):
-    """The fields of `a gateway result` that usage needs."""
-
     @property
     def model(self) -> str: ...
     @property
@@ -51,8 +42,6 @@ class CallStat:
 
 @dataclass(frozen=True)
 class Traced:
-    """A task output plus the model calls that produced it."""
-
     output: object
     calls: tuple[CallStat, ...] = ()
 
@@ -94,14 +83,12 @@ def call_rows(results: Sequence[TaskResult]) -> list[CallRow]:
 
 
 def write_calls(path: Path, rows: Iterable[CallRow]) -> int:
-    """Write one JSON object per call; return the number of rows. An empty run still replaces an old file."""
     lines = [json.dumps(asdict(r), sort_keys=True) for r in rows]
     path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
     return len(lines)
 
 
 def read_calls(path: Path) -> tuple[CallRow, ...]:
-    """Read `calls.jsonl`; a bad line raises ValueError naming the line number, never its content."""
     rows = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         if not line.strip():

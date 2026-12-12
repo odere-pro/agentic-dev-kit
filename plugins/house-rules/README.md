@@ -57,7 +57,7 @@ The eval record of the skill is in [docs/ste-evals.md](docs/ste-evals.md). It gi
 | `SZ-02` | A function has more complexity than `[lints] max_complexity`. The count follows ruff `C901` |
 | `SZ-03` | A module does not parse |
 
-Test modules count only when `[lints] size_tests = true`. `lint_code` bans comments in Python code. `[lints] code_comments = "allow"` turns it off.
+Test modules count only when `[lints] size_tests = true`. `lint_code` bans comments and docstrings in Python code. A docstring is a comment: module, class, function and attribute docstrings are findings. Tool directives, a shebang, encoding lines and licence lines stay. The last line gives the count of comments, of docstrings and of docstring lines. `[lints] code_comments = "allow"` turns it off.
 
 ## Link lint
 

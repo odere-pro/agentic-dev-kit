@@ -1,9 +1,3 @@
-"""Red-then-green record: a pytest plugin that keeps, per test, the last two different results.
-
-Load it with `pytest -p devkit_lints.red_green`. The file is `[evidence] red_green` of `devkit.toml`
-(default `out/red-green.jsonl`). It holds test ids, requirement IDs, results and UTC time stamps.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -130,7 +124,9 @@ def pytest_configure(config: pytest.Config) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description=__doc__ + "\nThis module is a pytest plugin: pytest -p devkit_lints.red_green"
+        description="Red-then-green record: per test, the last two different results.\n"
+        "Use it as a pytest plugin: pytest -p devkit_lints.red_green",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.parse_args(argv)
     return 0

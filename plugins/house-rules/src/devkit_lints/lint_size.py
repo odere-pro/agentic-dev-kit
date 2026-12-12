@@ -1,13 +1,3 @@
-"""Small code (`python -m devkit_lints.lint_size`): module lines and function complexity under the limits.
-
-SZ-01 a module has more lines than `[lints] max_module_lines` (default 300).
-SZ-02 a function has more complexity than `[lints] max_complexity` (default 10).
-SZ-03 a module does not parse.
-
-Complexity follows ruff `C901`: 1, plus 1 for each `if`, `elif`, loop, `except`, `try` `else` and `case` that is
-not `case _`. A nested function counts alone. Test modules count only when `[lints] size_tests = true`.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -30,7 +20,6 @@ def _is_test(path: Path) -> bool:
 
 
 def _own_nodes(func: ast.AST) -> list[ast.AST]:
-    """The nodes of ``func``, without those inside a nested function or class."""
     found: list[ast.AST] = []
     todo = list(ast.iter_child_nodes(func))
     while todo:
@@ -79,7 +68,6 @@ def _scores(source: str) -> dict[str, tuple[int, int]]:
 
 
 def complexity(source: str) -> dict[str, int]:
-    """The complexity of each function in ``source``, by its dotted name."""
     return {name: score for name, (_, score) in _scores(source).items()}
 
 
@@ -102,7 +90,7 @@ def check(path: Path, rel: str, cfg: dict[str, Any]) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description="Small code: module lines and function complexity under the limits.")
     ap.add_argument("--root", type=Path, default=None)
     args = ap.parse_args(argv)
     root = resolve_root(args.root)

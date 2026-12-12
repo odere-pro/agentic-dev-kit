@@ -1,5 +1,3 @@
-"""Module size and function complexity stay under the limits that devkit.toml sets."""
-
 from __future__ import annotations
 
 from pathlib import Path

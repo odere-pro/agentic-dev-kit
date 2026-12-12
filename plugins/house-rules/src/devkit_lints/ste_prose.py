@@ -1,5 +1,3 @@
-"""Prose blocks and sentences of a Markdown text. Standard library only, so ``ste_check`` runs outside this repo."""
-
 from __future__ import annotations
 
 import re
@@ -19,7 +17,6 @@ class Block(NamedTuple):
 
 
 def prose_blocks(text: str) -> list[Block]:
-    """Paragraphs of prose with their first line number. Bullets count as one-paragraph blocks each."""
     blocks: list[Block] = []
     in_fence = in_front = False
     current: list[str] = []
@@ -53,5 +50,4 @@ def prose_blocks(text: str) -> list[Block]:
 
 
 def split_sentences(clean: str) -> list[str]:
-    """Sentences of one cleaned block. A middle-dot list counts as separate pieces."""
     return [p for item in LIST_SEPARATOR.split(clean) for p in SENTENCE_END.split(item) if p.strip()]

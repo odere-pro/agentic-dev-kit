@@ -1,5 +1,3 @@
-"""RC-08 to RC-10 and RC-13: the decision table, the route command, the router skill."""
-
 from __future__ import annotations
 
 import re

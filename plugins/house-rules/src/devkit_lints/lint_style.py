@@ -1,12 +1,3 @@
-"""Mechanical Simplified Technical English checks for Markdown (`python -m devkit_lints.lint_style`).
-
-ST-01 sentence over 25 words    ST-02 paragraph over 6 sentences    ST-03 vague or inflated word
-ST-04 passive with "by"         Prose only: code blocks, tables, headings and front matter are skipped.
-`[lints] ste_level` in `devkit.toml` adds the `ste_check` findings: 1 adds ST-05 modal verb, ST-06 contraction,
-ST-07 Latin abbreviation and ST-08 undefined abbreviation; 2 adds ST-09 "Do not use" words of `[lints] ste_vocab`.
-A file opts out with `<!-- lint-style: off <reason> -->`. Rules: `rules/writing.md` of the house-rules plugin.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -64,7 +55,6 @@ def _clean(text: str) -> str:
 def ste_problems(
     text: str, rel: str, level: int, vocab: tuple[int, ...], glossary: tuple[str, ...] = ()
 ) -> list[Problem]:
-    """The ST-05 to ST-09 findings of ``ste_check`` for ``level`` 1 or 2."""
     from devkit_lints import ste_check, ste_rules
 
     kinds = LEVEL_TWO if level >= 2 else LEVEL_ONE
@@ -100,7 +90,6 @@ def check_text(
 
 
 def ste_settings(root: Path) -> tuple[int, tuple[int, ...]]:
-    """``(ste_level, ste_vocab)`` from `[lints]` of `devkit.toml`. Raise ``ValueError`` for a bad value."""
     from devkit_lints import ste_rules
 
     table: dict[str, Any] = devkit_config.table(root, "lints", {"ste_level": 0, "ste_vocab": []})
@@ -118,7 +107,6 @@ def ste_settings(root: Path) -> tuple[int, tuple[int, ...]]:
 
 
 def ste_glossary(root: Path) -> tuple[str, ...]:
-    """Abbreviations from ``[lints] ste_glossary`` that need no definition. Raise ``ValueError`` for a bad value."""
     table: dict[str, Any] = devkit_config.table(root, "lints", {"ste_glossary": []})
     terms = table["ste_glossary"]
     if not isinstance(terms, list) or not all(isinstance(t, str) for t in terms):
@@ -137,7 +125,7 @@ def lint(root: Path) -> list[Problem]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description="Mechanical Simplified Technical English checks for Markdown.")
     ap.add_argument("--root", type=Path, default=None)
     ap.add_argument("--summary", action="store_true")
     args = ap.parse_args(argv)

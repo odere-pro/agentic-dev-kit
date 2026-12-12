@@ -1,5 +1,3 @@
-"""RC-16 to RC-18: the router reads a second field for ehds, nis2 and iec-62366."""
-
 from __future__ import annotations
 
 import pytest

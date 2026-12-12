@@ -1,10 +1,3 @@
-"""Keep Claude working one time while ruff finds problems in the Python files that git lists as changed.
-
-Stop. Off until `[hooks] stop_check = true`. Fails open: a hook that cannot run never holds Claude in the turn.
-Runs no tests. Git runs no program from the repo settings, and ruff comes only from the project `.venv`.
-Spec: `stop_check_test.py`.
-"""
-
 from __future__ import annotations
 
 import sys
@@ -56,7 +49,6 @@ def decide(passed: bool, output: str) -> Outcome:
 
 
 def parse_status(output: str) -> tuple[str, ...]:
-    """Paths from `git status --porcelain=v1 -z`. A rename carries the old path next. A delete is dropped."""
     names: list[str] = []
     skip = False
     for entry in output.split("\0"):
@@ -73,7 +65,6 @@ def parse_status(output: str) -> tuple[str, ...]:
 
 
 def kept_files(top: Path, names: tuple[str, ...], settings: hook_settings.HookSettings) -> tuple[str, ...]:
-    """Regular `.py` files that stay inside the repo after links are followed, and that no pattern excludes."""
     real_top = top.resolve()
     kept = [
         name
@@ -87,7 +78,6 @@ def kept_files(top: Path, names: tuple[str, ...], settings: hook_settings.HookSe
 
 
 def is_repo_top(git: Path, root: Path) -> bool:
-    """A repo that starts above the project is not the project's repo: its settings and files stay out."""
     done = run_tool(git_argv(git, *TOP), root, GIT_SECONDS)
     found = done.stdout.strip()
     return done.returncode == 0 and bool(found) and Path(found).resolve() == root.resolve()

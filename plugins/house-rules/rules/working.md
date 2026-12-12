@@ -41,11 +41,12 @@ Use the most deterministic tool that can do the job. Ask in this order:
 
 ## 5. Comments in code
 
-- Do not add comments in code, in any language. Names, types, tests and docs explain the code.
-- These stay: docstrings, tool directives (`# type: ignore`, `# noqa`, `// eslint-disable-next-line`, `//go:build`), a shebang on line 1, encoding lines and licence headers.
-- For each comment in the code that you touch, do one of these. Then delete the comment.
+- Do not add comments or docstrings in code, in any language. A docstring is a comment. Names, types and tests explain the code.
+- These stay: tool directives (`# type: ignore`, `# noqa`, `// eslint-disable-next-line`, `//go:build`), a shebang on line 1, encoding lines and licence headers.
+- For each comment or docstring in the code that you touch, do one of these. Then delete the comment.
   1. If it names missing work of the current task, do the work.
-  2. If it explains why or how, move the text to a docstring, the README, an architecture decision record (ADR) or the folder `AGENTS.md`.
-  3. If it names future work, add an entry to `TODO.md`: the file, a short task, and an owner or a ticket.
+  2. If it explains why or how, move the text to the folder `AGENTS.md` or to an architecture decision record (ADR).
+  3. If it names future work, add an item to the folder `TODO.md`: the item, why it is open, and an owner or a ticket.
+- A framework can read text at runtime, for example a Model Context Protocol (MCP) tool description, an API endpoint description or CLI help. Put that text in an explicit `description=` argument, not in a docstring.
 - Change only the comments in the files of the task. Do not clean other files.
 - For Python, `python -m devkit_lints.lint_code` is the check. For other languages, the reviewer checks the diff.

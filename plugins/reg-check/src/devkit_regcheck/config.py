@@ -1,9 +1,3 @@
-"""The `[regcheck]` table of `devkit.toml`: where a project keeps the files the rules read.
-
-Paths are relative to the project root. `{app}` becomes the app folder. An empty path means the
-project did not name the file, and the rule that needs it fails with a message that names the key.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass

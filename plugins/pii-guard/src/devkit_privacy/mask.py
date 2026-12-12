@@ -1,10 +1,3 @@
-"""Mask PII in free text before any model call. Values become stable tokens like ``[PNR-1]``.
-
-Kinds: iban, account, card (see ``bank``), pnr (valid personnummer), id (other 10+ digit runs), phone, email,
-address, name.
-Only kinds and counts leave this module; values never do.
-"""
-
 from __future__ import annotations
 
 import re
@@ -62,7 +55,6 @@ class _Tokens:
 
 
 def _id_or_mobile(value: str) -> str:
-    """A plain run of 10 digits is an id, unless it has the shape of a mobile number: 070, 072, 073, 076 or 079."""
     return "phone" if MOBILE_RE.fullmatch(value) else "id"
 
 
@@ -75,8 +67,6 @@ def _pnr_or_id(tokens: _Tokens) -> Callable[[re.Match[str]], str]:
 
 
 def _phone(tokens: _Tokens) -> Callable[[re.Match[str]], str]:
-    """A phone number has 9 or 10 national digits. Only `0N-NN NN NN` and its kin may have 8."""
-
     def sub(m: re.Match[str]) -> str:
         value = m.group()
         digits = re.sub(r"\D", "", value)
@@ -104,7 +94,6 @@ def _steps(tokens: _Tokens) -> list[tuple[re.Pattern[str], Callable[[re.Match[st
 
 
 def mask(text: str) -> MaskResult:
-    """Return masked text and counts per kind. Order matters: bank ids first, then emails and ids before phones."""
     tokens = _Tokens()
     out = text
     for pattern, sub in _steps(tokens):
@@ -113,5 +102,4 @@ def mask(text: str) -> MaskResult:
 
 
 def find_pii(text: str) -> dict[str, int]:
-    """Kinds and counts of PII left in ``text``. Tokens like ``[NAME-1]`` are not PII."""
     return mask(TOKEN_RE.sub(" ", text)).counts

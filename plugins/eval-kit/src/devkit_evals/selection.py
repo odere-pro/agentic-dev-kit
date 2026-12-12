@@ -1,9 +1,3 @@
-"""Which model, or which model chain, an eval run uses.
-
-Chain N is the chain numbered N under `roles.<role>.chains` in `models.yaml`. A run-1 `pairs:` entry N reads as
-chain N of 2 models. A route with `key_env` needs that variable set. The error names the variable, never a value.
-"""
-
 from __future__ import annotations
 
 import os
@@ -117,7 +111,6 @@ def _check_keys(doc: Mapping[str, object], selection: Selection, models: Path, e
 def load_selection(
     models: Path | None, chain: int | None, model: str | None, environ: Mapping[str, str] | None = None
 ) -> Selection:
-    """Pick one chain or one model. Both, or neither, is an error. Check that each selected route has its key."""
     if (chain is None) == (model is None):
         raise EvalError("give --chain or --model, not both and not neither")
     if models is None:

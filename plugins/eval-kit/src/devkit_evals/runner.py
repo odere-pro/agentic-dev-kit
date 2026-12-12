@@ -1,9 +1,3 @@
-"""Run an app's eval set: an injected async task per case, `runs` times, scored by an app scorer.
-
-The model and baseline tasks see the same cases in id order. Thresholds apply to the model task.
-`run_eval` refuses to start when the held-out cases changed since `labels freeze`.
-"""
-
 from __future__ import annotations
 
 import time
@@ -31,8 +25,6 @@ RESULTS_FILE = "RESULTS.md"
 
 @dataclass(frozen=True)
 class Count:
-    """Hits out of a total for one metric. ``metric`` only names the count in errors."""
-
     hits: int
     total: int
     metric: str = field(default="", compare=False)
@@ -46,7 +38,6 @@ class Count:
 
 
 def f1(tp: int, fp: int, fn: int) -> Count:
-    """F1 as a Count: 2·TP hits of 2·TP + FP + FN. It is not a proportion of cases."""
     if min(tp, fp, fn) < 0:
         raise ValueError(f"metric 'f1': tp, fp and fn must be >= 0, got {tp}, {fp}, {fn}")
     return Count(2 * tp, 2 * tp + fp + fn, metric="f1")
@@ -54,8 +45,6 @@ def f1(tp: int, fp: int, fn: int) -> Count:
 
 @dataclass(frozen=True)
 class CaseScore:
-    """What a scorer returns for one output: pass or fail, each miss in words, and metric counts."""
-
     passed: bool
     misses: tuple[str, ...] = ()
     counts: Mapping[str, Count] = field(default_factory=dict)
@@ -113,8 +102,6 @@ class Verdict:
 
 @dataclass(frozen=True)
 class SplitResult:
-    """Model and baseline results for one split, with their verdicts."""
-
     model: TaskResult
     baseline: TaskResult | None
     verdicts: tuple[Verdict, ...]
@@ -150,7 +137,6 @@ class EvalReport:
 
 
 def exact_match(case: Case, output: object) -> CaseScore:
-    """Default scorer: each expected element must equal the same key in a mapping output."""
     got = output if isinstance(output, Mapping) else {}
     misses = tuple(
         f"{key}: expected {value!r}, got {got.get(key)!r}"
@@ -191,7 +177,6 @@ def _metrics(runs: Sequence[Sequence[CaseRun]]) -> dict[str, MetricValue]:
 async def run_task(
     name: str, task: Task, scorer: Scorer, cases: Sequence[Case], runs: int, timer: Timer = time.perf_counter
 ) -> TaskResult:
-    """Run every case `runs` times in id order, one call at a time, so results do not depend on timing."""
     if runs < 1:
         raise ValueError(f"runs must be 1 or more, not {runs}")
     ordered = sorted(cases, key=lambda c: c.id)
@@ -231,7 +216,6 @@ def _applies(verdict: Verdict) -> bool:
 def split_results(
     model: TaskResult, baseline: TaskResult | None, cases: Sequence[Case], thresholds: Mapping[str, Threshold]
 ) -> dict[str, SplitResult]:
-    """One result per non-empty split (`dev`, `test`). A metric with no cases in a split has no row there."""
     found: dict[str, SplitResult] = {}
     for split in ("dev", "test"):
         ids = frozenset(c.id for c in cases if c.split == split)
@@ -245,8 +229,6 @@ def split_results(
 
 @dataclass(frozen=True)
 class EvalPlan:
-    """Everything one eval run needs; each app injects its tasks and scorer."""
-
     eval_dir: Path
     info: RunInfo
     task: Task
@@ -258,7 +240,6 @@ class EvalPlan:
 
 
 def is_sample_run(cases: Sequence[Case]) -> bool:
-    """A run whose cases are all `sample: true` proves the pipeline only and must not look like a result."""
     return bool(cases) and all(c.sample for c in cases)
 
 
@@ -270,10 +251,6 @@ async def _warm_up_facts(plan: EvalPlan, cases: Sequence[Case], before: Mapping[
 
 
 async def run_eval(plan: EvalPlan) -> EvalReport:
-    """Check the freeze, warm up, run model and baseline, judge thresholds, write the results and call files.
-
-    File names come from `results_name` and `calls_name`: sample runs and chain runs get their own files.
-    """
     case_file, thresholds = load_cases(plan.eval_dir), load_thresholds(plan.eval_dir)
     check_frozen(plan.eval_dir, case_file.cases)
     facts = await _warm_up_facts(plan, case_file.cases, file_digests(plan.eval_dir))

@@ -1,5 +1,4 @@
-"""The repo scan reports places and kinds outside allowed folders. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 import subprocess

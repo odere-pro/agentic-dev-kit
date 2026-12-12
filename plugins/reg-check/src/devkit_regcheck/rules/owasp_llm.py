@@ -1,5 +1,3 @@
-"""OWASP Top 10 for LLM Applications 2025 rules (OWASP Foundation, CC BY-SA 4.0)."""
-
 from __future__ import annotations
 
 import re

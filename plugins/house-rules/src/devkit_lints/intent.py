@@ -1,11 +1,3 @@
-"""Test intent report: per Must, its criteria, tests, the entry point each test calls and what it asserts.
-
-Reads `[worklog] acceptance` (default `{app}/spec/acceptance.yaml`) and the tests of the app folder marked
-`@pytest.mark.req`. Flags a test that asserts a call count or uses a private helper of the product code.
-Writes `[evidence] intent` (default `{app}/docs/test-intent.md`). Prints counts, never test values.
-Exit 0 on success, 2 on a missing file or a bad config.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -206,7 +198,9 @@ def load_musts(path: Path) -> list[dict[str, str]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Test intent report: per Must, its criteria, tests, entry points and asserts."
+    )
     parser.add_argument("--app", required=True)
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--root", type=Path, default=Path.cwd())

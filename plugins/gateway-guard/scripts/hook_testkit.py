@@ -1,5 +1,3 @@
-"""Helpers and fixtures for the gateway-guard hook tests: a project root and a runner that feeds JSON on stdin."""
-
 from __future__ import annotations
 
 import json
@@ -35,7 +33,6 @@ def default_models() -> str:
 def run_hook(
     script: str, event: object, root: Path, state: Path, raw: str | None = None, via: str = "GATEWAY_GUARD_ROOT"
 ) -> str:
-    """Run one hook; `via` names the env variable that carries the root, or `cwd` for the current folder."""
     drop = {"CLAUDE_PROJECT_DIR", "GATEWAY_GUARD_ROOT"}
     env = {k: v for k, v in os.environ.items() if k not in drop}
     env.update({"GATEWAY_GUARD_STATE_DIR": str(state), "COMMAND_GUARD_STATE_DIR": str(state)})

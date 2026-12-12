@@ -1,11 +1,3 @@
-"""The router: one decision table from profile fields to a mark per document.
-
-Marks: `applies`, `limited`, `not now`, `if scope changes`. A field that a row reads and that is `unknown`
-gives `applies`. A row with a domain, such as `medical`, applies only when the profile sets that domain;
-any other domain, `unknown` included, gives `if scope changes`. The router proposes a `regulations.yaml`;
-it never removes a declared document.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -194,7 +186,10 @@ def _load(cfg: Config, app: str, given: Path | None) -> tuple[Profile, str]:
 
 
 def route_main(argv: list[str]) -> int:
-    ap = argparse.ArgumentParser(prog="devkit_regcheck route", description=__doc__)
+    ap = argparse.ArgumentParser(
+        prog="devkit_regcheck route",
+        description="The router: one decision table from profile fields to a mark per document.",
+    )
     ap.add_argument("--app", required=True)
     ap.add_argument("--profile", type=Path, default=None)
     ap.add_argument("--root", type=Path, default=None)

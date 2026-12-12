@@ -1,5 +1,3 @@
-"""Run the target models loader in a child process, so the dev-kit interpreter never imports target code."""
-
 from __future__ import annotations
 
 import os
@@ -31,7 +29,6 @@ except Exception as exc:
 
 
 def load_models(ctx: Ctx, rule: str) -> list[Finding]:
-    """Run the target loader in a child process. An import failure is ERROR; an error on the file is FAIL."""
     models, loader = ctx.cfg.path("models"), ctx.cfg.text("models_loader")
     if models is None or not loader:
         return [Finding(rule, "FAIL", "set [regcheck] models and models_loader in devkit.toml", "devkit.toml")]

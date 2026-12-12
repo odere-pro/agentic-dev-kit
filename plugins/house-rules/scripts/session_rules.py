@@ -1,9 +1,3 @@
-"""SessionStart: add the house rules to Claude's context, because a plugin cannot ship `.claude/rules`.
-
-Reads `rules/*.md` beside this script, in name order, and prints them as `additionalContext`.
-Claude Code keeps at most 10,000 characters of hook context, so the hook fails loudly above that.
-"""
-
 from __future__ import annotations
 
 import json

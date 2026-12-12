@@ -1,12 +1,3 @@
-"""Mechanical test-quality rules (`python -m devkit_lints.lint_tests`). Code enforces what a prompt can only ask for.
-
-TL-01 no `sleep` in tests                 TL-02 no unseeded randomness
-TL-03 no network in default tests         TL-04 every test asserts something
-TL-05 every test carries a requirement id (`pytest.mark.req`, on the test or as `pytestmark`)
-
-A line may opt out with `# lint-tests: ok <reason>`; the reason is required.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -46,7 +37,6 @@ def test_files(root: Path) -> list[Path]:
 
 
 def _marks(node: ast.AST) -> set[str]:
-    """Names of pytest marks used anywhere under ``node`` (decorators or a `pytestmark` value)."""
     names: set[str] = set()
     for sub in ast.walk(node):
         if isinstance(sub, ast.Attribute) and isinstance(sub.value, ast.Attribute) and sub.value.attr == "mark":
@@ -131,7 +121,9 @@ def lint(root: Path) -> list[Problem]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(
+        description="Mechanical test-quality rules. Code enforces what a prompt can only ask for."
+    )
     ap.add_argument("--root", type=Path, default=None)
     args = ap.parse_args(argv)
     root = resolve_root(args.root)

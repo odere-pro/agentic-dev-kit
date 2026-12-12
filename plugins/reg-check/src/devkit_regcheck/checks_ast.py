@@ -1,5 +1,3 @@
-"""AST checks. Each factory returns a check for one rule id."""
-
 from __future__ import annotations
 
 import ast
@@ -16,7 +14,6 @@ DOC_HOLDERS = (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
 
 def trees(ctx: Ctx) -> Iterator[tuple[Path, ast.Module]]:
-    """Parsed app and code-dir files, tests left out. A file that does not parse is skipped."""
     for base in c.code_bases(ctx):
         for p in c.py_files(base):
             try:
@@ -31,8 +28,6 @@ def callee(call: ast.Call) -> str:
 
 
 def scan(rule: str, msg: str, hit: Callable[[ast.AST], bool]) -> Check:
-    """FAIL at each node of app code for which ``hit`` is true."""
-
     def check(ctx: Ctx) -> list[Finding]:
         return [
             Finding(rule, "FAIL", msg, f"{ctx.rel(p)}:{node.lineno}")

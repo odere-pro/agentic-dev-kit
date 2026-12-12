@@ -1,8 +1,3 @@
-"""Render an eval report: run facts, label agreement, counts with Wilson intervals, every miss, verdicts.
-
-A real run lands in `eval/RESULTS.md`, a sample-only run in `eval/RESULTS.sample.md`.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -18,7 +13,6 @@ if TYPE_CHECKING:
 
 
 def results_name(sample: bool, chain: int | None) -> str:
-    """`RESULTS.md` for a model run, `RESULTS.chain-<n>.md` for a chain run; a sample run adds `sample`."""
     stem = "RESULTS.sample" if sample else "RESULTS"
     return f"{stem}.md" if chain is None else f"{stem}.chain-{chain}.md"
 

@@ -1,5 +1,3 @@
-"""Commit checker details: prose labels, more third-person verbs and the words of the subject."""
-
 from __future__ import annotations
 
 import pytest

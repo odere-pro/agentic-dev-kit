@@ -1,5 +1,3 @@
-"""Changed files against a base: the tracked diff plus untracked files that git does not ignore."""
-
 from __future__ import annotations
 
 import subprocess
@@ -8,7 +6,7 @@ from pathlib import Path
 
 
 class BaseError(Exception):
-    """The base ref cannot be used: unknown, or it shares no history with HEAD."""
+    pass
 
 
 @dataclass(frozen=True)
@@ -39,7 +37,6 @@ def _count_lines(path: Path) -> int:
 
 
 def changed_files(root: Path, base: str) -> list[ChangedFile]:
-    """Files changed in the working tree since the merge base of `base` and HEAD, sorted by path."""
     point = merge_base(root, base)
     found: dict[str, ChangedFile] = {}
     entries = [e for e in git(root, "diff", "--numstat", "--no-renames", "-z", point).split("\0") if e]

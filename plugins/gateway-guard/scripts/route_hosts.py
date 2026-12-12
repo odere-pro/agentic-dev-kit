@@ -1,9 +1,3 @@
-"""Read the hosts of the model routes from a models file with the standard library only.
-
-The hook cannot parse full YAML. It scans the `routes:` block line by line and takes each `base_url`
-value. Block mappings and flow mappings both work.
-"""
-
 from __future__ import annotations
 
 import re
@@ -33,7 +27,6 @@ def _routes_lines(lines: list[str]) -> Iterator[str]:
 
 
 def route_hosts(models: Path) -> tuple[str, ...]:
-    """Return the host of each route `base_url`, in file order, without repeats."""
     try:
         lines = models.read_text(encoding="utf-8").splitlines()
     except OSError:

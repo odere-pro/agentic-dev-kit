@@ -1,11 +1,3 @@
-"""Acceptance status: the requirement trace plus the approval of each acceptance intent.
-
-Builds the trace in process, then changes the status `traced` to `intent not approved` for each ID whose
-acceptance entry has no approved_by or no approved_on. The file is `[worklog] acceptance` in `devkit.toml`.
-By default the unapproved IDs print as a count. With --strict, exit 1 while a Must is in that state.
-A missing file counts as no approval. A bad file exits 2. Prints IDs, counts and statuses, never file content.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -66,7 +58,10 @@ def apply_intent(cfg: Config, text: str, approved: set[str]) -> tuple[str, list[
 
 
 def main(argv: list[str] | None = None, root: Path | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="devkit_worklog.acceptance", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="devkit_worklog.acceptance",
+        description="Acceptance status: the requirement trace plus the approval of each acceptance intent.",
+    )
     parser.add_argument("--app", required=True)
     parser.add_argument("--strict", action="store_true", help="exit 1 while a Must is not approved")
     args = parser.parse_args(argv)

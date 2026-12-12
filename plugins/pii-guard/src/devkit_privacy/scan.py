@@ -1,8 +1,3 @@
-"""Find PII-shaped strings in a repo outside synthetic data. Prints counts and places, never values.
-
-Usage: `python -m devkit_privacy.scan [--root DIR]`. Exit 1 when it finds one. Policy: `policy.py`.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -45,7 +40,9 @@ def scan(root: Path) -> list[tuple[str, int, str]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(
+        description="Find PII-shaped strings in a repo outside synthetic data. Prints counts and places, never values."
+    )
     ap.add_argument("--root", type=Path, default=None)
     args = ap.parse_args(argv)
     root = (args.root or devkit_config.project_root()).resolve()

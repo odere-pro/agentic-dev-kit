@@ -1,5 +1,3 @@
-"""Typed reads of `devkit.toml` tables for the harness tools. A wrong type names its key and exits 2."""
-
 from __future__ import annotations
 
 import tomllib
@@ -10,7 +8,7 @@ import devkit_config
 
 
 class ConfigError(Exception):
-    """`devkit.toml` is unreadable, or a key has the wrong type."""
+    pass
 
 
 def _matches(value: object, default: object) -> bool:
@@ -24,7 +22,6 @@ def _matches(value: object, default: object) -> bool:
 
 
 def typed_table(root: Path, name: str, defaults: dict[str, Any]) -> dict[str, Any]:
-    """The `[name]` table merged over ``defaults``. Each key keeps the type of its default."""
     try:
         merged = devkit_config.table(root, name, defaults)
     except (ValueError, tomllib.TOMLDecodeError, OSError) as exc:

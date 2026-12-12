@@ -1,11 +1,3 @@
-"""AI inventory: roles and chains in the models file, gateway call sites, and provider imports outside the factory.
-
-Renders the page at `[regcheck] ai_inventory` from code. Exit 1 when a role has no owner, a chain names a model
-that is not in `models`, `open_weights` is not set, a call site names an unknown role, app code imports a provider
-outside `gateway_factory`, or the page differs from the render. Exit 2 when the models file is bad.
-Prints places and counts, never source text. `--write` refreshes the page when no other finding exists.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -75,7 +67,7 @@ class ModelsFile(_Table):
 
 
 class ModelsError(ValueError):
-    """The models file is missing, does not parse, or breaks the small schema."""
+    pass
 
 
 @dataclass(frozen=True)
@@ -264,7 +256,9 @@ def findings(models: ModelsFile, sites: list[CallSite], bypasses: list[str]) -> 
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(
+        description="AI inventory: model roles and chains, gateway call sites and provider imports."
+    )
     ap.add_argument("--root", type=Path, default=None)
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args(argv)

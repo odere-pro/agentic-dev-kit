@@ -1,5 +1,3 @@
-"""RC-01 to RC-06: severity, WARN status, finding lines, strict mode, rules package."""
-
 from __future__ import annotations
 
 import pkgutil

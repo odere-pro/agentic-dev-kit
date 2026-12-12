@@ -1,5 +1,3 @@
-"""RC-07: the regulation profile has closed fields, and a field without evidence counts as unknown."""
-
 from __future__ import annotations
 
 from pathlib import Path

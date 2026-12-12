@@ -1,9 +1,3 @@
-"""RC-15: mark a written review answer STALE when the file or line it cites is gone or has changed.
-
-A citation is `path:line`, or `path:line#hash` where hash is `line_hash` of that line. The path is relative
-to the project root. Without a hash, only the file and the line number are checked.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -67,7 +61,10 @@ def format_drift(d: Drift) -> str:
 
 
 def drift_main(argv: list[str]) -> int:
-    ap = argparse.ArgumentParser(prog="devkit_regcheck drift", description=__doc__)
+    ap = argparse.ArgumentParser(
+        prog="devkit_regcheck drift",
+        description="RC-15: mark a written review answer STALE when the file or line it cites is gone or has changed.",
+    )
     ap.add_argument("--app", required=True)
     ap.add_argument("--root", type=Path, default=None)
     args = ap.parse_args(argv)

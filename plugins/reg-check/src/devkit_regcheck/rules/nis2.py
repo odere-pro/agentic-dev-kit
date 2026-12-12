@@ -1,5 +1,3 @@
-"""NIS2 / Swedish Cybersecurity Act rules."""
-
 from __future__ import annotations
 
 import re

@@ -1,5 +1,3 @@
-"""European Health Data Space rules."""
-
 from __future__ import annotations
 
 from devkit_regcheck import checks as c

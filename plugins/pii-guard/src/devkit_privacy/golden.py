@@ -1,11 +1,4 @@
-"""The golden set of bank and phone shapes: synthetic, labelled samples for the scoring test. pii-scan: synthetic
-
-`python -m devkit_privacy.golden --write` rewrites `tests/fixtures/golden_pii.jsonl` of the plugin. One seed makes
-the same file each time, so `test_golden.py` can check that the file is current. Each line has `text`, `kind`
-(`iban`, `card`, `account`, `phone` or `none`) and `case`, a short name of the shape. A `none` line is a hard
-negative: a shape that looks like a kind but is not one.
-"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 import argparse
@@ -29,7 +22,6 @@ Make = Callable[[random.Random], str]
 
 
 def _chars(rng: random.Random, spec: str) -> str:
-    """Characters for a spec such as `4a14d`: a run of letters (a), digits (d) or both (c)."""
     out, count = [], ""
     for ch in spec:
         if ch.isdigit():
@@ -42,7 +34,6 @@ def _chars(rng: random.Random, spec: str) -> str:
 
 
 def _iban(rng: random.Random, country: str, spec: str = "") -> str:
-    """An IBAN with valid check digits. ``spec`` overrides the BBAN format, to make a wrong length."""
     bban = _chars(rng, spec or IBAN_FORMATS[country])
     number = int("".join(str(int(ch, 36)) for ch in bban + country + "00"))
     return f"{country}{98 - number % 97:02d}{bban}"
@@ -53,7 +44,6 @@ def _grouped(code: str, size: int = 4, sep: str = " ") -> str:
 
 
 def _luhn_digit(body: str) -> str:
-    """The check digit for ``body``, from the textbook rule. It does not use the detector's own check."""
     doubled = [int(ch) * 2 if i % 2 == 0 else int(ch) for i, ch in enumerate(reversed(body))]
     return str(-sum(n - 9 if n > 9 else n for n in doubled) % 10)
 
@@ -144,7 +134,6 @@ NEGATIVE: dict[str, Make] = {
 
 
 def rows(seed: int = SEED) -> list[Row]:
-    """All samples, in a fixed order: each positive case, then each negative case."""
     rng = random.Random(seed)  # noqa: S311
     out: list[Row] = []
     for kind, cases in POSITIVE.items():
@@ -166,7 +155,6 @@ def _cell(expected: bool, hit: bool) -> str:
 
 
 def score(samples: list[Row]) -> dict[str, dict[str, int]]:
-    """True and false positives and negatives per kind. Only the kinds in ``KINDS`` count."""
     table = {k: dict.fromkeys(("tp", "fp", "fn", "tn"), 0) for k in KINDS}
     for sample in samples:
         found = set(find_pii(sample["text"]))
@@ -176,7 +164,6 @@ def score(samples: list[Row]) -> dict[str, dict[str, int]]:
 
 
 def misses(samples: list[Row]) -> list[str]:
-    """The case name and the wrong kinds of each sample that the detector gets wrong. Never the text."""
     out = []
     for sample in samples:
         found = set(find_pii(sample["text"])) & set(KINDS)
@@ -191,7 +178,9 @@ def render(samples: list[Row]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(
+        description="Write the golden set of synthetic bank and phone shapes for the scoring test."
+    )
     ap.add_argument("--write", action="store_true", help="rewrite the fixture file")
     args = ap.parse_args(argv)
     text = render(rows())

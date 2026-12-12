@@ -1,5 +1,4 @@
-"""Each code check catches a planted violation in a copy of the fixture project. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 import shutil
@@ -36,7 +35,6 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
 
 @pytest.fixture
 def nested(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
-    """The fixture project under folders named like skip and prompt folders."""
     yield from _copy(tmp_path / "tmp/prompts/demo", monkeypatch)
 
 

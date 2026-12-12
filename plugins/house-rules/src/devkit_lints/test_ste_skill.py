@@ -1,5 +1,3 @@
-"""The ste skill names the modes, the profiles of the checker and the vocabulary limit."""
-
 from __future__ import annotations
 
 import re

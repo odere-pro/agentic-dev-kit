@@ -1,5 +1,3 @@
-"""Tests for the red-then-green record."""
-
 from __future__ import annotations
 
 import json

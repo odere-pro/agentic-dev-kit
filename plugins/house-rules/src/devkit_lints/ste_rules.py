@@ -1,8 +1,3 @@
-"""Profiles, patterns and the vocabulary parser for ``ste_check``.
-
-Rules: `SD-1.6`, `SD-1.9`, `SD-1.11`, `SD-3.7`, `SD-4.1`, `SD-4.3`, `SD-10.7` and `SD-10.10`.
-"""
-
 from __future__ import annotations
 
 import re
@@ -13,7 +8,6 @@ SOURCE_REFERENCES = Path(__file__).parents[2] / "skills/ste/references"
 
 
 def references_dir(packaged: Path, source: Path) -> Path:
-    """The vocabulary folder: the copy inside an installed wheel, else the plugin folder next to the source."""
     return packaged if packaged.is_dir() else source
 
 
@@ -107,7 +101,6 @@ def _cells(line: str) -> list[str]:
 
 
 def _alternatives(cell: str) -> list[str]:
-    """Plain words of one "Do not use" cell. Entries with a qualifier in parentheses apply in some cases only."""
     words = []
     for raw in CELL_NOISE.sub("", cell).split(","):
         word = raw.strip().lower()
@@ -143,7 +136,6 @@ def vocabulary_file(number: int, folder: Path = REFERENCES) -> Path:
 
 
 def load_vocabulary(numbers: tuple[int, ...], folder: Path = REFERENCES) -> dict[str, str]:
-    """Map each unqualified "Do not use" word of the selected vocabularies to its approved term."""
     merged: dict[str, str] = {}
     for number in numbers:
         text = vocabulary_file(number, folder).read_text(encoding="utf-8")
@@ -153,7 +145,6 @@ def load_vocabulary(numbers: tuple[int, ...], folder: Path = REFERENCES) -> dict
 
 
 def parse_numbers(value: str) -> tuple[int, ...]:
-    """Parse ``1,8`` into vocabulary numbers. Raise ``ValueError`` for a bad count, value or range."""
     try:
         numbers = tuple(int(part) for part in value.split(","))
     except ValueError as err:

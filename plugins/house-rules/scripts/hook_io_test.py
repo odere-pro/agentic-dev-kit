@@ -1,5 +1,3 @@
-"""Spec of the shared hook edge: event reading, answers, failure lines, tools and the project root."""
-
 from __future__ import annotations
 
 import io

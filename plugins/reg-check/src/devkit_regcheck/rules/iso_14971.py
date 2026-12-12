@@ -1,5 +1,3 @@
-"""ISO 14971 rules: each hazard has a control and a test (paraphrase; confirm with QA/RA)."""
-
 from __future__ import annotations
 
 import re

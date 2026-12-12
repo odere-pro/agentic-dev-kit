@@ -1,10 +1,3 @@
-"""Swedish personal identity numbers (personnummer) and coordination numbers (samordningsnummer).
-
-A number is valid when its date can exist (day + 60 for coordination numbers) and the last digit
-passes the Luhn check over the 10-digit form YYMMDDNNNC. Accepted forms: 10 or 12 digits, with an
-optional `-` or `+` before the last four, and no digit directly before or after.
-"""
-
 from __future__ import annotations
 
 import re
@@ -14,7 +7,6 @@ COORDINATION_OFFSET = 60
 
 
 def luhn_ok(digits: str) -> bool:
-    """Luhn check over a 10-digit string."""
     total = 0
     for i, ch in enumerate(digits):
         n = int(ch) * (2 if i % 2 == 0 else 1)
@@ -23,7 +15,6 @@ def luhn_ok(digits: str) -> bool:
 
 
 def with_check_digit(nine: str) -> str:
-    """Append the Luhn check digit to 9 digits. Used to build synthetic test numbers."""
     return next(nine + d for d in "0123456789" if luhn_ok(nine + d))
 
 
@@ -35,7 +26,6 @@ def _date_ok(yymmdd: str) -> bool:
 
 
 def is_valid_pnr(text: str) -> bool:
-    """True when the whole of ``text`` is one valid number in any accepted format."""
     m = PNR_RE.fullmatch(text.strip())
     return m is not None and _valid_parts(m.group(1), m.group(2))
 

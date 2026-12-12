@@ -1,5 +1,4 @@
-"""The Stop hook records counts only, in the ignored activity file, and never blocks. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 import json
