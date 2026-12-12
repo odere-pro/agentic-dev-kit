@@ -110,11 +110,11 @@ def visible_todos(root: Path, skip: frozenset[str]) -> Iterator[Path]:
             yield path
 
 
-def lone_todos(root: Path, layout: Layout) -> list[Problem]:
+def lone_todos(root: Path, layout: Layout, features: set[Path]) -> list[Problem]:
     return [
         Problem(rel(root, path), "FS-06", "no AGENTS.md in the same folder")
         for path in visible_todos(root, layout.skip)
-        if not (path.parent / "AGENTS.md").is_file()
+        if path not in features and not (path.parent / "AGENTS.md").is_file()
     ]
 
 
@@ -132,7 +132,7 @@ def lint(root: Path, layout: Layout) -> list[Problem]:
     for path in visible_todos(root, layout.skip):
         if path not in features and (path.parent / "AGENTS.md").is_file():
             out.extend(todo_check(root, path))
-    return out + lone_todos(root, layout)
+    return out + lone_todos(root, layout, features)
 
 
 def main(argv: list[str] | None = None) -> int:
