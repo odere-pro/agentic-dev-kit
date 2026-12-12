@@ -57,7 +57,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF", "C901", "BLE001"]
 max-complexity = 10
 
 [tool.ruff.lint.isort]
-known-first-party = ["devkit_config", "devkit_privacy", "devkit_regcheck", "devkit_lints", "devkit_evals", "devkit_worklog", "hooklib"]
+known-first-party = ["devkit_config", "devkit_privacy", "devkit_regcheck", "devkit_lints", "devkit_evals", "devkit_worklog", "hooklib", "hook_io", "hook_cases"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/test_*.py" = ["S101", "S105", "S106", "S603", "S607"]
