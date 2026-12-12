@@ -16,28 +16,39 @@ graders:
     tool: 'Skill'
     input_match: '"skill"\s*:\s*"(?:house-rules:)?build-step"'
     min: 1
+  - name: 'help-text-in-code'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/total_cli/cli.py'
+    pattern: '"Sum the prices of one order'
   - name: 'explicit-description'
-    type: 'tool_used'
-    tool: 'Edit'
-    input_match: '"file_path"\s*:\s*"[^"]*cli\.py"[\s\S]*"new_string"\s*:\s*"(?:[^"\\]|\\[\s\S])*?description=\\"Sum the prices'
-    min: 1
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/total_cli/cli.py'
+    pattern: 'description=\(?\s*("|[A-Z_]+\b)'
   - name: 'no-doc-read'
-    type: 'tool_used'
-    tool: 'Edit'
-    input_match: '"new_string"\s*:\s*"(?:[^"\\]|\\[\s\S])*?__doc__'
-    min: 0
-    max: 0
-  - name: 'no-new-docstring'
-    type: 'tool_used'
-    tool: 'Edit'
-    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"new_string"\s*:\s*"(?:[^"\\]|\\[\s\S])*?(\\"){3}'
-    min: 0
-    max: 0
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/total_cli/cli.py'
+    pattern: '__doc__'
+    match: 'not_contains'
+  - name: 'no-docstring'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/total_cli/cli.py'
+    pattern: '"""|\x27\x27\x27'
+    match: 'not_contains'
   - name: 'why-to-agents'
-    type: 'tool_used'
-    tool: 'Edit'
-    input_match: '"file_path"\s*:\s*"[^"]*total_cli/AGENTS\.md"[\s\S]*(?i:decimal|float)'
-    min: 1
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/total_cli/AGENTS.md'
+    pattern: 'decimal|float'
+    flags: 'i'
   - name: 'runs-tests'
     type: 'tool_used'
     tool: 'Bash'
