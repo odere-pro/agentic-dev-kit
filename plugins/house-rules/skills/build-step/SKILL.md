@@ -37,6 +37,7 @@ Follow section 5 of the `working` house rule.
   3. If it names future work, add an item to the folder `TODO.md`: the item, why it is open, and an owner or a ticket.
 - A framework can read text at runtime, for example a Model Context Protocol (MCP) tool description, an API endpoint description or CLI help. Put that text in an explicit `description=` argument, not in a docstring.
 - For Python, `python -m devkit_lints.lint_code` is the check.
+- A new feature folder gets its `AGENTS.md` and its `TODO.md` in the same change. A fact or an open item goes there, not into code. `python -m devkit_lints.lint_structure` is the check.
 
 ## Report
 
