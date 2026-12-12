@@ -47,6 +47,19 @@ The eval record of the skill is in [docs/ste-evals.md](docs/ste-evals.md). It gi
 
 `make ste-commits` checks every commit in the range. Each finding line starts with the first seven characters of the commit ID.
 
+## Link lint
+
+`lint_links` checks that each Markdown file points at real things. Run `make lint-links`.
+
+| Code | Finding |
+|---|---|
+| `D1` | A relative link leads to no file |
+| `D2` | A code fence never closes |
+| `D3` | A command in a shell block names a make target, a Python module, a script or a `uv sync --extra` that does not exist |
+| `D4` | A path in inline code starts at a folder of the repo, but the path does not exist |
+
+`[lints] link_checks` picks the checks. A repo whose docs name paths of another project can turn `paths` off.
+
 ## Commit lint
 
 `commit_lint` checks the shape of a commit message. `ste_commit` checks its words.

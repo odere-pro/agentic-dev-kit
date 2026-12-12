@@ -55,6 +55,7 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[hooks]` | `fix_exclude` | `[]` | `fnmatch` patterns of paths that both hooks skip |
 | `[commit]` | `types`, `scope_required`, `subject_words` | common types, `false`, `20` | Header shape that `commit_lint` accepts. `0` words turns the word check off |
 | `[commit]` | `forbid_trailers`, `identity_email` | `[]`, empty | Trailer keys that a message must not have (`*` for all), and the email of every commit in a range |
+| `[lints]` | `link_checks` | `links`, `fences`, `commands`, `paths` | Checks that `lint_links` runs on each Markdown file |
 | `[privacy]` | `allowed_dirs` | `data/synthetic`, `tests/fixtures` | Folders where PII-shaped text is allowed |
 | `[privacy]` | `allowlist` | `.pii-allowlist` | File with strings that the scan ignores |
 | `[privacy]` | `kinds` | `pnr`, `email`, `phone`, `iban`, `card`, `account` | PII kinds that the hooks and the scan stop |
