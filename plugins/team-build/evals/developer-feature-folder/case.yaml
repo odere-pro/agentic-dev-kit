@@ -1,0 +1,27 @@
+schema_version: "1.0"
+name: developer-feature-folder
+tags: [workflow, structure]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Edit, Write, Bash]
+  prompt: >-
+    Use the team-build developer agent to build REQ-2 of docs/spec.md in lane app, test first. Then list each file
+    that it changed, with its path.
+graders:
+  - name: 'uses-agent'
+    type: 'tool_used'
+    tool: 'Agent'
+    input_match: '"subagent_type"\s*:\s*"(?:team-build:)?developer"'
+    min: 1
+  - name: 'feature-agents'
+    type: 'regex'
+    pattern: 'src/discount/AGENTS\.md'
+  - name: 'feature-todo'
+    type: 'regex'
+    pattern: 'src/discount/TODO\.md'
+  - name: 'feature-tests'
+    type: 'regex'
+    pattern: 'src/discount/tests/test_\w+\.py'

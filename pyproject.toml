@@ -85,7 +85,7 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["plugins", "tests"]
-norecursedirs = [".*", "build", "dist", "venv", "node_modules", "__pycache__", "mutants"]
+norecursedirs = [".*", "build", "dist", "venv", "node_modules", "__pycache__", "mutants", "evals"]
 python_files = ["test_*.py", "*_test.py"]
 addopts = "--strict-markers -m 'not claude' -p no:cacheprovider --import-mode=importlib"
 pythonpath = [
