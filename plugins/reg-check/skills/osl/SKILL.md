@@ -1,6 +1,6 @@
 ---
 name: osl
-description: "Check this repo for violations of Swedish secrecy law (OSL). For the medical domain only: use it when the app is a medical app or the profile sets `domain: medical`; skip it for other apps. Use automatically before finishing any change to traces, error messages, logs or exceptions that could carry record text, or suppliers that see record text; also when asked whether a change is allowed under Swedish secrecy law (OSL). Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "The Swedish secrecy law (OSL) rules OSL-01 to OSL-03 for this repo. For the medical domain only: clinical, patient, health record or device software, or a profile with `domain: medical`. Not for other apps. Use this skill first, before you read files or answer, when the user asks if a change or plan is fine, allowed, safe or a problem, or what must happen, and it touches traces, error and exception messages, or logs that could carry record or note text, or suppliers that see record text. Also use it before you finish such a change, and for any question about Swedish secrecy law (OSL). Cite its rule IDs in the answer. It reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 

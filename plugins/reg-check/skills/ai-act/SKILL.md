@@ -1,6 +1,6 @@
 ---
 name: ai-act
-description: "Check this repo for violations of EU AI Act. Use automatically before finishing any change to AI output shown to people, labels on AI findings, human oversight, logging of AI use, eval sets and thresholds, model choice and heritage, or user-facing limits; also when asked whether a change is allowed under EU AI Act. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "The EU AI Act rules AIA-01 to AIA-06 for this repo. Use this skill first, before you read files or answer, when the user asks if a change or plan is fine, allowed, safe or a problem, or what must happen, and it touches AI output shown to people, labels on AI findings, human oversight, logging of AI use, eval sets and thresholds, model choice and heritage, or user-facing limits. Also use it before you finish such a change, and for any question about EU AI Act. Cite its rule IDs in the answer. It reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 

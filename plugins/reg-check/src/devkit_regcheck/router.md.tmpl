@@ -1,6 +1,6 @@
 ---
 name: reg-router
-description: "Select which regulation documents apply to an app. Use before the first regulation check of an app, when the app gets a new model route, a new market or a new domain, and when asked which regulations apply. Fills the regulation profile with evidence, runs the router, and proposes the regulations file. A person confirms."
+description: "Select which regulation documents apply to an app. Use this skill first, before you read files or answer, when the user asks which regulations, laws or standards apply to an app or a feature. Also use it when a new app starts, before the first regulation check of an app, and when the app gets a new model route, a new market or a new domain. Fills the regulation profile with evidence, runs the router, and proposes the regulations file. A person confirms."
 allowed-tools: Read, Grep, Glob, Write, Bash(uv run python -m devkit_regcheck*)
 ---
 

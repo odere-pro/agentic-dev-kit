@@ -60,7 +60,8 @@ META = {
     ),
     "ehds": Meta(
         "European Health Data Space",
-        "FHIR reading or writing, EHR integration, EHR logging, or who can access record data through the feature",
+        "FHIR reading, parsing or writing, EHR integration, EHR logging, "
+        "or who can access record data through the feature",
         domain="medical",
     ),
     "nis2": Meta(
@@ -76,18 +77,20 @@ META = {
     ),
     "osl": Meta(
         "Swedish secrecy law (OSL)",
-        "traces, error messages, logs or exceptions that could carry record text, or suppliers that see record text",
+        "traces, error and exception messages, or logs that could carry record or note text, "
+        "or suppliers that see record text",
         domain="medical",
     ),
     "iec-62304": Meta(
         "IEC 62304 software life cycle",
-        "model ids, model chains, dependency or lock files, prompt file names and versions, or software safety class",
+        "model ids, model tags such as latest, model chains, dependency or lock files, "
+        "prompt file names and versions, or software safety class",
         domain="medical",
     ),
     "iso-14971": Meta(
         "ISO 14971 risk management",
-        "hazard lists, risk controls, the tests that prove a control, or a change to a model or prompt that could "
-        "add a hazard",
+        "hazard lists, risk controls, the tests that prove a control, when a hazard list is done, "
+        "or a change to a model or prompt that could add a hazard",
         domain="medical",
     ),
     "iec-62366": Meta(
@@ -111,18 +114,20 @@ def _scope(meta: Meta) -> str:
     if not meta.domain:
         return ""
     return (
-        f"For the {meta.domain} domain only: use it when the app is a {meta.domain} app or the profile sets "
-        f"`domain: {meta.domain}`; skip it for other apps. "
+        f"For the {meta.domain} domain only: clinical, patient, health record or device software, "
+        f"or a profile with `domain: {meta.domain}`. Not for other apps. "
     )
 
 
 def render(reg: str) -> str:
     meta, rules = META[reg], REGISTRY[reg]
     desc = (
-        f"Check this repo for violations of {meta.title}. {_scope(meta)}"
-        f"Use automatically before finishing any change to {meta.triggers}; "
-        f"also when asked whether a change is allowed under {meta.title}. Reports PASS, FAIL, WARN or "
-        "REVIEW per rule with file and line, and never claims compliance."
+        f"The {meta.title} rules {rules[0].id} to {rules[-1].id} for this repo. {_scope(meta)}"
+        "Use this skill first, before you read files or answer, when the user asks if a change or plan is fine, "
+        f"allowed, safe or a problem, or what must happen, and it touches {meta.triggers}. "
+        f"Also use it before you finish such a change, and for any question about {meta.title}. "
+        "Cite its rule IDs in the answer. It reports PASS, FAIL, WARN or REVIEW per rule with file and line, "
+        "and never claims compliance."
     )
     table = "\n".join(f"| {r.id} | {r.title} | {r.severity} | {'code' if r.check else 'review'} |" for r in rules)
     code = ", ".join(r.id for r in rules if r.check) or "none"

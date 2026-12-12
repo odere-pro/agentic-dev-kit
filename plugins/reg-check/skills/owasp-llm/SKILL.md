@@ -1,6 +1,6 @@
 ---
 name: owasp-llm
-description: "Check this repo for violations of OWASP Top 10 for LLM applications. Use automatically before finishing any change to model calls, tools or functions given to a model, output schemas, prompt files, injection test cases, or keys near prompts; also when asked whether a change is allowed under OWASP Top 10 for LLM applications. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "The OWASP Top 10 for LLM applications rules OWASP-01 to OWASP-06 for this repo. Use this skill first, before you read files or answer, when the user asks if a change or plan is fine, allowed, safe or a problem, or what must happen, and it touches model calls, tools or functions given to a model, output schemas, prompt files, injection test cases, or keys near prompts. Also use it before you finish such a change, and for any question about OWASP Top 10 for LLM applications. Cite its rule IDs in the answer. It reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 

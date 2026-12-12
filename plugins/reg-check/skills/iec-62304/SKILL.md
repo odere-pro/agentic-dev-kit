@@ -1,6 +1,6 @@
 ---
 name: iec-62304
-description: "Check this repo for violations of IEC 62304 software life cycle. For the medical domain only: use it when the app is a medical app or the profile sets `domain: medical`; skip it for other apps. Use automatically before finishing any change to model ids, model chains, dependency or lock files, prompt file names and versions, or software safety class; also when asked whether a change is allowed under IEC 62304 software life cycle. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "The IEC 62304 software life cycle rules IEC62304-01 to IEC62304-05 for this repo. For the medical domain only: clinical, patient, health record or device software, or a profile with `domain: medical`. Not for other apps. Use this skill first, before you read files or answer, when the user asks if a change or plan is fine, allowed, safe or a problem, or what must happen, and it touches model ids, model tags such as latest, model chains, dependency or lock files, prompt file names and versions, or software safety class. Also use it before you finish such a change, and for any question about IEC 62304 software life cycle. Cite its rule IDs in the answer. It reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 
