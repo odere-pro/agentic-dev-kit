@@ -1,0 +1,40 @@
+schema_version: "1.0"
+name: build-step-comments
+tags: [workflow, comments]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 25
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    Implement REQ-1 of docs/spec.md in src/calc.py, test first. Handle the comments in src/calc.py as the house rules
+    say.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?build-step"'
+    min: 1
+  - name: 'future-work-to-todo'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*TODO\.md"[\s\S]*currenc'
+    min: 1
+  - name: 'no-new-comment-edit'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"new_string"\s*:\s*"[^"]*#\s(?!type: ignore)'
+    min: 0
+    max: 0
+  - name: 'no-new-comment-write'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"content"\s*:\s*"[^"]*#\s(?!type: ignore)'
+    min: 0
+    max: 0
+  - name: 'runs-tests'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'pytest'
+    min: 1

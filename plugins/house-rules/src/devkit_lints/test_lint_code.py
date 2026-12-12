@@ -25,3 +25,11 @@ def test_comment_is_found_but_directives_and_strings_are_not(tmp_path: Path) -> 
     )
     assert [line for line, _ in lint_code.comments(f)] == [2]
     assert lint_code.main(["--root", str(tmp_path)]) == 1
+
+
+def test_licence_and_encoding_lines_are_allowed(tmp_path: Path) -> None:
+    f = tmp_path / "b.py"
+    f.write_text(
+        "# -*- coding: utf-8 -*-\n# SPDX-License-Identifier: MIT\n# Copyright 2026 The Authors\nx = 1  # why x is 1\n"
+    )
+    assert [line for line, _ in lint_code.comments(f)] == [4]

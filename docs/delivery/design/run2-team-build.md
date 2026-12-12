@@ -19,6 +19,7 @@ Bottom line: team-build adds the 6-agent role team beside the delivery team. Eac
 | TB-19 | Skill `team-run`: solo is the default. "Team mode" runs the delivery team with `deliver.js`. "Role team" runs `team-build.js` only on request and asks for the profile path |
 | TB-20 | `plugin.json` sets version 0.3.0 and `"workflows": ["./workflows/deliver.js", "./workflows/team-build.js"]`. Helpers and tests use `.mjs` and do not load as workflows |
 | TB-21 | Each new agent and the role-team mode have an eval case. `README.md` lists 2 teams, 3 workflow files and the shared agents |
+| TB-22 | `developer`, `worker` and `team-run` forbid comments in code. Each names 3 ways out for an old comment: do the work, move the text, add a `TODO.md` entry with an owner or a ticket |
 
 ## Docs check (TB-20)
 
