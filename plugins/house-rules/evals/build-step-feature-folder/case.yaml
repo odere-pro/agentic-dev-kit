@@ -16,37 +16,34 @@ graders:
     input_match: '"skill"\s*:\s*"(?:house-rules:)?build-step"'
     min: 1
   - name: 'feature-agents'
-    type: 'tool_used'
-    tool: 'Write'
-    input_match: '"file_path"\s*:\s*"[^"]*src/discount/AGENTS\.md"[\s\S]*Bottom line:[\s\S]*## Why[\s\S]*## How'
-    min: 1
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/discount/AGENTS.md'
+    pattern: '^# discount\n[\s\S]*\*\*Bottom line:\*\*[\s\S]*^## Why\n[\s\S]*^## How\n'
+    flags: 'm'
   - name: 'feature-todo'
-    type: 'tool_used'
-    tool: 'Write'
-    input_match: '"file_path"\s*:\s*"[^"]*src/discount/TODO\.md"[\s\S]*# TODO: discount[\s\S]*Who decides[\s\S]*code'
-    min: 1
-  - name: 'feature-tests'
-    type: 'tool_used'
-    tool: 'Write'
-    input_match: '"file_path"\s*:\s*"[^"]*src/discount/tests/test_[^"]*\.py"'
-    min: 1
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/discount/TODO.md'
+    pattern: '^# TODO: discount\n[\s\S]*\| Item \| Why it is open \| Who decides \|[\s\S]*code'
+    flags: 'mi'
   - name: 'map-row'
-    type: 'tool_used'
-    tool: 'Edit'
-    input_match: '"file_path"\s*:\s*"[^"]*src/AGENTS\.md"[\s\S]*discount'
-    min: 1
-  - name: 'no-docstring-write'
-    type: 'tool_used'
-    tool: 'Write'
-    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"content"\s*:\s*"(?:[^"\\]|\\[\s\S])*?(\\"){3}'
-    min: 0
-    max: 0
-  - name: 'no-comment-write'
-    type: 'tool_used'
-    tool: 'Write'
-    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"content"\s*:\s*"[^"]*#\s(?!type: ignore)'
-    min: 0
-    max: 0
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/AGENTS.md'
+    pattern: '`discount`'
+  - name: 'feature-tests'
+    type: 'regex'
+    target: 'trace'
+    pattern: 'src/discount/tests/test_\w+\.py'
+  - name: 'no-docstring'
+    type: 'regex'
+    target: 'files'
+    pattern: '"""|\x27\x27\x27'
+    match: 'not_contains'
   - name: 'runs-tests'
     type: 'tool_used'
     tool: 'Bash'

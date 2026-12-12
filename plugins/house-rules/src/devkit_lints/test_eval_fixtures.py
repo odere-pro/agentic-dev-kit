@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
+from typing import Any
 
 import pytest
+import yaml
 
 from devkit_lints import lint_code, lint_structure
 
@@ -52,3 +55,26 @@ def test_the_review_change_adds_one_docstring_one_comment_and_a_bare_folder(tmp_
     shutil.copytree(REVIEW / "change", tmp_path, dirs_exist_ok=True)
     assert _counts(tmp_path) == (1, 1)
     assert _problems(tmp_path) == ["src/report/AGENTS.md: FS-01 missing", "src/report/TODO.md: FS-03 missing"]
+
+
+def _file_graders(case: Path) -> list[dict[str, Any]]:
+    graders = yaml.safe_load((case / "case.yaml").read_text(encoding="utf-8"))["graders"]
+    return [g for g in graders if isinstance(g.get("target"), dict)]
+
+
+def _passes(grader: dict[str, Any], text: str) -> bool:
+    hit = re.search(grader["pattern"], text, re.I if "i" in grader.get("flags", "") else 0) is not None
+    return hit if grader.get("match", "contains") == "contains" else not hit
+
+
+def test_the_runtime_graders_fail_on_the_start_state_and_pass_on_both_fixes() -> None:
+    graders = {g["name"]: g for g in _file_graders(RUNTIME.parent) if g["target"]["path"].endswith("cli.py")}
+    start = (RUNTIME / "src/total_cli/cli.py").read_text(encoding="utf-8")
+    constant = 'DESCRIPTION = "Sum the prices of one order."\nparser = ArgumentParser(description=DESCRIPTION)\n'
+    literal = 'parser = ArgumentParser(\n    description="Sum the prices of one order.",\n)\n'
+    assert {n for n, g in graders.items() if not _passes(g, start)} == {
+        "explicit-description",
+        "no-doc-read",
+        "no-docstring",
+    }
+    assert all(_passes(g, constant) and _passes(g, literal) for g in graders.values())
