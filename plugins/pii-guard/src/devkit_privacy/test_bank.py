@@ -87,3 +87,37 @@ def test_bank_tokens_are_not_found_again() -> None:
 def test_iban_valid_and_luhn_valid_check_the_digits() -> None:
     assert iban_valid(IBAN_GB) and not iban_valid(IBAN_GB[:-1] + "3")
     assert luhn_valid(CARD.replace(" ", "")) and not luhn_valid("4111111111111112")
+
+
+@pytest.mark.parametrize("iban", [IBAN_SE.lower(), IBAN_GB.lower()])
+def test_a_lower_case_iban_is_masked(iban: str) -> None:
+    assert mask(f"pay to {iban} today").counts == {"iban": 1}
+
+
+def _with_check(country: str, bban: str) -> str:
+    """An IBAN-shaped code with check digits that pass mod-97, so only the country rules can reject it."""
+    number = int("".join(str(int(ch, 36)) for ch in bban + country + "00"))
+    return f"{country}{98 - number % 97:02d}{bban}"
+
+
+def _luhn_complete(body: str) -> str:
+    doubled = [int(ch) * 2 if i % 2 == 0 else int(ch) for i, ch in enumerate(reversed(body))]
+    return body + str(-sum(n - 9 if n > 9 else n for n in doubled) % 10)
+
+
+@pytest.mark.parametrize(
+    "code", [_with_check("ZZ", "5" * 20), _with_check("SE", "5" * 19), _with_check("SE", "5" * 21)]
+)
+def test_an_iban_with_an_unknown_country_or_a_wrong_length_is_not_an_iban(code: str) -> None:
+    assert iban_valid(code) is False
+    assert "iban" not in find_pii(f"pay to {code}")
+
+
+@pytest.mark.parametrize("head", ["2221", "2720"])
+def test_a_mastercard_2_series_number_at_the_range_edge_is_a_card(head: str) -> None:
+    assert mask(f"card {_luhn_complete(head + '0' * 11)} expired").counts == {"card": 1}
+
+
+@pytest.mark.parametrize("head", ["2220", "2721"])
+def test_a_luhn_valid_2_prefix_just_outside_the_mastercard_range_is_not_a_card(head: str) -> None:
+    assert "card" not in find_pii(f"ref {_luhn_complete(head + '0' * 11)}")

@@ -9,7 +9,7 @@
       "name": "pii-guard",
       "source": "./plugins/pii-guard",
       "description": "Stops personal data before it reaches the model: prompt, write, read and output guards, and a counts-only repo scan.",
-      "version": "0.4.1"
+      "version": "0.4.2"
     },
     {
       "name": "reg-check",

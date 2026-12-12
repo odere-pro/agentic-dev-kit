@@ -24,6 +24,7 @@ PHONE_RE = re.compile(
 )
 SHORT_LANDLINE_RE = re.compile(r"0\d{1,3}-\d{2} \d{2} \d{2}")
 PHONE_DIGITS = (9, 10)
+MOBILE_RE = re.compile(r"07[02369]\d{7}")
 STREET_RE = re.compile(r"\b[A-ZÅÄÖ][a-zåäö]+(?:gatan|vägen|väg|gränd|torget|backe|allé|stigen|plan)\s+\d+[A-Za-z]?\b")
 POSTCODE_RE = re.compile(r"(?<!\d)\d{3}\s\d{2}\s+[A-ZÅÄÖ][a-zåäö]+")
 LONG_DIGITS_RE = re.compile(r"(?<!\d)\d{10,}(?!\d)")
@@ -60,9 +61,14 @@ class _Tokens:
         return self.seen[key]
 
 
+def _id_or_mobile(value: str) -> str:
+    """A plain run of 10 digits is an id, unless it has the shape of a mobile number: 070, 072, 073, 076 or 079."""
+    return "phone" if MOBILE_RE.fullmatch(value) else "id"
+
+
 def _pnr_or_id(tokens: _Tokens) -> Callable[[re.Match[str]], str]:
     def sub(m: re.Match[str]) -> str:
-        kind = "pnr" if _valid_parts(m.group(1), m.group(2)) else "id"
+        kind = "pnr" if _valid_parts(m.group(1), m.group(2)) else _id_or_mobile(m.group())
         return tokens.token(kind, m.group(1) + m.group(2))
 
     return sub
@@ -89,7 +95,7 @@ def _steps(tokens: _Tokens) -> list[tuple[re.Pattern[str], Callable[[re.Match[st
         *bank_steps(tokens.token),
         (EMAIL_RE, kind("email")),
         (PNR_RE, _pnr_or_id(tokens)),
-        (LONG_DIGITS_RE, kind("id")),
+        (LONG_DIGITS_RE, lambda m: tokens.token(_id_or_mobile(m.group()), m.group())),
         (PHONE_RE, _phone(tokens)),
         (STREET_RE, kind("address")),
         (POSTCODE_RE, kind("address")),

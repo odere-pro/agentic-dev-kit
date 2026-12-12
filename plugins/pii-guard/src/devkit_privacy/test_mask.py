@@ -118,3 +118,9 @@ def test_digit_groups_that_no_phone_number_uses_are_not_phones(text: str) -> Non
 @pytest.mark.parametrize("number", ["08-12 " + "34 56", "031-12 " + "34 56", "0123-45 " + "67 89"])
 def test_short_landlines_in_two_digit_groups_are_still_phones(number: str) -> None:
     assert mask(f"ring {number} idag").text == "ring [PHONE-1] idag"
+
+
+@pytest.mark.req("PII-PHONE")
+def test_a_plain_mobile_number_is_a_phone_and_other_plain_ten_digits_stay_ids() -> None:
+    assert mask("ring 070" + "1234567 idag").counts == {"phone": 1}
+    assert mask("order 0412" + "345678").counts == {"id": 1}
