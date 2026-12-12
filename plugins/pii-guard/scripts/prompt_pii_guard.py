@@ -1,9 +1,3 @@
-"""UserPromptSubmit: stop a prompt that carries PII before it reaches the model.
-
-The prompt is not sent; the user sees the reason (kinds only) and can rephrase with tokens or put
-synthetic data in a file under `<app>/data/synthetic/`. Fails closed.
-"""
-
 from __future__ import annotations
 
 import json

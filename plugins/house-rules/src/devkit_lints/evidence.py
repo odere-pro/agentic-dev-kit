@@ -1,12 +1,3 @@
-"""Evidence page for one slice: paths, counts, IDs and statuses, never source text.
-
-Reads the changed files through `devkit_lints.changed_files`, test markers, the red-then-green record, the
-acceptance rows of `python -m devkit_worklog.acceptance`, the reviewer verdict, the slice-override line and the
-work log. Writes the `[evidence] page` file (default `out/evidence.md`). Keys: `[evidence] page, verdict,
-red_green`; `[worklog] log`; `[slice] plan, ref_pattern`; `[lints] skip`.
-Exit 0 when each changed code file has a changed test, 1 when one has none, 2 on a bad base or config.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -40,7 +31,7 @@ TraceReader = Callable[[str], str]
 
 
 class TraceUnavailable(Exception):
-    """The acceptance rows cannot be read: no work-log package, or its command failed."""
+    pass
 
 
 @dataclass(frozen=True)
@@ -219,7 +210,9 @@ def default_app(root: Path) -> str:
 
 
 def main(argv: list[str] | None = None, trace: TraceReader | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Evidence page for one slice: paths, counts, IDs and statuses, never source text."
+    )
     parser.add_argument("--base", default="HEAD")
     parser.add_argument("--app", default=None)
     parser.add_argument("--root", type=Path, default=Path.cwd())

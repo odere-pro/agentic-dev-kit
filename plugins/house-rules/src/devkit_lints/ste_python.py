@@ -1,9 +1,3 @@
-"""Comment and docstring entries of Python source for ``ste_source``. Standard library only.
-
-An entry is one line of prose. An item entry starts a new list item, so it does not join the line before it.
-Items are JSDoc tag lines, column-aligned lines and the lines of an ``Args:`` or ``Returns:`` section.
-"""
-
 from __future__ import annotations
 
 import ast
@@ -32,7 +26,6 @@ class Entry:
 
 
 def is_item(text: str) -> bool:
-    """True for a JSDoc tag line or a column-aligned line."""
     return text.startswith("@") or bool(COLUMNS.match(text))
 
 
@@ -99,7 +92,6 @@ def _docstrings(tree: ast.AST) -> list[Entry]:
 
 
 def python_entries(source: str) -> list[Entry]:
-    """Comment and docstring entries of Python ``source``. Raise ``ValueError`` when it does not parse."""
     try:
         tree = ast.parse(source)
         return _comments(source) + _docstrings(tree)

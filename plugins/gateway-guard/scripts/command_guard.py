@@ -1,10 +1,3 @@
-"""PreToolUse (Bash): block shell commands that bypass the model gateway or set a provider key.
-
-Reads `allowed_hosts` and `models` from `devkit.toml` [regcheck]. The hosts of every model route
-also pass. The message holds kinds only, never the command, a host or a key value. Fails closed on
-an error, but never twice in a row, so Claude is never stuck.
-"""
-
 from __future__ import annotations
 
 import re

@@ -1,10 +1,3 @@
-"""Import a Markdown source whose lines are wrapped in backticks (`python -m devkit_lints.ste_import`).
-
-``ste_import SRC DEST`` strips one wrapper of 1 or 2 backticks and its pad space from each line, drops the blank
-separator lines and puts one blank line around headings, fences, tables and lists. DEST starts with the lint-style
-off line. ``ste_import --check DIR`` exits 1 when a wrapped line remains in a Markdown file of DIR, else 0.
-"""
-
 from __future__ import annotations
 
 import re
@@ -27,7 +20,6 @@ USAGE = "usage: ste_import SRC DEST | ste_import --check DIR"
 
 
 def unwrap(line: str) -> str:
-    """Return ``line`` without one backtick wrapper and its pad space, or ``line`` when it has no wrapper."""
     match = WRAPPER.match(line)
     if not match:
         return line
@@ -53,8 +45,6 @@ def _closes(line: str, fence: str) -> bool:
 
 
 class Scanner:
-    """Turns raw lines into ``(kind, line)`` pairs and tracks the open fence."""
-
     def __init__(self) -> None:
         self.fence: str | None = None
         self.wrapped = False
@@ -89,7 +79,6 @@ def _needs_blank(previous: str, kind: str) -> bool:
 
 
 def convert(text: str) -> str:
-    """Return ``text`` unwrapped and re-spaced, with the lint-style off line first."""
     scanner = Scanner()
     entries = [entry for raw in text.splitlines() if (entry := scanner.feed(raw))]
     if not entries or entries[0][1] != OFF_LINE:
@@ -105,7 +94,6 @@ def convert(text: str) -> str:
 
 
 def wrapped_lines(text: str) -> list[int]:
-    """Line numbers of lines that still carry a backtick wrapper, outside code blocks."""
     scanner = Scanner()
     found: list[int] = []
     for number, raw in enumerate(text.splitlines(), 1):

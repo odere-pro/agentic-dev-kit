@@ -1,9 +1,3 @@
-"""Shared edge for the pii-guard hooks: read the event, answer in Claude Code's JSON shapes.
-
-Gate hooks fail closed: an internal error denies or blocks with one reason. Package imports happen
-inside `policy()`, so a missing module or an old Python is an error inside `main`, not a crash.
-"""
-
 from __future__ import annotations
 
 import json

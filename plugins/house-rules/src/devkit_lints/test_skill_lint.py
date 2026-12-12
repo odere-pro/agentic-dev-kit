@@ -1,5 +1,4 @@
-"""The skill linter finds layout and eval gaps in a marketplace copy. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 import shutil

@@ -1,5 +1,4 @@
-"""Outcome tests for the acceptance status: trace plus approval of each acceptance intent. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 from pathlib import Path

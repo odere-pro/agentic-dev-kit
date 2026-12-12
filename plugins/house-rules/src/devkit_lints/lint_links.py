@@ -1,10 +1,3 @@
-"""Docs point at real things (`python -m devkit_lints.lint_links`).
-
-D1 a relative link leads to a file. D2 each code fence closes. D3 a command in a shell block names a make target,
-a Python module or script, or a `uv sync --extra` that exists. D4 a path in inline code that starts at a folder of
-the repo exists. `[lints] link_checks` picks the checks: `links`, `fences`, `commands`, `paths`.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -43,7 +36,6 @@ class Doc:
 
 
 def split_doc(lines: list[str]) -> Doc:
-    """Prose lines apart from fenced blocks, and the line of a fence that never closes."""
     doc = Doc()
     fence, tag, start = "", "", 0
     body: list[tuple[int, str]] = []
@@ -118,7 +110,6 @@ def check_uv(repo: Repo, args: list[str]) -> list[str]:
 
 
 def _drop_flags(tokens: list[str]) -> list[str]:
-    """The `uv run` command after its own flags. A flag in ``FLAGS_WITH_VALUE`` takes the next token too."""
     rest = list(tokens)
     while rest and rest[0].startswith("-"):
         if rest.pop(0) in FLAGS_WITH_VALUE and rest:
@@ -155,7 +146,6 @@ def check_commands(repo: Repo, path: Path, doc: Doc) -> Iterator[tuple[int, str]
 
 
 def check_paths(repo: Repo, path: Path, doc: Doc) -> Iterator[tuple[int, str]]:
-    """A span counts as a path when it holds a `/` and its first part is a folder in the repo root."""
     for no, raw in doc.prose:
         for span in CODE_SPAN.findall(raw):
             candidate = LINE_SUFFIX.sub("", span.strip().split("::", 1)[0])
@@ -192,7 +182,7 @@ def settings(root: Path) -> frozenset[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description="Docs point at real things.")
     ap.add_argument("--root", type=Path, default=None)
     args = ap.parse_args(argv)
     root = resolve_root(args.root)

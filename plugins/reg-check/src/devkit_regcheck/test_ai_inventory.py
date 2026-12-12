@@ -1,5 +1,3 @@
-"""RC-24 to RC-27: the AI inventory page, its findings, and the Tools section of the skills."""
-
 from __future__ import annotations
 
 import re

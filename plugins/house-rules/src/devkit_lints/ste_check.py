@@ -1,15 +1,3 @@
-"""Check prose and source comments against Simplified Technical English (`python -m devkit_lints.ste_check FILE`).
-
-Usage: ``ste_check FILE [--profile P] [--vocab 1,8] [--glossary G] [--format text|json]``.
-Other inputs are ``--commit-msg PATH|-`` and ``--same-code OLD NEW``.
-A ``.md`` file is Markdown prose. A source suffix goes to ``ste_source``, and ``--commit-msg`` goes to ``ste_commit``.
-``--same-code`` exits 0 when two source versions differ in comments only.
-It prints ``file:line: rule type detail`` for each finding and exits 1 when it finds one, 2 for a bad argument,
-else 0. For Markdown it reads prose only: front matter, code blocks, inline code, headings and tables are skipped.
-The 6 Markdown types are sentence-length, do-not-use, modal-verb, contraction, latin-abbreviation and
-undefined-abbreviation. ``--vocab`` selects 1 to 3 vocabularies for the do-not-use type.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -87,7 +75,6 @@ def scan(
     glossary: Collection[str] = (),
     kinds: Collection[str] = ALL_KINDS,
 ) -> list[Finding]:
-    """Findings of the selected ``kinds`` in the prose of ``text``, in line order."""
     limit = ste_rules.PROFILES[profile]
     known = ste_rules.KNOWN_ABBREVIATIONS | set(glossary)
     seen: set[str] = set()
@@ -117,7 +104,9 @@ JSON_KEYS = ("path", "line", "rule", "kind", "detail")
 
 
 def _parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="ste_check", description=__doc__)
+    ap = argparse.ArgumentParser(
+        prog="ste_check", description="Check prose and source comments against Simplified Technical English."
+    )
     ap.add_argument("file", type=Path, nargs="?", default=None)
     ap.add_argument("--commit-msg", default=None, metavar="PATH|-", help="a commit message file, or - for stdin")
     ap.add_argument("--same-code", nargs=2, type=Path, default=None, metavar=("OLD", "NEW"))
@@ -148,7 +137,6 @@ def _findings(args: argparse.Namespace, vocab: Mapping[str, str], glossary: Coll
 
 
 def emit(found: list[tuple[str, Finding]], output: str) -> None:
-    """Print each ``(label, finding)`` pair as a text line, or all pairs as one JSON list."""
     if output == "json":
         rows = [dict(zip(JSON_KEYS, (label, f.line, f.rule, f.kind, f.detail), strict=True)) for label, f in found]
         print(json.dumps(rows, indent=2))

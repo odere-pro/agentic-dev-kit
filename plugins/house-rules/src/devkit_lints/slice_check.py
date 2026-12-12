@@ -1,12 +1,3 @@
-"""Diff budget gate: one slice stays small and holds one requirement.
-
-Counts added production lines of the changed files (tracked diff against BASE plus untracked files) and the
-requirement IDs they carry. Tests, docs, lock files and data files do not count. Exit 0 when inside the budget,
-1 when over, 2 on a bad base or config. `--report` always exits 0. Prints paths and counts, never source text.
-A `slice-override: <reason>` line in the `[slice] plan` file passes a slice that is over.
-Config: `[slice] lines = 300, ids = 1, ref_pattern = "[A-Z]+-[MS]\\d+", plan = "out/slice-plan.md"`.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -127,7 +118,7 @@ def render(report: Report, report_only: bool) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Diff budget gate: one slice stays small and holds one requirement.")
     parser.add_argument("--base", default="HEAD")
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--root", type=Path, default=Path.cwd())

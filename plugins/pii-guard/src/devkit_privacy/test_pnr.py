@@ -1,5 +1,4 @@
-"""Tests for Swedish personal identity numbers. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 import pytest
 
 from devkit_privacy.pnr import is_valid_pnr, luhn_ok, with_check_digit

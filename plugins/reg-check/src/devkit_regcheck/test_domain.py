@@ -1,5 +1,3 @@
-"""RC-28 and RC-29: the medical documents apply only when the profile sets `domain: medical`."""
-
 from __future__ import annotations
 
 from pathlib import Path

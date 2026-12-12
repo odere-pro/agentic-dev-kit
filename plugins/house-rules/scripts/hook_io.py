@@ -1,9 +1,3 @@
-"""The shared edge of a hook: read the event, render one answer, report one failure, run a tool safely.
-
-Standard library only. House-rules holds the source copy. A plugin that uses it keeps a byte-equal copy in its own
-`scripts/` folder, and `hook_io_copies_test.py` checks that every copy is equal. Spec: `hook_io_test.py`.
-"""
-
 from __future__ import annotations
 
 import json
@@ -32,8 +26,6 @@ INTERNAL_FIX = f"{REPORT}; with {DEBUG_ENV}=1 the hook keeps the traceback"
 
 
 class HookError(Exception):
-    """An expected failure: a stable code, a safe one-line detail and the fix. Never a value from the event."""
-
     def __init__(self, code: str, detail: str, fix: str = REPORT) -> None:
         super().__init__(f"{code}: {detail}")
         self.code = code
@@ -102,10 +94,6 @@ def read_event(raw: str) -> Event:
 
 
 def project_root(cwd: str, env: Mapping[str, str]) -> Path | None:
-    """`CLAUDE_PROJECT_DIR`, or None when it is unset or the event's cwd is outside it.
-
-    Never the cwd itself: a folder that the session only moved to can hold planted tools and git settings.
-    """
     raw = env.get("CLAUDE_PROJECT_DIR", "")
     if not raw:
         return None
@@ -118,24 +106,20 @@ def project_root(cwd: str, env: Mapping[str, str]) -> Path | None:
 
 
 def venv_tool(name: str, root: Path) -> Path | None:
-    """A tool of the project's own virtual environment. None when absent or not executable."""
     local = root / ".venv" / "bin" / name
     return local if local.is_file() and os.access(local, os.X_OK) else None
 
 
 def path_tool(name: str, root: Path) -> Path | None:
-    """A tool from PATH. None when absent, or found through a relative entry or inside the project."""
     found = Path(shutil.which(name) or "")
     return found if found.is_absolute() and not found.is_relative_to(root) else None
 
 
 def git_argv(git: Path, *args: str) -> list[str]:
-    """A git command that starts no program from the repo settings: no fsmonitor, no git hooks."""
     return [str(git), *GIT_SAFE, *args]
 
 
 def run_tool(argv: Sequence[str], cwd: Path, seconds: int) -> subprocess.CompletedProcess[str]:
-    """Run one tool without a shell. A missing tool or a timeout is a HookError; a non-zero exit is not."""
     name = Path(argv[0]).name
     try:
         return subprocess.run(
@@ -152,7 +136,6 @@ def clip(text: str, limit: int = MAX_TEXT) -> str:
 
 
 def render(outcome: Outcome, event_name: str) -> str:
-    """The stdout for one outcome: one JSON object, or nothing when the hook stays silent."""
     body: dict[str, Any] = {}
     specific: dict[str, Any] = {}
     if outcome.verdict in PERMISSION_VERDICTS:
@@ -173,7 +156,6 @@ def render(outcome: Outcome, event_name: str) -> str:
 
 
 def diagnose(error: Exception) -> HookError:
-    """A HookError as it is. Any other exception is a bug, named by its type and place only."""
     if isinstance(error, HookError):
         return error
     frames = traceback.extract_tb(error.__traceback__)
@@ -182,7 +164,6 @@ def diagnose(error: Exception) -> HookError:
 
 
 def keep_traceback(hook: str, caught: Exception) -> str:
-    """Write the traceback to a new file that only this user can read. Say where, or why not."""
     try:
         handle, path = tempfile.mkstemp(prefix=f"{hook}-", suffix=".log")
         with os.fdopen(handle, "w", encoding="utf-8") as log:
@@ -201,8 +182,6 @@ Answer = Callable[[str, Mapping[str, str]], Outcome]
 
 
 def run(hook: str, event_name: str, answer: Answer, on_failure: OnFailure) -> int:
-    """Exit 0 with the answer. On any failure write one line on stderr, then exit 2 to block
-    or 1 to let the action go ahead, as ``on_failure`` says."""
     try:
         raw = sys.stdin.buffer.read().decode("utf-8", errors="surrogateescape")
         out = render(answer(raw, os.environ), event_name)

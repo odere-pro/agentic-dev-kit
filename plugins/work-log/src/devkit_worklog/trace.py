@@ -1,11 +1,3 @@
-"""Trace each requirement of an app to its tests and eval thresholds, and write the AC report.
-
-Tests carry `@pytest.mark.req("AB-M3")` (or `pytestmark = pytest.mark.req(...)`). The eval thresholds
-file carries `req: AB-M5`. The eval results file holds a table with the header
-`| Metric | Req | Target | Value | Status |`; the last cell is PASS, FAIL, REPORT or NO DATA.
-Status per requirement: traced, not built, no threshold, eval not run, eval no data, eval failed, demo only.
-"""
-
 from __future__ import annotations
 
 import re
@@ -60,7 +52,6 @@ def evals_by_req(path: Path) -> set[str]:
 
 
 def eval_results(path: Path) -> dict[str, list[str]] | None:
-    """Requirement id -> threshold statuses from the results table; None when no results file exists."""
     if not path.is_file():
         return None
     found: dict[str, list[str]] = {}
@@ -89,7 +80,6 @@ def _eval_state(req_id: str, evals: set[str], results: dict[str, list[str]] | No
 
 
 def status(req: Requirement, tests: list[str], evals: set[str], results: dict[str, list[str]] | None) -> str:
-    """A test+eval requirement is traced only with a test and eval thresholds that all have data and pass."""
     if req.verify == "demo":
         return "demo only"
     needs_test, needs_eval = "test" in req.verify, "eval" in req.verify

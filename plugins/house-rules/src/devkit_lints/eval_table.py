@@ -1,9 +1,3 @@
-"""Print a Markdown table of a plugin eval result (`python -m devkit_lints.eval_table RESULT.json ...`).
-
-Each result file gives one row for each case. The model label is the name of the folder of the file.
-The cost columns are in US dollars. The cost of a case adds the agent cost and the judge cost of all runs.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -52,7 +46,6 @@ def _row(model: str, case: dict[str, Any]) -> Row:
 
 
 def rows(path: Path) -> list[Row]:
-    """One row for each case of the result file at ``path``."""
     data = json.loads(path.read_text(encoding="utf-8"))
     return [_row(path.parent.name, case) for case in data.get("cases", [])]
 
@@ -65,7 +58,6 @@ def _line(row: Row) -> str:
 
 
 def markdown(table: list[Row]) -> str:
-    """The rows as a Markdown table, with a total line at the end."""
     runs = sum(r.runs for r in table)
     cost = sum(r.cost for r in table)
     total = (
@@ -76,7 +68,7 @@ def markdown(table: list[Row]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="eval_table", description=__doc__)
+    ap = argparse.ArgumentParser(prog="eval_table", description="Print a Markdown table of a plugin eval result.")
     ap.add_argument("results", type=Path, nargs="+")
     args = ap.parse_args(argv)
     missing = [str(p) for p in args.results if not p.is_file()]

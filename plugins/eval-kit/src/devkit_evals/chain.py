@@ -1,5 +1,3 @@
-"""Run one case down a model chain: each model in order, the next one when a model fails or runs over its limit."""
-
 from __future__ import annotations
 
 import asyncio
@@ -14,11 +12,10 @@ Clock = Callable[[], float]
 
 
 class ChainExhausted(RuntimeError):
-    """Every model of the chain failed or ran over its limit."""
+    pass
 
 
 def model_limit(selection: Selection, position: int, spent_s: float) -> float:
-    """Seconds for model `position` (from 0): its own entry, or the rest of `total_s` for the last model."""
     rest = selection.total_s - spent_s
     last = position == len(selection.refs) - 1
     if last or position >= len(selection.limits):
@@ -36,7 +33,6 @@ async def _attempt(call: ChainCall, ref: str, limit_s: float, now: Clock) -> Tra
 
 
 async def run_chain(selection: Selection, call: ChainCall, now: Clock) -> Traced:
-    """Try `selection.refs` in order. `call(ref, limit_s)` is the app call. `degraded` is set when model 1 fails."""
     begin = now()
     for position, ref in enumerate(selection.refs):
         limit_s = model_limit(selection, position, now() - begin)

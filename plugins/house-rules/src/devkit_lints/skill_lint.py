@@ -1,14 +1,3 @@
-"""Static checks for plugin skills, agents and their eval cases. Free and fast.
-
-The root is a marketplace (`.claude-plugin/marketplace.json`) or one plugin (`.claude-plugin/plugin.json`).
-- every skill: frontmatter parses, `name` equals its folder, the description says when to use it
-- every skill and agent has at least one eval case whose graders name it
-- every `make <target>` that a skill names exists in the root Makefile, unless the line says
-  "if the Makefile has it"
-- every agent: name, description, tools; listed in the manifest when the manifest lists agents
-- every grader uses the `claude plugin eval` schema, and its regex compiles
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -139,7 +128,6 @@ def _pattern_problems(where: str, pattern: str) -> list[str]:
 
 
 def check_graders(plugin: Plugin) -> list[str]:
-    """Grader frontmatter uses the claude plugin eval schema (regex `match` is absent, not_contains or count:N)."""
     problems = []
     for g in sorted(plugin.evals.rglob("graders/*.md")):
         fm, where = frontmatter(g), f"{plugin.name}:{g.parent.parent.name}/{g.name}"
@@ -160,7 +148,9 @@ def lint(root: Path) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(
+        description="Static checks for plugin skills, agents and their eval cases. Free and fast."
+    )
     ap.add_argument("--root", type=Path, default=None)
     args = ap.parse_args(argv)
     root = resolve_root(args.root)

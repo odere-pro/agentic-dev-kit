@@ -1,5 +1,4 @@
-"""The policy decides which kinds count and which places and strings are allowed. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 from pathlib import Path

@@ -1,5 +1,3 @@
-"""RC-15: `drift` marks an answer STALE when its cited file or line is gone or its line hash changed."""
-
 from __future__ import annotations
 
 from pathlib import Path

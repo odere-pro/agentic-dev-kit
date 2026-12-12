@@ -1,5 +1,3 @@
-"""MDR scope and device-software rules."""
-
 from __future__ import annotations
 
 from devkit_regcheck import checks as c

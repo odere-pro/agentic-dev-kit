@@ -1,5 +1,3 @@
-"""`Count` refuses impossible counts where a scorer makes them, and `f1` expresses F1 as a Count."""
-
 from __future__ import annotations
 
 import pytest

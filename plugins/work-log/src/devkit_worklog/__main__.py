@@ -1,8 +1,3 @@
-"""CLI: devkit-worklog add|status|render|reflect|start|stop|sessions|trace [--root DIR].
-
-Settings come from `[worklog]` in `devkit.toml`. Exit 2 when a row or a reflection is refused.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -21,7 +16,9 @@ ROW_TEXT = ("task", "tool", "asked", "got", "why")
 
 
 def _parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(
+        description="Keep the AI work log: add, status, render, reflect, start, stop, sessions and trace."
+    )
     ap.add_argument("--root", type=Path, default=None)
     sub = ap.add_subparsers(dest="cmd", required=True)
     add = sub.add_parser("add", help="add one row of the AI work log")

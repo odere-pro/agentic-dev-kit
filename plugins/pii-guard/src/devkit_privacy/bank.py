@@ -1,14 +1,3 @@
-"""Bank identifiers in free text: IBAN, payment card and labelled account numbers.
-
-Each kind has a check, so a random code or digit run rarely counts:
-
-- iban: the ISO 13616 shape, the length for its country and the mod-97 check number. Case does not matter.
-- card: 13 to 19 digits that start with 3, 4, 5 or 6 and pass the Luhn check. A 16-digit number in the
-  Mastercard 2221-2720 range also counts.
-- account: 6 to 20 digits after a label such as "account no." or "kontonummer". A bankgiro or plusgiro
-  number must also pass the Luhn check. A date after a label is not an account.
-"""
-
 from __future__ import annotations
 
 import re
@@ -46,7 +35,6 @@ IBAN_LENGTHS = {
 
 
 def iban_valid(text: str) -> bool:
-    """True when ``text`` has the IBAN shape, the length of its country and a check number that gives 1 modulo 97."""
     s = text.replace(" ", "").upper()
     if not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{10,30}", s) or IBAN_LENGTHS.get(s[:2]) != len(s):
         return False
@@ -54,7 +42,6 @@ def iban_valid(text: str) -> bool:
 
 
 def luhn_valid(digits: str) -> bool:
-    """Luhn check over a digit string of any length, counted from the right."""
     total = 0
     for i, ch in enumerate(reversed(digits)):
         n = int(ch) * (2 if i % 2 else 1)
@@ -79,7 +66,6 @@ def _iban(token: Token) -> Callable[[re.Match[str]], str]:
 
 
 def card_valid(digits: str) -> bool:
-    """True for a Luhn-valid card number. A number that starts with 2 must be a 16-digit Mastercard 2-series."""
     if digits.startswith("2"):
         in_range = MASTERCARD_2[0] <= int(digits[:4]) <= MASTERCARD_2[1]
         return in_range and len(digits) == MASTERCARD_DIGITS and luhn_valid(digits)
@@ -113,5 +99,4 @@ def _account(token: Token) -> Callable[[re.Match[str]], str]:
 
 
 def bank_steps(token: Token) -> list[Step]:
-    """Mask steps for the bank kinds. They run before the steps for ids and phones."""
     return [(IBAN_RE, _iban(token)), (ACCOUNT_RE, _account(token)), (CARD_RE, _card(token))]

@@ -1,5 +1,3 @@
-"""The `[worklog]` table of `devkit.toml`. Paths are relative to the project root; `{app}` is the app folder."""
-
 from __future__ import annotations
 
 import re

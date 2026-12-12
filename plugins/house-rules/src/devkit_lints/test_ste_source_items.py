@@ -1,5 +1,3 @@
-"""False positives of the source checker: list items, RST code, TODO place, abbreviations and fences."""
-
 from __future__ import annotations
 
 import pytest

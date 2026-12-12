@@ -1,9 +1,3 @@
-"""Shared edge for the work-log hooks: read the event, answer in Claude Code's JSON shapes.
-
-Standard library only. The guard hook fails closed, but only one time in a row: an internal error blocks
-with one reason, and the next error lets the edit through.
-"""
-
 from __future__ import annotations
 
 import json

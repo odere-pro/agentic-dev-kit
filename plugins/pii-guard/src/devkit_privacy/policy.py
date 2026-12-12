@@ -1,12 +1,3 @@
-"""One PII policy for the hooks and the repo scan: what counts and where it is allowed.
-
-Counts by default: valid personnummer, email, phone, IBAN, payment card and labelled account numbers.
-`[privacy] kinds` picks other kinds. Names and long ids are too noisy outside a model call.
-Allowed: folder pairs from `[privacy] allowed_dirs` (default `data/synthetic`, `tests/fixtures`), project paths
-that match a glob in `[privacy] allowed_paths` (`*` also matches `/`), text
-with the marker in its first 3 lines, and exact strings in the allowlist file. Values never leave.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -67,7 +58,6 @@ class Policy:
         )
 
     def allowed_path(self, path: Path) -> bool:
-        """True in an allowed folder pair or on an allowed glob. Under the root, only the part below the root counts."""
         if self.root and path.is_absolute() and path.resolve().is_relative_to(self.root):
             path = path.resolve().relative_to(self.root)
         if any(fnmatchcase(path.as_posix(), glob) for glob in self.allowed_globs):
@@ -76,7 +66,6 @@ class Policy:
         return any(parts[i : i + 2] == pair for pair in self.allowed_dirs for i in range(len(parts) - 1))
 
     def kinds_in(self, text: str) -> list[str]:
-        """PII kinds in ``text`` after removing allowlisted strings. Never returns values."""
         if MARKER in "\n".join(text.splitlines()[:3]):
             return []
         for word in self.allow_words:

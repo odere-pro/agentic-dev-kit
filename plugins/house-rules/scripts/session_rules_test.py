@@ -1,5 +1,4 @@
-"""The house rules reach the session as context, under the size limit. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 import json

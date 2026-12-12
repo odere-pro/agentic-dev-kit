@@ -1,5 +1,3 @@
-"""The build-step and verify skills and the reviewer and tester agents state their contract."""
-
 from __future__ import annotations
 
 import json

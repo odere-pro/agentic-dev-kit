@@ -1,5 +1,4 @@
-"""Bank identifiers: IBAN, payment card and labelled account numbers. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 import pytest
@@ -95,7 +94,6 @@ def test_a_lower_case_iban_is_masked(iban: str) -> None:
 
 
 def _with_check(country: str, bban: str) -> str:
-    """An IBAN-shaped code with check digits that pass mod-97, so only the country rules can reject it."""
     number = int("".join(str(int(ch, 36)) for ch in bban + country + "00"))
     return f"{country}{98 - number % 97:02d}{bban}"
 

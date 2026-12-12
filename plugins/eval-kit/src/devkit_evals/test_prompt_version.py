@@ -1,5 +1,3 @@
-"""The report takes the prompt version from the task's code, not from a typed label."""
-
 from __future__ import annotations
 
 import itertools

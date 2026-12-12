@@ -1,5 +1,3 @@
-"""Spec of stop_check.py: when it keeps Claude in the turn, when it stays out, how it fails."""
-
 from __future__ import annotations
 
 import json

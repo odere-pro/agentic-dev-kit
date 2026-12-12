@@ -1,5 +1,3 @@
-"""The config loader reads devkit.toml from the project root."""
-
 from __future__ import annotations
 
 from pathlib import Path

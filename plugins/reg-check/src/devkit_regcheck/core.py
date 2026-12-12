@@ -1,10 +1,3 @@
-"""Rule registry, findings and the runner. A rule is code-checked or review-only.
-
-Statuses: PASS, FAIL (a critical or high violation found by code), WARN (a medium or low finding that a
-person answers), REVIEW (a person or Claude must answer from the cited files), ANSWERED (a review rule with a
-written answer), SKIP (nothing to check yet), ERROR (a check could not run; exit 2). Never "compliant".
-"""
-
 from __future__ import annotations
 
 import re
@@ -77,7 +70,6 @@ class Ctx:
         return self.src.is_dir() and any(self.src.rglob("*.py"))
 
     def building(self) -> bool:
-        """True when app code exists and the app is past `stage: scaffold` in its regulations file."""
         return self.has_code() and self.stage != "scaffold"
 
     def rel(self, p: Path) -> str:
@@ -89,11 +81,6 @@ Check = Callable[[Ctx], list[Finding]]
 
 @dataclass(frozen=True)
 class Rule:
-    """A rule with no `check` is review-only: a person or Claude answers `question` from the cited files.
-
-    A code rule needs `why` (document and article) and `fix` (one action), or construction raises ValueError.
-    """
-
     id: str
     title: str
     source: str
@@ -131,7 +118,6 @@ def declared_ids(declared: dict[str, object] | None) -> list[str]:
 
 
 def answers(ctx: Ctx) -> dict[str, str]:
-    """Rule id -> written answer, from the answers table (`| RULE-ID | answer | ... |`)."""
     path = ctx.cfg.path("answers", ctx.app)
     if path is None or not path.is_file():
         return {}

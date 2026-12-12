@@ -1,5 +1,3 @@
-"""RC-21 to RC-23: chain rules read `roles.<role>.chains` and check every model of every chain."""
-
 from __future__ import annotations
 
 from collections.abc import Callable

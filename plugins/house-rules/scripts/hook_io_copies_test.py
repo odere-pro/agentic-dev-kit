@@ -1,5 +1,3 @@
-"""Every plugin that uses the shared hook edge keeps a byte-equal copy of the house-rules source."""
-
 from __future__ import annotations
 
 from pathlib import Path

@@ -1,5 +1,3 @@
-"""Markdown page of the test intent report: one section per Must, one row per test."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass

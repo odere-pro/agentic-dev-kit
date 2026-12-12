@@ -1,10 +1,3 @@
-"""Copy a plugin for `claude plugin eval` without its dependencies (`python -m devkit_lints.eval_copy SRC DEST`).
-
-The eval sandbox loads one plugin. It drops a plugin that lists `dependencies` as `dependency-unsatisfied`.
-The copy keeps all files and removes only the `dependencies` key from `.claude-plugin/plugin.json`.
-The source plugin does not change. The script prints the path of the copy.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -18,7 +11,6 @@ USAGE_ERROR = 2
 
 
 def copy(src: Path, dest: Path) -> Path:
-    """Copy ``src`` to ``dest`` and remove ``dependencies`` from the manifest of the copy."""
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(src, dest, ignore=shutil.ignore_patterns("__pycache__", "results"))
@@ -30,7 +22,9 @@ def copy(src: Path, dest: Path) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="eval_copy", description=__doc__)
+    ap = argparse.ArgumentParser(
+        prog="eval_copy", description="Copy a plugin for `claude plugin eval` without its dependencies."
+    )
     ap.add_argument("src", type=Path)
     ap.add_argument("dest", type=Path)
     args = ap.parse_args(argv)

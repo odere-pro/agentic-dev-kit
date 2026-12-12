@@ -1,5 +1,3 @@
-"""Put this folder on the import path, so the tests import the hooks as Claude Code runs them."""
-
 from __future__ import annotations
 
 import sys

@@ -1,10 +1,3 @@
-"""PreToolUse (Write, Edit, MultiEdit): block code that bypasses the model gateway (one model door).
-
-Reads `allowed_hosts`, `gateway_factory` and `models` from `devkit.toml` [regcheck] and the import
-keys from [imports]. Scans only the new text of a Python file outside tests. The message holds kinds
-and paths, never the text it matched. Fails closed on an error, but never twice in a row.
-"""
-
 from __future__ import annotations
 
 import sys

@@ -1,5 +1,3 @@
-"""IEC 62366-1 rules: what the user sees and how it is worded (paraphrase; confirm with QA/RA)."""
-
 from __future__ import annotations
 
 import re

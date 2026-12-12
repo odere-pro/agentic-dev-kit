@@ -1,9 +1,3 @@
-"""No case-study words in plugins/ and docs/ (`python -m devkit_lints.lint_general`).
-
-The plugins are public and general. Words from the project that first used them stay out.
-The folders `out/` and `docs/delivery/` are skipped.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -66,7 +60,7 @@ def scan(root: Path) -> list[tuple[str, int, str]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description="No case-study words in plugins/ and docs/.")
     ap.add_argument("--root", type=Path, default=None)
     args = ap.parse_args(argv)
     root = resolve_root(args.root)

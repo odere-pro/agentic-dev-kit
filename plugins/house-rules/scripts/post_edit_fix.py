@@ -1,9 +1,3 @@
-"""Fix and format the one Python file that Claude just wrote, inside the project only.
-
-PostToolUse on Write, Edit and MultiEdit. Off until `[hooks] python_fix = true`. Fails open: a hook that cannot
-run never blocks. Ruff comes only from the project `.venv`. Spec: `post_edit_fix_test.py`.
-"""
-
 from __future__ import annotations
 
 import sys
@@ -43,10 +37,6 @@ class Facts:
 
 
 def decide(facts: Facts, settings: hook_settings.HookSettings) -> tuple[tuple[str, ...], ...]:
-    """The ruff arguments to run, in order. Empty when the edit is not ours to touch.
-
-    `F401` is never fixed, so an import that Claude adds before its first use stays for the next edit.
-    """
     if not settings.python_fix or facts.resolved.suffix != SUFFIX or not facts.is_file:
         return ()
     if not any(facts.written.is_relative_to(r) for r in facts.roots):

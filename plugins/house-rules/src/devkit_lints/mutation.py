@@ -1,13 +1,3 @@
-"""Mutation score gate for the decision code of one app (opt-in, not in `make check`).
-
-Runs mutmut in the app folder (config: `[tool.mutmut]` in `<app>/pyproject.toml`), reads the counts and the
-survivors, writes the `[mutation] report` page, and compares the score with `devkit.toml` `[mutation]`.
-Keys: `threshold = 80`, `target = 90`, `report = "{app}/docs/mutation.md"`, `stage = "out/mutate"`,
-`stage_files = []` (root files that mutmut needs in the stage folder).
-Exit 0 at or over `threshold`, 1 below it, 2 on a bad config or a failed run. Below `target` prints a warning only.
-Offline: mutmut runs the local tests. Prints counts and mutant names, never data values.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -31,7 +21,7 @@ Runner = Callable[[list[str], Path], str]
 
 
 class MutationError(Exception):
-    """The config, the app folder or the mutmut run is not usable."""
+    pass
 
 
 @dataclass(frozen=True)
@@ -168,7 +158,9 @@ def _read(path: Path) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Mutation score gate for the decision code of one app (opt-in, not in `make check`)."
+    )
     parser.add_argument("--app", required=True)
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args(argv)

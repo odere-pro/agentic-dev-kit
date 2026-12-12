@@ -1,5 +1,3 @@
-"""The eval copy is a plugin copy without dependencies, so that `claude plugin eval` loads it alone."""
-
 from __future__ import annotations
 
 import json

@@ -1,9 +1,3 @@
-"""Eval case and threshold files: schemas, loading and the held-out digest.
-
-`eval/cases.yaml` holds labelled cases; `eval/thresholds.yaml` holds the bar per metric. The test split is
-frozen in `eval/test.sha256`; tune on `dev` only.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -23,7 +17,7 @@ REQ_ID = r"^[A-Z]+-[A-Z]*\d*$"
 
 
 class EvalError(Exception):
-    """A case, threshold or digest file the runner cannot trust. The message names the file and the cause."""
+    pass
 
 
 class _Strict(BaseModel):
@@ -41,7 +35,6 @@ class Case(_Strict):
     second: dict[str, JsonValue] | None = None
 
     def digest_view(self) -> dict[str, JsonValue]:
-        """The case as JSON for the digest; an absent second label set is left out so old freezes still hold."""
         return self.model_dump(mode="json", exclude={"second"} if self.second is None else None)
 
 
@@ -131,7 +124,6 @@ def load_thresholds(eval_dir: Path) -> ThresholdFile:
 
 
 def held_out_digest(cases: Sequence[Case]) -> str:
-    """SHA-256 over the test-split cases in id order, as canonical JSON."""
     held_out = sorted((c for c in cases if c.split == "test"), key=lambda c: c.id)
     blob = json.dumps([c.digest_view() for c in held_out], sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
@@ -144,7 +136,6 @@ def write_digest(eval_dir: Path, cases: Sequence[Case]) -> str:
 
 
 def check_frozen(eval_dir: Path, cases: Sequence[Case]) -> None:
-    """Raise EvalError when the held-out cases differ from `eval/test.sha256`, or it is missing."""
     path = eval_dir / DIGEST_FILE
     if not path.is_file():
         raise EvalError(f"{path}: missing; the owner freezes the test split with `labels freeze` first")

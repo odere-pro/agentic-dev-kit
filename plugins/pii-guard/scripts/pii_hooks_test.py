@@ -1,5 +1,4 @@
-"""PII never reaches the model: prompt, read, shell and output guards. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 import json

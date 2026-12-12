@@ -1,5 +1,3 @@
-"""The general lint fails on case-study words in plugins/ and docs/ and skips out/ and docs/delivery/."""
-
 from __future__ import annotations
 
 from pathlib import Path

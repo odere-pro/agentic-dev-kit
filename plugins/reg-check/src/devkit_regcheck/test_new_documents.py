@@ -1,5 +1,3 @@
-"""RC-11: each rule of the six new documents passes on the demo project and fails on a planted fault."""
-
 from __future__ import annotations
 
 import re

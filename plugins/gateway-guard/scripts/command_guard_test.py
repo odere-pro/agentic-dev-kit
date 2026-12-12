@@ -1,5 +1,3 @@
-"""Command guard tests: run the hook as Claude Code does (PreToolUse Bash JSON on stdin)."""
-
 from __future__ import annotations
 
 import json

@@ -1,10 +1,3 @@
-"""Model chains: read `roles.<role>.chains` in the models file and check every model of each chain.
-
-Shape: `roles.<role>.chains."<n>": {models: [<ref>, ...]}`. A chain has 1 or more models and a unique number.
-A run-1 `pairs: [{default: <ref>, fallback: <ref>}]` entry N reads as chain N of 2 models.
-`models.<ref>` has `route` and `id`. `routes.<name>` has `base_url` and an optional `provider: {zdr, data_collection}`.
-"""
-
 from __future__ import annotations
 
 import re
@@ -62,7 +55,6 @@ def _line(lines: list[str], name: str) -> int:
 
 
 def _chain_lists(data: dict[str, Any]) -> list[tuple[str, list[str]]]:
-    """(number, refs) for each declared chain, in file order; run-1 pairs become chains of 2."""
     found: list[tuple[str, list[str]]] = []
     for role in _table(data.get("roles")).values():
         for number, chain in _table(_table(role).get("chains")).items():
@@ -100,7 +92,6 @@ def _shape_error(data: dict[str, Any], lines: list[str], rel: str) -> Finding | 
 
 
 def load(ctx: Ctx) -> Setup:
-    """The chains of the models file. An empty `members` list means nothing to check."""
     path = ctx.cfg.path("models")
     if path is None or not path.is_file():
         return Setup()
@@ -117,8 +108,6 @@ def load(ctx: Ctx) -> Setup:
 
 
 def over_members(rule: str, test: Callable[[Member], str]) -> Check:
-    """FAIL once per member that `test` rejects; SKIP when the models file has no chain."""
-
     def check(ctx: Ctx) -> list[Finding]:
         setup = load(ctx)
         if setup.error:

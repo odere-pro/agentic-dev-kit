@@ -1,5 +1,4 @@
-"""Outcome tests for the work log CLI. pii-scan: synthetic"""
-
+# pii-scan: synthetic
 from __future__ import annotations
 
 import json

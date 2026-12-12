@@ -1,5 +1,3 @@
-"""Spec of the [hooks] table: defaults, flags, exclude patterns and the errors that name a key."""
-
 from __future__ import annotations
 
 from pathlib import Path

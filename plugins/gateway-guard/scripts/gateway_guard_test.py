@@ -1,5 +1,3 @@
-"""Gateway guard tests: run the hook as Claude Code does (PreToolUse JSON on stdin)."""
-
 from __future__ import annotations
 
 import json

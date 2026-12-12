@@ -1,5 +1,3 @@
-"""Spec of the case runner: it runs a hook as Claude Code does and compares the whole result."""
-
 from __future__ import annotations
 
 from pathlib import Path

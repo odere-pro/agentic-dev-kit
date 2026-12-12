@@ -1,11 +1,3 @@
-"""Render each regulation skill and the `reg-router` skill from the rule registry and the router table.
-
-The skill tables and the code never drift.
-
-`python -m devkit_regcheck.skills --write` rewrites `skills/<id>/SKILL.md`. A test fails when a file on
-disk differs from the rendered text. `references/rules.md` stays hand-written; the linter checks its ids.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -166,7 +158,9 @@ def stale() -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(
+        description="Render the regulation skills and the `reg-router` skill from the rule registry."
+    )
     ap.add_argument("--write", action="store_true", help="rewrite the SKILL.md files")
     args = ap.parse_args(argv)
     if args.write:

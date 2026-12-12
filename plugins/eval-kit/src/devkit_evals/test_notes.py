@@ -1,5 +1,3 @@
-"""Run notes and split results: the generic lines, the app's own lines, and the dev and test parts."""
-
 from __future__ import annotations
 
 import asyncio

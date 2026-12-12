@@ -1,5 +1,3 @@
-"""GDPR rules. IDs are stable; the skill cites them."""
-
 from __future__ import annotations
 
 from devkit_privacy import scan as pii_scan

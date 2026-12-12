@@ -1,5 +1,3 @@
-"""RC-19 and RC-20: the loader runs in a child process; an import failure is ERROR, exit 2."""
-
 from __future__ import annotations
 
 import shutil

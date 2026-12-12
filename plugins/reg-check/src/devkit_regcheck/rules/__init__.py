@@ -1,5 +1,3 @@
-"""Rules per regulation, one module per document. IDs are stable; skills cite them."""
-
 from __future__ import annotations
 
 from devkit_regcheck.core import Rule

@@ -1,12 +1,3 @@
-"""CLI: python -m devkit_regcheck --reg gdpr|all --app <app>|all [--root DIR] [--strict].
-`route --app <app> [--profile P]` prints the router table (see router.py).
-`drift --app <app>` marks review answers STALE when their cited file or line is gone (see drift.py).
-
-Apps come from `[project] apps` in `devkit.toml`. Exit 2 when a check cannot run (status ERROR).
-Exit 1 when a rule fails, or, with --strict, when a review rule is still open. A WARN never changes the exit
-code. The last line counts the checks that ran.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -66,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         return route_main(args_in[1:])
     if args_in[:1] == ["drift"]:
         return drift_main(args_in[1:])
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description="Check the code of one app or all apps against the declared regulations.")
     ap.add_argument("--reg", default="all", choices=["all", *REGISTRY])
     ap.add_argument("--app", default="all")
     ap.add_argument("--root", type=Path, default=None)

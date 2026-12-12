@@ -1,5 +1,3 @@
-"""Offentlighets- och sekretesslagen (OSL 2009:400) rules: health-care secrecy in code paths."""
-
 from __future__ import annotations
 
 from devkit_regcheck import checks as c

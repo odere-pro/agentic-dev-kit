@@ -1,8 +1,3 @@
-"""CLI: `python -m devkit_evals.run --app <app> (--chain N | --model REF) --task <module:function> [--models FILE]`.
-
-Exit 0 when every threshold passes, 1 when one fails or has no data, 2 when the eval cannot start.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -26,7 +21,6 @@ NOT_SET = "not set"
 
 
 def load_callable(ref: str) -> Callable[..., object]:
-    """Import `package.module:function` and return the function."""
     module_name, sep, attr = ref.partition(":")
     if not sep or not module_name or not attr:
         raise EvalError(f"{ref}: use module:function")
@@ -40,11 +34,6 @@ def load_callable(ref: str) -> Callable[..., object]:
 
 
 def prompt_version(task_ref: str, given: str) -> str:
-    """The prompt version from the task module's `PROMPT_VERSION`, so the report names the prompt that ran.
-
-    A typed `--prompt-version` is kept only when the task module has none. A typed label that differs from the
-    code stops the eval, because the report would name a prompt that did not run.
-    """
     code = getattr(importlib.import_module(task_ref.partition(":")[0]), "PROMPT_VERSION", None)
     if not isinstance(code, str):
         return given
@@ -54,7 +43,6 @@ def prompt_version(task_ref: str, given: str) -> str:
 
 
 def bind_selection(task: Callable[..., object], selection: Selection) -> Task:
-    """Give a task of `(case, selection)` its selection. A task of `(case)` runs as it is."""
     if len(inspect.signature(task).parameters) < 2:
         return cast(Task, task)
 
@@ -65,7 +53,10 @@ def bind_selection(task: Callable[..., object], selection: Selection) -> Task:
 
 
 def _parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="python -m devkit_evals.run", description=__doc__)
+    ap = argparse.ArgumentParser(
+        prog="python -m devkit_evals.run",
+        description="Run the eval cases of one app on one model or one model chain.",
+    )
     ap.add_argument("--app", required=True)
     ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--task", required=True, help="module:function, an async function of one Case")

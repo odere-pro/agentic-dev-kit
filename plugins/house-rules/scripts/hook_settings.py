@@ -1,9 +1,3 @@
-"""The `[hooks]` table of devkit.toml for the house-rules hooks, and the ruff settings that they allow.
-
-Keys: `python_fix` turns on the fix after an edit, `stop_check` turns on the check at Stop, and `fix_exclude`
-lists `fnmatch` patterns of project paths that both hooks leave alone. Both hooks are off by default.
-"""
-
 from __future__ import annotations
 
 import tomllib
@@ -46,7 +40,6 @@ def _table(root: Path) -> dict[str, Any]:
 
 
 def load(root: Path) -> HookSettings:
-    """The settings of the project. A wrong key or type is a HookError that names the key, never the value."""
     table = _table(root)
     for key in sorted(set(table) - KEYS):
         raise HookError("bad-config", f"{CONFIG} [hooks] has an unknown key {key}", FIX)
@@ -60,5 +53,4 @@ def load(root: Path) -> HookSettings:
 
 
 def ruff_config(root: Path) -> tuple[str, ...]:
-    """Ruff looks upward from each file for its settings. Stop it from reading any above the project."""
     return () if any((root / name).is_file() for name in RUFF_FILES) else ("--isolated",)

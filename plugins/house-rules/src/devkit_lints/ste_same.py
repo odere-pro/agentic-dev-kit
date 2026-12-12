@@ -1,10 +1,3 @@
-"""Compare two versions of a source file without comments and docstrings (`ste_check --same-code OLD NEW`).
-
-The Fix mode of the ``ste`` skill edits comment text only. This check proves it: the code tokens must be equal.
-Python compares the token stream without comments, blank lines and docstrings. Other languages compare the
-non-blank code lines without the comment text.
-"""
-
 from __future__ import annotations
 
 import ast
@@ -73,11 +66,9 @@ def _other_lines(text: str, markers: tuple[str, ...]) -> list[str]:
 
 
 def code_tokens(text: str, suffix: str) -> list[tuple[int, str]] | list[str]:
-    """The code of ``text`` without comments and docstrings, in a form that compares with ``==``."""
     name = normalise_suffix(suffix)
     return _python_tokens(text) if name == "py" else _other_lines(text, FAMILIES[name])
 
 
 def same_code(old: str, new: str, suffix: str) -> bool:
-    """True when ``old`` and ``new`` differ only in comments, docstrings and blank lines."""
     return code_tokens(old, suffix) == code_tokens(new, suffix)

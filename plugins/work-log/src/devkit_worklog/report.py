@@ -1,10 +1,3 @@
-"""Progress from the work log: prep, build and total minutes, rows per requirement, and the log page.
-
-Build time is active time from the last `start` on. Prep time is the latest `measured` value, or else
-the active time before that `start`. Active time sums the gaps between events, without gaps longer than
-`idle_gap_min` (breaks).
-"""
-
 from __future__ import annotations
 
 import itertools

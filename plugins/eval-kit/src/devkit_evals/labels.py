@@ -1,9 +1,3 @@
-"""Label checks and the held-out freeze for an app's `eval/cases.yaml`.
-
-`python -m devkit_evals.labels check --app <app>` prints one line per problem and exits 1 on any.
-`python -m devkit_evals.labels freeze --app <app>` writes `eval/test.sha256` over the test split.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -56,7 +50,6 @@ def split_problems(case_file: CaseFile) -> list[str]:
 
 
 def check(case_file: CaseFile) -> list[str]:
-    """Every problem with the labels, in a fixed order; an empty list means the file is ready."""
     return missing_labels(case_file) + mix_problems(case_file) + split_problems(case_file)
 
 
@@ -72,7 +65,6 @@ def _label(value: object) -> str:
 
 
 def label_agreement(cases: Sequence[Case]) -> Agreement | None:
-    """Cohen's kappa between `expected` and `second` over elements both label; None without a second set."""
     pairs = [
         (case.id, _label(case.expected[key]), _label(value))
         for case in sorted(cases, key=lambda c: c.id)
@@ -91,7 +83,10 @@ def _eval_dir(root: Path, app: str) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m devkit_evals.labels", description=__doc__)
+    ap = argparse.ArgumentParser(
+        prog="python -m devkit_evals.labels",
+        description="Label checks and the held-out freeze for the eval cases of an app.",
+    )
     ap.add_argument("command", choices=("check", "freeze"))
     ap.add_argument("--app", required=True)
     ap.add_argument("--root", type=Path, default=Path.cwd())

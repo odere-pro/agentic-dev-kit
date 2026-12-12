@@ -1,10 +1,3 @@
-"""PostToolUse (Bash|Grep|Read|WebFetch|mcp__*): alert when tool output carries PII.
-
-The output already reached the model, so this hook cannot take it back. It warns the user
-(`systemMessage`) and tells Claude not to repeat, store or send the values (`reason`).
-Output from synthetic-data paths is expected and stays quiet.
-"""
-
 from __future__ import annotations
 
 import json
