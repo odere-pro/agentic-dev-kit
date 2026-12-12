@@ -16,6 +16,7 @@ This file lists the changes of each plugin release. The owner sets the tags.
 - New eval case `build-step-feature-folder`: a new feature gets its `AGENTS.md`, `TODO.md` and tests.
 - New eval case `build-step-runtime-description`: help text moves from `__doc__` to `description=`.
 - New eval case `reviewer-docstring-and-folder`: the reviewer flags a docstring and a folder without docs.
+- The `build-step` skill has step 5: a new feature folder gets its `AGENTS.md`, `TODO.md` and map row. `docs/rule-evals.md` records the eval rounds.
 - New golden sets for `lint_code` and `lint_structure` in `tests/fixtures/lints/`, run in `make test`.
 - `lint_structure` FS-06 skips a feature folder, because FS-01 already reports the missing `AGENTS.md`.
 

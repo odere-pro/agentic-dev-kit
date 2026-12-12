@@ -23,3 +23,13 @@ def test_working_rules_show_both_shapes_and_name_the_lint() -> None:
     assert "python -m devkit_lints.lint_structure" in text
     for part in ("**Bottom line:**", "## Why", "## How", "# TODO: <folder>", "| Item | Why it is open | Who decides |"):
         assert part in text, part
+
+
+@pytest.mark.req("HR-28")
+def test_build_step_makes_the_folder_docs_a_numbered_step() -> None:
+    text = (PLUGIN / "skills/build-step/SKILL.md").read_text(encoding="utf-8")
+    steps = text.split("## Steps", 1)[1].split("\n## ", 1)[0]
+    step = next(line for line in steps.splitlines() if "feature folder" in line)
+    assert step[0].isdigit()
+    for part in ("`AGENTS.md`", "`TODO.md`", "map"):
+        assert part in step, part
