@@ -38,3 +38,14 @@ Use the most deterministic tool that can do the job. Ask in this order:
 - If a tool fails, read its message and fix the cause. Do not switch tools to get around a check.
 - A one-off command that you run twice becomes a `make` target or a script with a test.
 - Use the project's check command before you say a task is done.
+
+## 5. Comments in code
+
+- Do not add comments in code, in any language. Names, types, tests and docs explain the code.
+- These stay: docstrings, tool directives (`# type: ignore`, `# noqa`, `// eslint-disable-next-line`, `//go:build`), a shebang on line 1, encoding lines and licence headers.
+- For each comment in the code that you touch, do one of these. Then delete the comment.
+  1. If it names missing work of the current task, do the work.
+  2. If it explains why or how, move the text to a docstring, the README, an architecture decision record (ADR) or the folder `AGENTS.md`.
+  3. If it names future work, add an entry to `TODO.md`: the file, a short task, and an owner or a ticket.
+- Change only the comments in the files of the task. Do not clean other files.
+- For Python, `python -m devkit_lints.lint_code` is the check. For other languages, the reviewer checks the diff.

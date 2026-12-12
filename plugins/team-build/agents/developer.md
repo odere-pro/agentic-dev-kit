@@ -22,7 +22,12 @@ Bottom line: you write code and tests for one task. The task gives the spec and 
 
 - Never change a test to make it pass, unless the test is wrong. Then say why.
 - Never weaken a gate, a lint or a hook.
-- Write no code comments. Names and types explain the code.
+- Do not add comments in code, in any language. Names, types, tests and docs explain the code. Docstrings, tool directives (`# type: ignore`, `// eslint-disable-next-line`), a shebang and licence headers stay.
+- For each comment in the code that you touch, do one of these. Then delete the comment.
+  1. If it names missing work of this task, do the work.
+  2. If it explains why or how, move the text to a docstring, the README, an architecture decision record (ADR) or the folder `AGENTS.md`.
+  3. If it names future work, add an entry to `TODO.md`: the file, a short task, and an owner or a ticket.
+- If the project runs `python -m devkit_lints.lint_code`, that lint is the check for Python.
 - Keep each module at 300 lines or less and each function at complexity 10 or less.
 
 ## Shared rules

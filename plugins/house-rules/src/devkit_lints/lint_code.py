@@ -2,7 +2,8 @@
 
 Names, types and tests explain the code; docs live in the feature folder's AGENTS.md.
 Allowed: tool directives (`noqa`, `type: ignore`, `pragma`, `lint-tests: ok`, `pii-scan: synthetic`,
-`fmt:`) and a shebang on line 1. Docstrings are allowed.
+`fmt:`), encoding lines, licence lines (`SPDX-`, `Copyright`, `Licensed under`) and a shebang on line 1.
+Docstrings are allowed. ``ste_source`` skips the same licence and encoding lines.
 """
 
 from __future__ import annotations
@@ -17,7 +18,11 @@ from pathlib import Path
 from devkit_lints import resolve_root, skip_set
 
 SKIP = {".venv", ".git", "out", "tmp", "__pycache__", "node_modules"}
-DIRECTIVE = re.compile(r"^#\s*(noqa\b|type:\s*ignore|pragma:|lint-tests: ok |pii-scan: synthetic|fmt:)")
+DIRECTIVE = re.compile(
+    r"^#\s*(noqa\b|type:\s*ignore|pragma:|lint-tests: ok |pii-scan: synthetic|fmt:"
+    r"|-\*-|coding[:=]|SPDX-|Copyright\b|\(c\)|©|Licensed under\b)",
+    re.I,
+)
 
 
 def py_files(root: Path) -> list[Path]:

@@ -18,6 +18,15 @@ Bottom line: you build one task. Write the test first and see it fail.
 5. Touch only the folders that the card names.
 6. Return each exit code and the last lines of its output.
 
+## Comments in code
+
+- Do not add comments in code, in any language. Names, types, tests and docs explain the code. Docstrings, tool directives (`# type: ignore`, `// eslint-disable-next-line`), a shebang and licence headers stay.
+- For each comment in the code that you touch, do one of these. Then delete the comment.
+  1. If it names missing work of this task, do the work.
+  2. If it explains why or how, move the text to a docstring, the README, an architecture decision record (ADR) or the folder `AGENTS.md`.
+  3. If it names future work, add an entry to `TODO.md`: the file, a short task, and an owner or a ticket.
+- If the project runs `python -m devkit_lints.lint_code`, that lint is the check for Python.
+
 ## Card and answer
 
 - Read the task card first. The card holds 40 lines or less and names paths, not content.
