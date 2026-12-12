@@ -84,3 +84,25 @@ def test_kinds_in_file_reads_up_to_the_size_limit(tmp_path: Path) -> None:
     policy = Policy.for_root(tmp_path)
     assert policy.kinds_in_file(tmp_path / "limit.txt") == ["email"]
     assert policy.kinds_in_file(tmp_path / "over.txt") == []
+
+
+IBAN = "SE45 5000 0000 " + "0583 9825 7466"
+CARD = "4111 1111 " + "1111 1111"
+
+
+def test_bank_kinds_count_by_default(tmp_path: Path) -> None:
+    text = f"iban {IBAN}, card {CARD}, account no. 1234-5 " + "123 456 789"
+    assert Policy.for_root(tmp_path).kinds_in(text) == ["account", "card", "iban"]
+
+
+def test_config_kinds_choose_which_kinds_count(tmp_path: Path) -> None:
+    (tmp_path / "devkit.toml").write_text('[privacy]\nkinds = ["email", "iban"]\n')
+    policy = Policy.for_root(tmp_path)
+    assert policy.kinds_in(f"{EMAIL}, {PHONE}, {IBAN}, {CARD}") == ["email", "iban"]
+
+
+@pytest.mark.parametrize("kinds", ['["iban", "bogus"]', '"iban"', "[]"])
+def test_config_kinds_with_an_unknown_kind_or_no_list_stop_the_policy(tmp_path: Path, kinds: str) -> None:
+    (tmp_path / "devkit.toml").write_text(f"[privacy]\nkinds = {kinds}\n")
+    with pytest.raises(ValueError, match="kinds"):
+        Policy.for_root(tmp_path)

@@ -53,6 +53,7 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[lints]` | `ste_vocab` | `[]` | Numbers of the vocabulary files that the STE check loads |
 | `[privacy]` | `allowed_dirs` | `data/synthetic`, `tests/fixtures` | Folders where PII-shaped text is allowed |
 | `[privacy]` | `allowlist` | `.pii-allowlist` | File with strings that the scan ignores |
+| `[privacy]` | `kinds` | `pnr`, `email`, `phone`, `iban`, `card`, `account` | PII kinds that the hooks and the scan stop |
 | `[regcheck]` | `regulations`, `requirements`, `readme`, `profile`, `answers` | `{app}/spec/...` | Paths of the app files. `{app}` is the app folder |
 | `[regcheck]` | `app_src`, `eval_dir`, `code_dirs`, `secret_dirs` | `{app}/src`, `{app}/eval` | Where the checker reads code |
 | `[regcheck]` | `gateway_factory`, `gateway_client`, `tracing`, `audit`, `models`, `models_loader` | empty | Paths of the model gateway files |

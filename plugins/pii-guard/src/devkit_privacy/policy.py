@@ -1,6 +1,7 @@
 """One PII policy for the hooks and the repo scan: what counts and where it is allowed.
 
-Counts: valid personnummer, email, phone. Names and long ids are too noisy outside a model call.
+Counts by default: valid personnummer, email, phone, IBAN, payment card and labelled account numbers.
+`[privacy] kinds` picks other kinds. Names and long ids are too noisy outside a model call.
 Allowed: folder pairs from `[privacy] allowed_dirs` (default `data/synthetic`, `tests/fixtures`), text
 with the marker in its first 3 lines, and exact strings in the allowlist file. Values never leave.
 """
@@ -13,13 +14,21 @@ from pathlib import Path
 import devkit_config
 from devkit_privacy.mask import find_pii
 
-KINDS = ("pnr", "email", "phone")
+KINDS = ("pnr", "email", "phone", "iban", "card", "account")
+ALL_KINDS = frozenset({*KINDS, "id", "address", "name"})
 MARKER = "pii-scan: synthetic"
 MAX_FILE_BYTES = 2_000_000
 DEFAULTS: dict[str, object] = {
     "allowed_dirs": [["data", "synthetic"], ["tests", "fixtures"]],
     "allowlist": ".pii-allowlist",
+    "kinds": list(KINDS),
 }
+
+
+def _kinds(value: object) -> tuple[str, ...]:
+    if not isinstance(value, list) or not value or not ALL_KINDS.issuperset(value):
+        raise ValueError(f"devkit.toml: [privacy] kinds must be a list from {sorted(ALL_KINDS)}")
+    return tuple(str(k) for k in value)
 
 
 @dataclass(frozen=True)
@@ -27,6 +36,7 @@ class Policy:
     allowed_dirs: tuple[tuple[str, str], ...]
     allow_words: tuple[str, ...]
     root: Path | None = None
+    kinds: tuple[str, ...] = KINDS
 
     @classmethod
     def for_root(cls, root: Path) -> Policy:
@@ -38,7 +48,7 @@ class Policy:
             if allow_file.is_file()
             else ()
         )
-        return cls(allowed_dirs=pairs, allow_words=words, root=root.resolve())
+        return cls(allowed_dirs=pairs, allow_words=words, root=root.resolve(), kinds=_kinds(cfg["kinds"]))
 
     def allowed_path(self, path: Path) -> bool:
         """True in an allowed folder pair. Under the root, only the part below the root counts."""
@@ -53,7 +63,7 @@ class Policy:
             return []
         for word in self.allow_words:
             text = text.replace(word, " ")
-        return sorted(k for k in find_pii(text) if k in KINDS)
+        return sorted(k for k in find_pii(text) if k in self.kinds)
 
     def kinds_in_file(self, path: Path) -> list[str]:
         if self.allowed_path(path) or not path.is_file() or path.stat().st_size > MAX_FILE_BYTES:

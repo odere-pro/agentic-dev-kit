@@ -1,6 +1,7 @@
 """Mask PII in free text before any model call. Values become stable tokens like ``[PNR-1]``.
 
-Kinds: pnr (valid personnummer), id (other 10+ digit runs), phone, email, address, name.
+Kinds: iban, account, card (see ``bank``), pnr (valid personnummer), id (other 10+ digit runs), phone, email,
+address, name.
 Only kinds and counts leave this module; values never do.
 """
 
@@ -12,6 +13,7 @@ from dataclasses import dataclass, field
 from functools import cache
 from importlib import resources
 
+from devkit_privacy.bank import bank_steps
 from devkit_privacy.pnr import PNR_RE, _valid_parts
 
 EMAIL_RE = re.compile(r"(?<![\\\w.+-])[\w.+-]+@(?!v(?:\d+|N)\b)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b")
@@ -69,6 +71,7 @@ def _steps(tokens: _Tokens) -> list[tuple[re.Pattern[str], Callable[[re.Match[st
         return lambda m: tokens.token(name, m.group())
 
     return [
+        *bank_steps(tokens.token),
         (EMAIL_RE, kind("email")),
         (PNR_RE, _pnr_or_id(tokens)),
         (LONG_DIGITS_RE, kind("id")),
@@ -80,7 +83,7 @@ def _steps(tokens: _Tokens) -> list[tuple[re.Pattern[str], Callable[[re.Match[st
 
 
 def mask(text: str) -> MaskResult:
-    """Return masked text and counts per kind. Order matters: emails and ids before phones."""
+    """Return masked text and counts per kind. Order matters: bank ids first, then emails and ids before phones."""
     tokens = _Tokens()
     out = text
     for pattern, sub in _steps(tokens):

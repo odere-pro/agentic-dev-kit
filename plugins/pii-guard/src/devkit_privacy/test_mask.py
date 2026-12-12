@@ -47,7 +47,7 @@ def test_find_pii_reports_kinds_never_values() -> None:
 
 
 def test_long_digit_run_that_is_not_a_pnr_is_still_masked_as_id() -> None:
-    assert "[ID-1]" in mask("account 12345678901234").text
+    assert "[ID-1]" in mask("ref 12345678901234").text
 
 
 def test_escaped_newline_before_a_decorator_is_not_an_email() -> None:
@@ -66,7 +66,7 @@ def test_pnr_shaped_number_with_a_bad_check_digit_is_masked_as_id() -> None:
 
 
 def test_long_digit_run_is_counted_as_id() -> None:
-    assert mask("account 12345678901234").counts == {"id": 1}
+    assert mask("ref 12345678901234").counts == {"id": 1}
 
 
 def test_two_numbers_with_the_same_last_four_digits_get_two_tokens() -> None:
