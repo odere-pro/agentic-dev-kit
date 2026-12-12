@@ -70,10 +70,17 @@ Test modules count only when `[lints] size_tests = true`. `lint_code` bans comme
 | `FS-03` | A feature folder has no `TODO.md` |
 | `FS-04` | A `TODO.md` has no front matter, no `# TODO: <folder>` heading, no bottom line or no table, or a row has no value under Who decides |
 | `FS-05` | The count in the bottom line of a `TODO.md` is not the count of table rows |
-| `FS-06` | A `TODO.md` has no `AGENTS.md` in the same folder |
+| `FS-06` | A `TODO.md` outside a feature folder has no `AGENTS.md` in the same folder. In a feature folder, FS-01 gives this finding |
 | `FS-07` | A feature folder has no `test_*.py` file |
 
 A feature folder is a folder directly under a feature root. Hidden folders, `__pycache__` and `*.egg-info` are not features. `[structure]` in `devkit.toml` sets the roots, the fixed folders and where tests sit.
+
+### Golden sets and eval cases
+
+- `tests/fixtures/lints/golden_lint_code.yaml` holds labelled Python samples. Each sample gives the exact count of comments, docstrings and docstring lines. The set covers each docstring kind and holds hard negatives, such as tool directives and assigned strings.
+- `tests/fixtures/lints/golden_lint_structure.yaml` holds labelled folder trees. Each tree gives the exact problem list. The set covers FS-01 to FS-07 and holds clean trees.
+- `test_lint_golden.py` runs both sets in `make test`.
+- The eval cases `build-step-feature-folder`, `build-step-runtime-description`, `build-step-comments` and `reviewer-docstring-and-folder` check the agent side. `test_eval_fixtures.py` checks that their fixtures start in the stated state.
 
 ## Link lint
 

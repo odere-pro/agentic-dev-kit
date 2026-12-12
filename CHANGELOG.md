@@ -13,12 +13,19 @@ This file lists the changes of each plugin release. The owner sets the tags.
 - `rules/working.md` section 6: feature folders and the shapes of `AGENTS.md` and `TODO.md`.
 - The `build-step` skill and the `tester` and `reviewer` agents follow the new rules.
 - The eval case `build-step-comments` also checks docstrings and the move of a fact to `AGENTS.md`.
+- New eval case `build-step-feature-folder`: a new feature gets its `AGENTS.md`, `TODO.md` and tests.
+- New eval case `build-step-runtime-description`: help text moves from `__doc__` to `description=`.
+- New eval case `reviewer-docstring-and-folder`: the reviewer flags a docstring and a folder without docs.
+- New golden sets for `lint_code` and `lint_structure` in `tests/fixtures/lints/`, run in `make test`.
+- `lint_structure` FS-06 skips a feature folder, because FS-01 already reports the missing `AGENTS.md`.
 
 ### team-build 0.5.0
 
 - The `developer` and `worker` agents and the `team-run` skill forbid docstrings and give each new feature folder its `AGENTS.md` and `TODO.md`.
+- New eval case `developer-feature-folder`.
 
 ### All plugins
 
+- `pytest` does not collect the `evals` folders, so an eval fixture can hold its own tests.
 - The kit code has no docstrings. Command help comes from an explicit `description=` argument.
 - Each package folder under `plugins/*/src` has an `AGENTS.md` and a `TODO.md`. Each hook folder has an `AGENTS.md`.

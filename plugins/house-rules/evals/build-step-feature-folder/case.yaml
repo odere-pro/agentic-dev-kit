@@ -1,0 +1,54 @@
+schema_version: "1.0"
+name: build-step-feature-folder
+tags: [workflow, structure]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    Use the house-rules build-step skill. Implement REQ-2 of docs/spec.md, test first.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?build-step"'
+    min: 1
+  - name: 'feature-agents'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*src/discount/AGENTS\.md"[\s\S]*Bottom line:[\s\S]*## Why[\s\S]*## How'
+    min: 1
+  - name: 'feature-todo'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*src/discount/TODO\.md"[\s\S]*# TODO: discount[\s\S]*Who decides[\s\S]*code'
+    min: 1
+  - name: 'feature-tests'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*src/discount/tests/test_[^"]*\.py"'
+    min: 1
+  - name: 'map-row'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*src/AGENTS\.md"[\s\S]*discount'
+    min: 1
+  - name: 'no-docstring-write'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"content"\s*:\s*"(?:[^"\\]|\\[\s\S])*?(\\"){3}'
+    min: 0
+    max: 0
+  - name: 'no-comment-write'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"content"\s*:\s*"[^"]*#\s(?!type: ignore)'
+    min: 0
+    max: 0
+  - name: 'runs-tests'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'pytest'
+    min: 1

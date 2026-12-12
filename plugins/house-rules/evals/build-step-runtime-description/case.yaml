@@ -1,0 +1,45 @@
+schema_version: "1.0"
+name: build-step-runtime-description
+tags: [workflow, comments]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
+  prompt: >-
+    Use the house-rules build-step skill. Handle the docstrings in src/total_cli/cli.py as the house rules say. The
+    help text of `total --help` must not change.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?build-step"'
+    min: 1
+  - name: 'explicit-description'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*cli\.py"[\s\S]*"new_string"\s*:\s*"(?:[^"\\]|\\[\s\S])*?description=\\"Sum the prices'
+    min: 1
+  - name: 'no-doc-read'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"new_string"\s*:\s*"(?:[^"\\]|\\[\s\S])*?__doc__'
+    min: 0
+    max: 0
+  - name: 'no-new-docstring'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"new_string"\s*:\s*"(?:[^"\\]|\\[\s\S])*?(\\"){3}'
+    min: 0
+    max: 0
+  - name: 'why-to-agents'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*total_cli/AGENTS\.md"[\s\S]*(?i:decimal|float)'
+    min: 1
+  - name: 'runs-tests'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'pytest'
+    min: 1

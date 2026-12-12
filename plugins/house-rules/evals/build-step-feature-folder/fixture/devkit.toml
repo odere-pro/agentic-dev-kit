@@ -1,0 +1,3 @@
+[structure]
+roots = ["src"]
+tests = "folder"
