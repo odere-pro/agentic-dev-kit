@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,17 @@ GIT_COMMIT = (
     ("git", "add", "-A"),
     ("git", "-c", "user.name=test", "-c", "user.email=test", "commit", "-q", "-m", "x"),
 )
+
+
+def venv_link(name: str) -> dict[str, str]:
+    """A link `.venv/bin/<name>` to the tool of the test environment, for a case that needs the project tool."""
+    local = Path(sys.prefix) / "bin" / name
+    return {f".venv/bin/{name}": str(local if local.is_file() else shutil.which(name) or local)}
+
+
+def path_with(name: str) -> dict[str, str]:
+    """A PATH that holds only the folder of one tool, such as git."""
+    return {"PATH": str(Path(shutil.which(name) or f"/usr/bin/{name}").parent)}
 
 
 @dataclass(frozen=True)

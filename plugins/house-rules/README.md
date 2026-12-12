@@ -47,9 +47,23 @@ The eval record of the skill is in [docs/ste-evals.md](docs/ste-evals.md). It gi
 
 `make ste-commits` checks every commit in the range. Each finding line starts with the first seven characters of the commit ID.
 
+## Hooks
+
+| Hook | Event | Setting | What it does |
+|---|---|---|---|
+| `session_rules.py` | `SessionStart` | always on | Adds the rule files to the context |
+| `post_edit_fix.py` | `PostToolUse` on `Write`, `Edit`, `MultiEdit` | `[hooks] python_fix = true` | Runs `ruff check --fix` and `ruff format` on the one `.py` file that Claude wrote |
+| `stop_check.py` | `Stop` | `[hooks] stop_check = true` | Runs `ruff check` on the `.py` files that git lists as changed. It blocks one time with the ruff lines |
+
+- **Off by default.** A project turns each hook on in `devkit.toml`. `[hooks] fix_exclude` lists `fnmatch` patterns of paths that both hooks skip.
+- **Fail open.** A hook that cannot run writes one line with a stable code, such as `tool-timeout`, and exits 1. Claude goes on.
+- **Project tools only.** Ruff comes from the project `.venv/bin/`. Git comes from `PATH` and runs no program from the repo settings.
+- **Project only.** The root is `CLAUDE_PROJECT_DIR`. If it is not set, or the session is outside it, the hooks do nothing.
+- **Shared edge.** `scripts/hook_io.py` is the source copy of the hook edge. `scripts/hook_cases.py` runs a hook as its own process for a test. [Decision record 0002](../../docs/adr/0002-one-hook-edge-copied-per-plugin.md) gives the reason.
+
 ## Needs
 
-None for the hook. The lints need the `agentic-dev-kit` Python package.
+None for the hooks. The fix and Stop hooks need ruff in the project `.venv`. The lints need the `agentic-dev-kit` Python package.
 
 ## Install
 
