@@ -20,6 +20,8 @@ Bottom line: house-rules gets the 6 harness tools, the `slice-plan` skill and th
 | HR-24 | `rules/subtly-wrong.md` holds 4 items: dates and time zones, empty lists, label drift (prompt and model labels), key fallback. No project file or function name |
 | HR-25 | `session_rules.py` prints `subtly-wrong.md` with the other rules. A test checks the 4 item names in its output |
 | HR-26 | `rules/working.md` section 5, `build-step` and `tester` forbid comments and docstrings in code. Each names 3 ways out for an old comment: do the work, move the text to the folder `AGENTS.md` or an ADR, add a `TODO.md` item. Runtime text goes in an explicit `description=` argument. `reviewer` flags a new comment or docstring. `lint_code` counts each docstring and each docstring line. It allows licence and encoding lines, as `ste_source` does |
+| HR-27 | `lint_structure` reads `[structure] roots`, `fixed` and `tests`. Each feature folder has `AGENTS.md` (front matter, `# <folder>`, Bottom line, Why, How), `TODO.md` (front matter, `# TODO: <folder>`, a bottom line count equal to the table rows) and tests. Each `TODO.md` has an `AGENTS.md` next to it. Codes FS-01 to FS-07. A bad setting exits 2 |
+| HR-28 | `rules/working.md` section 6, `build-step` and `tester` say: a new feature folder gets its `AGENTS.md` and its `TODO.md` in the same change, and a fact or an open item goes there, not into code. Section 6 shows both shapes |
 
 ## Interfaces
 

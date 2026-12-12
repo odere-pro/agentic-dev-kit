@@ -59,6 +59,22 @@ The eval record of the skill is in [docs/ste-evals.md](docs/ste-evals.md). It gi
 
 Test modules count only when `[lints] size_tests = true`. `lint_code` bans comments and docstrings in Python code. A docstring is a comment: module, class, function and attribute docstrings are findings. Tool directives, a shebang, encoding lines and licence lines stay. The last line gives the count of comments, of docstrings and of docstring lines. `[lints] code_comments = "allow"` turns it off.
 
+## Structure lint
+
+`lint_structure` checks the feature folders. Run `make lint-structure`.
+
+| Code | Finding |
+|---|---|
+| `FS-01` | A feature folder, a feature root or a fixed folder has no `AGENTS.md` |
+| `FS-02` | An `AGENTS.md` has no front matter with `description`, `tags` and `timestamp`, no `# <folder>` heading, no `**Bottom line:**` line, or no `## Why` or `## How` heading |
+| `FS-03` | A feature folder has no `TODO.md` |
+| `FS-04` | A `TODO.md` has no front matter, no `# TODO: <folder>` heading, no bottom line or no table, or a row has no value under Who decides |
+| `FS-05` | The count in the bottom line of a `TODO.md` is not the count of table rows |
+| `FS-06` | A `TODO.md` has no `AGENTS.md` in the same folder |
+| `FS-07` | A feature folder has no `test_*.py` file |
+
+A feature folder is a folder directly under a feature root. Hidden folders, `__pycache__` and `*.egg-info` are not features. `[structure]` in `devkit.toml` sets the roots, the fixed folders and where tests sit.
+
 ## Link lint
 
 `lint_links` checks that each Markdown file points at real things. Run `make lint-links`.

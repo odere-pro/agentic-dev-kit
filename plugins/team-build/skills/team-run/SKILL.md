@@ -60,3 +60,4 @@ These rules apply in solo mode and to each agent that writes code.
   3. If it names future work, add an item to the folder `TODO.md`: the item, why it is open, and an owner or a ticket.
 - A framework can read text at runtime, for example a Model Context Protocol (MCP) tool description, an API endpoint description or CLI help. Put that text in an explicit `description=` argument, not in a docstring.
 - If the project runs `python -m devkit_lints.lint_code`, that lint is the check for Python.
+- A new feature folder gets its `AGENTS.md` and its `TODO.md` in the same change. A fact or an open item goes there, not into code. If the project runs `python -m devkit_lints.lint_structure`, that lint is the check.
