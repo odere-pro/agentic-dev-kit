@@ -47,6 +47,21 @@ The eval record of the skill is in [docs/ste-evals.md](docs/ste-evals.md). It gi
 
 `make ste-commits` checks every commit in the range. Each finding line starts with the first seven characters of the commit ID.
 
+## Commit lint
+
+`commit_lint` checks the shape of a commit message. `ste_commit` checks its words.
+
+| Code | Finding |
+|---|---|
+| `bad-header` | The header is not `type(scope): subject` or a `Revert "..."` line from git |
+| `bad-type`, `no-scope`, `subject-words` | The type, the scope or the subject word count breaks `[commit]` |
+| `no-blank-line` | Line 2 is not blank |
+| `trailer` | The message has a trailer that `[commit] forbid_trailers` names |
+| `pii` | The message has a PII kind from the pii-guard policy, or a home path. The line names the kind, never the value |
+| `identity` | In a range, the author or committer email is not `[commit] identity_email` |
+
+Run `make commit-lint RANGE=main..HEAD` for a range or `make commit-lint FILE=<file>` for one message. The lint skips merge commits.
+
 ## Hooks
 
 | Hook | Event | Setting | What it does |

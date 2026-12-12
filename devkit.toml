@@ -7,6 +7,10 @@ ste_level = 1
 ste_glossary = ["ADR", "AGENTS", "AI", "AIA", "AST", "BY", "CC", "DPO", "EDPB", "EHDS", "EU", "EUR", "FAIL", "FHIR", "FS", "GDPR", "HSLF", "IEC", "ISO", "LLM", "MDCG", "MDR", "MIT", "ONE", "OSL", "OWASP", "PASS", "PDL", "PII", "QA", "RA", "README", "REVIEW", "SA", "SKILL", "SKIP", "WARN", "ANSWERED", "STALE"]
 skip = ["evals", "fixtures", ".uv-cache"]
 
+[commit]
+scope_required = false
+forbid_trailers = ["Co-Authored-By", "Generated-By"]
+
 [slice]
 lines = 300
 ids = 1

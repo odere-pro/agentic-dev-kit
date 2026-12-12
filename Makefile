@@ -6,7 +6,7 @@ TEST_BUDGET ?= 30
 
 .PHONY: help setup fmt lint type test lint-code lint-tests lint-style lint-general skills-lint pii-scan secrets validate \
         skills-render check eval-plugin tag mutate mutation route ste-check ste-commits eval-ste test-workflows eval eval-chain eval-pair \
-        type-hooks slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory
+        type-hooks commit-lint slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -64,6 +64,9 @@ eval-chain: ## Eval one model chain: make eval-chain APP=<app> TASK=<mod:fn> CHA
 	$(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --chain $(or $(CHAIN),$(PAIR)) --models $(MODELS)
 
 eval-pair: eval-chain ## Same as eval-chain; PAIR is the run-1 name of CHAIN
+
+commit-lint: ## Commit message shape: make commit-lint RANGE=main..HEAD, or FILE=<message file>
+	$(UV) python -m devkit_lints.commit_lint $(if $(RANGE),--range $(RANGE),--file $(or $(FILE),-))
 
 slice-check: ## Slice size check: make slice-check BASE=HEAD REPORT=1
 	$(UV) python -m devkit_lints.slice_check --base $(or $(BASE),HEAD) $(if $(REPORT),--report,)
