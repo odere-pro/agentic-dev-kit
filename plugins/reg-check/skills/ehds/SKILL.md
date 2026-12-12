@@ -1,6 +1,6 @@
 ---
 name: ehds
-description: "Check this repo for violations of European Health Data Space. For the medical domain only: use it when the app is a medical app or the profile sets `domain: medical`; skip it for other apps. Use automatically before finishing any change to FHIR reading or writing, EHR integration, EHR logging, or who can access record data through the feature; also when asked whether a change is allowed under European Health Data Space. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "The European Health Data Space rules EHDS-01 to EHDS-03 for this repo. For the medical domain only: clinical, patient, health record or device software, or a profile with `domain: medical`. Not for other apps. Use this skill first, before you read files or answer, when the user asks if a change or plan is fine, allowed, safe or a problem, or what must happen, and it touches FHIR reading, parsing or writing, EHR integration, EHR logging, or who can access record data through the feature. Also use it before you finish such a change, and for any question about European Health Data Space. Cite its rule IDs in the answer. It reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 

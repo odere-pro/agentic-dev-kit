@@ -152,11 +152,16 @@ eval-ste: ## Opt-in, uses tokens through OpenRouter: make eval-ste [STE_MODEL=..
 	  --output-dir $(STE_OUT) --json $(STE_OUT)/result.json; status=$$?; \
 	  $(UV) python -m devkit_lints.eval_table $(STE_OUT)/result.json; exit $$status
 
-eval-plugin: ## Opt-in, uses tokens: make eval-plugin PLUGIN=reg-check TAG=smoke
-	mkdir -p out/evals/$(PLUGIN)
-	claude plugin eval plugins/$(PLUGIN) --tag $${TAG:-smoke} --runs $${RUNS:-1} --ablation none \
-	  --concurrency 4 --max-cost-usd $${MAX_USD:-5} --no-publish \
-	  --output-dir out/evals/$(PLUGIN) --json out/evals/$(PLUGIN)/result.json
+EVAL_OUT = out/evals/$(PLUGIN)$(if $(MODEL),-$(subst /,_,$(MODEL)))
+
+eval-plugin: ## Opt-in, uses tokens: make eval-plugin PLUGIN=reg-check [TAG=smoke] [RUNS=1] [MODEL=..] [CASE=<glob>]
+	@mkdir -p $(EVAL_OUT)
+	@copy=$$($(UV) python -m devkit_lints.eval_copy plugins/$(PLUGIN) out/eval-plugins/$(PLUGIN)) || exit 2; \
+	  claude plugin eval "$$copy" --tag $${TAG:-smoke} --runs $${RUNS:-1} --ablation none \
+	  --concurrency 4 --max-cost-usd $${MAX_USD:-5} --no-publish --trust-plugin \
+	  $(if $(MODEL),--model $(MODEL)) $(if $(CASE),--case $(CASE)) \
+	  --output-dir $(EVAL_OUT) --json $(EVAL_OUT)/result.json; status=$$?; \
+	  $(UV) python -m devkit_lints.eval_table $(EVAL_OUT)/result.json; exit $$status
 
 tag: ## Tag every plugin at its manifest version, as <plugin>--v<version>
 	@for p in plugins/*/; do n=$$(basename $$p); \

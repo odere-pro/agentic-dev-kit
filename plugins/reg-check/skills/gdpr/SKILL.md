@@ -1,6 +1,6 @@
 ---
 name: gdpr
-description: "Check this repo for violations of GDPR. Use automatically before finishing any change to code, data, prompts, logs, traces, config or specs that touch personal or special category data, a model call, an endpoint, a log line, synthetic data, or a release with real data; also when asked whether a change is allowed under GDPR. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "The GDPR rules GDPR-01 to GDPR-12 for this repo. Use this skill first, before you read files or answer, when the user asks if a change or plan is fine, allowed, safe or a problem, or what must happen, and it touches code, data, prompts, logs, traces, config or specs that touch personal or special category data, a model call, an endpoint, a log line, synthetic data, or a release with real data. Also use it before you finish such a change, and for any question about GDPR. Cite its rule IDs in the answer. It reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 

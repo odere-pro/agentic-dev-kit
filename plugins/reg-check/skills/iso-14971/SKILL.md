@@ -1,6 +1,6 @@
 ---
 name: iso-14971
-description: "Check this repo for violations of ISO 14971 risk management. For the medical domain only: use it when the app is a medical app or the profile sets `domain: medical`; skip it for other apps. Use automatically before finishing any change to hazard lists, risk controls, the tests that prove a control, or a change to a model or prompt that could add a hazard; also when asked whether a change is allowed under ISO 14971 risk management. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "The ISO 14971 risk management rules ISO14971-01 to ISO14971-04 for this repo. For the medical domain only: clinical, patient, health record or device software, or a profile with `domain: medical`. Not for other apps. Use this skill first, before you read files or answer, when the user asks if a change or plan is fine, allowed, safe or a problem, or what must happen, and it touches hazard lists, risk controls, the tests that prove a control, when a hazard list is done, or a change to a model or prompt that could add a hazard. Also use it before you finish such a change, and for any question about ISO 14971 risk management. Cite its rule IDs in the answer. It reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 
