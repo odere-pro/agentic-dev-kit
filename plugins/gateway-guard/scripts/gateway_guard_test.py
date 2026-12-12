@@ -232,3 +232,29 @@ def test_the_default_import_rule_decides_outside_the_factory(
     root = make_root(TOML)
     out = _run(_write(root, APP_FILE, text), root, state)
     assert ("provider-import" in reason_of(out)) if blocked else out == ""
+
+
+SCHEME = "http" + "://"
+TEMPLATES = [
+    'f"' + SCHEME + '{HOST}:{port}/v1"',
+    '"' + SCHEME + '{name}:*"',
+    'f"' + SCHEME + '{cfg.host}/api"',
+    '"' + SCHEME + '${HOST}:8080"',
+]
+
+
+@pytest.mark.req("GG-09")
+@pytest.mark.parametrize("line", TEMPLATES)
+def test_a_url_template_whose_host_is_a_placeholder_passes(make_root: MakeRoot, state: Path, line: str) -> None:
+    root = make_root(TOML, default_models())
+    assert _run(_write(root, APP_FILE, f"base = {line}\n"), root, state) == ""
+
+
+@pytest.mark.req("GG-09")
+@pytest.mark.parametrize("host", [ROGUE_HOST, "api.{region}." + ROGUE_HOST, ROGUE_HOST + "{suffix}"])
+def test_a_template_with_a_fixed_host_part_off_the_allowlist_still_blocks(
+    make_root: MakeRoot, state: Path, host: str
+) -> None:
+    root = make_root(TOML, default_models())
+    content = 'base = f"' + url(host, "/{path}") + '"\n'
+    assert "url-host-off-allowlist" in reason_of(_run(_write(root, APP_FILE, content), root, state))

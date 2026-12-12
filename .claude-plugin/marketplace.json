@@ -33,7 +33,7 @@
       "name": "gateway-guard",
       "source": "./plugins/gateway-guard",
       "description": "Blocks a model call that skips the gateway, at write time and in Bash: provider imports, HTTP clients and hosts off the allowlist.",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "name": "eval-kit",
