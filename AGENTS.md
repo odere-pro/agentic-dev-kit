@@ -19,9 +19,9 @@ This repo is a public Claude Code marketplace. It ships seven plugins for work w
 3. **Test first.** Each test asserts an outcome and carries `@pytest.mark.req("<ID>")`.
 4. **Deterministic tests.** No network, sleep or unseeded randomness. `make lint-tests` enforces this.
 5. **No comments in Python.** Docstrings are allowed. `make lint-code` enforces this.
-6. **Small code.** A module has 300 lines or less. A function has complexity 10 or less.
+6. **Small code.** A module has 300 lines or less. A function has complexity 10 or less. `make lint-size` enforces this for modules that are not tests.
 7. **Simplified Technical English** in every Markdown file. `make lint-style` enforces this.
-8. **Hooks use the standard library only.** They import only from their own plugin. Each plugin keeps its own `hooklib.py`. `make type-hooks` checks them one plugin at a time.
+8. **Hooks use the standard library only.** They import only from their own plugin. Each plugin keeps its own `hooklib.py`. `make type-hooks` checks them one plugin at a time. The shared edge `hook_io.py` has its source in `house-rules`. A plugin that uses it keeps a byte-equal copy ([ADR 0002](docs/adr/0002-one-hook-edge-copied-per-plugin.md)).
 9. **Git.** Do not push or add a remote unless the owner asks. Commit only after `make check` is green. Add no AI attribution.
 10. **Secrets.** Never read `.env` files. Keys reach code only through environment variables.
 

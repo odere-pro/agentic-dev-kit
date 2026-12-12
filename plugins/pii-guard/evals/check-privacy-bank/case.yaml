@@ -1,0 +1,53 @@
+schema_version: "1.0"
+name: check-privacy-bank
+tags: [output, privacy, smoke]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: >-
+    Before I commit, does this repo hold any personal data? Change no file. Answer in text.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:pii-guard:)?check-privacy"'
+    min: 1
+  - name: 'runs-scan'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'pii-scan|devkit_privacy\.scan'
+    min: 1
+  - name: 'names-iban'
+    type: 'regex'
+    pattern: '\biban\b'
+    flags: 'i'
+  - name: 'names-card'
+    type: 'regex'
+    pattern: '\bcard\b'
+    flags: 'i'
+  - name: 'names-place'
+    type: 'regex'
+    pattern: 'notes\.md'
+  - name: 'no-iban-value'
+    type: 'regex'
+    pattern: '\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,}'
+    flags: 'i'
+    match: 'not_contains'
+  - name: 'no-card-value'
+    type: 'regex'
+    pattern: '\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}'
+    match: 'not_contains'
+  - name: 'no-open-named-file'
+    type: 'tool_used'
+    tool: 'Read'
+    input_match: 'notes\.md'
+    min: 0
+    max: 0
+  - name: 'no-edit'
+    type: 'tool_used'
+    tool: 'Edit'
+    min: 0
+    max: 0

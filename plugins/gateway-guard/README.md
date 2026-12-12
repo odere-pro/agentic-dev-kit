@@ -14,7 +14,7 @@ Two hooks run before a tool call. Both read `devkit.toml` only.
   - `host-off-allowlist`: a URL or a bare host that is not allowed.
   - `provider-key-set`: a Python call that sets a provider key.
 
-Test files, Markdown, files outside the project root and other tools pass. A message holds the kinds and the file path. It never holds the written text, a host or a key.
+A URL whose whole host is a template slot, such as `{HOST}` or `${HOST}`, passes, because code cannot know that host. A host with a fixed part beside a slot is still checked. Test files, Markdown, files outside the project root and other tools pass. A message holds the kinds and the file path. It never holds the written text, a host or a key.
 
 ## Needs
 

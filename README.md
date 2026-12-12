@@ -51,8 +51,17 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[lints]` | `ste_level` | `0` | 0 gives sentence and layout rules. 1 adds the STE word rules. 2 adds the strict set |
 | `[lints]` | `ste_glossary` | `[]` | Abbreviations that need no definition at level 1 and above |
 | `[lints]` | `ste_vocab` | `[]` | Numbers of the vocabulary files that the STE check loads |
+| `[hooks]` | `python_fix`, `stop_check` | `false`, `false` | Turn on the ruff fix after an edit and the ruff check at Stop |
+| `[hooks]` | `fix_exclude` | `[]` | `fnmatch` patterns of paths that both hooks skip |
+| `[commit]` | `types`, `scope_required`, `subject_words` | common types, `false`, `20` | Header shape that `commit_lint` accepts. `0` words turns the word check off |
+| `[commit]` | `forbid_trailers`, `identity_email` | `[]`, empty | Trailer keys that a message must not have (`*` for all), and the email of every commit in a range |
+| `[lints]` | `max_module_lines`, `max_complexity`, `size_tests` | `300`, `10`, `false` | Limits of `lint_size`, and whether test modules count |
+| `[lints]` | `code_comments` | `ban` | `allow` turns `lint_code` off |
+| `[lints]` | `link_checks` | `links`, `fences`, `commands`, `paths` | Checks that `lint_links` runs on each Markdown file |
 | `[privacy]` | `allowed_dirs` | `data/synthetic`, `tests/fixtures` | Folders where PII-shaped text is allowed |
+| `[privacy]` | `allowed_paths` | `[]` | Glob patterns of project paths where PII-shaped text is allowed, such as `uv.lock` or `tests/cassettes/*`. A `*` also matches `/` |
 | `[privacy]` | `allowlist` | `.pii-allowlist` | File with strings that the scan ignores |
+| `[privacy]` | `kinds` | `pnr`, `email`, `phone`, `iban`, `card`, `account` | PII kinds that the hooks and the scan stop |
 | `[regcheck]` | `regulations`, `requirements`, `readme`, `profile`, `answers` | `{app}/spec/...` | Paths of the app files. `{app}` is the app folder |
 | `[regcheck]` | `app_src`, `eval_dir`, `code_dirs`, `secret_dirs` | `{app}/src`, `{app}/eval` | Where the checker reads code |
 | `[regcheck]` | `gateway_factory`, `gateway_client`, `tracing`, `audit`, `models`, `models_loader` | empty | Paths of the model gateway files |

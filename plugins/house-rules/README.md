@@ -47,9 +47,63 @@ The eval record of the skill is in [docs/ste-evals.md](docs/ste-evals.md). It gi
 
 `make ste-commits` checks every commit in the range. Each finding line starts with the first seven characters of the commit ID.
 
+## Size lint
+
+`lint_size` keeps code small. Run `make lint-size`.
+
+| Code | Finding |
+|---|---|
+| `SZ-01` | A module has more lines than `[lints] max_module_lines` |
+| `SZ-02` | A function has more complexity than `[lints] max_complexity`. The count follows ruff `C901` |
+| `SZ-03` | A module does not parse |
+
+Test modules count only when `[lints] size_tests = true`. `lint_code` bans comments in Python code. `[lints] code_comments = "allow"` turns it off.
+
+## Link lint
+
+`lint_links` checks that each Markdown file points at real things. Run `make lint-links`.
+
+| Code | Finding |
+|---|---|
+| `D1` | A relative link leads to no file |
+| `D2` | A code fence never closes |
+| `D3` | A command in a shell block names a make target, a Python module, a script or a `uv sync --extra` that does not exist |
+| `D4` | A path in inline code starts at a folder of the repo, but the path does not exist |
+
+`[lints] link_checks` picks the checks. A repo whose docs name paths of another project can turn `paths` off.
+
+## Commit lint
+
+`commit_lint` checks the shape of a commit message. `ste_commit` checks its words.
+
+| Code | Finding |
+|---|---|
+| `bad-header` | The header is not `type(scope): subject` or a `Revert "..."` line from git |
+| `bad-type`, `no-scope`, `subject-words` | The type, the scope or the subject word count breaks `[commit]` |
+| `no-blank-line` | Line 2 is not blank |
+| `trailer` | The message has a trailer that `[commit] forbid_trailers` names |
+| `pii` | The message has a PII kind from the pii-guard policy, or a home path. The line names the kind, never the value |
+| `identity` | In a range, the author or committer email is not `[commit] identity_email` |
+
+Run `make commit-lint RANGE=main..HEAD` for a range or `make commit-lint FILE=<file>` for one message. The lint skips merge commits.
+
+## Hooks
+
+| Hook | Event | Setting | What it does |
+|---|---|---|---|
+| `session_rules.py` | `SessionStart` | always on | Adds the rule files to the context |
+| `post_edit_fix.py` | `PostToolUse` on `Write`, `Edit`, `MultiEdit` | `[hooks] python_fix = true` | Runs `ruff check --fix` and `ruff format` on the one `.py` file that Claude wrote |
+| `stop_check.py` | `Stop` | `[hooks] stop_check = true` | Runs `ruff check` on the `.py` files that git lists as changed. It blocks one time with the ruff lines |
+
+- **Off by default.** A project turns each hook on in `devkit.toml`. `[hooks] fix_exclude` lists `fnmatch` patterns of paths that both hooks skip.
+- **Fail open.** A hook that cannot run writes one line with a stable code, such as `tool-timeout`, and exits 1. Claude goes on.
+- **Project tools only.** Ruff comes from the project `.venv/bin/`. Git comes from `PATH` and runs no program from the repo settings.
+- **Project only.** The root is `CLAUDE_PROJECT_DIR`. If it is not set, or the session is outside it, the hooks do nothing.
+- **Shared edge.** `scripts/hook_io.py` is the source copy of the hook edge. `scripts/hook_cases.py` runs a hook as its own process for a test. [Decision record 0002](../../docs/adr/0002-one-hook-edge-copied-per-plugin.md) gives the reason.
+
 ## Needs
 
-None for the hook. The lints need the `agentic-dev-kit` Python package.
+None for the hooks. The fix and Stop hooks need ruff in the project `.venv`. The lints need the `agentic-dev-kit` Python package.
 
 ## Install
 

@@ -4,7 +4,35 @@ Stops personal data before it reaches the model: prompt, write, read and output 
 
 ## What it does
 
-Four hooks run on every prompt, write, read and tool result. They stop a personnummer, an email address or a phone number outside synthetic data before the model sees it. The `check-privacy` skill reports counts and places, never values.
+Four hooks run on every prompt, write, read and tool result. They stop a personnummer, an email address, a phone number or a bank identifier outside synthetic data before the model sees it. The `check-privacy` skill reports counts and places, never values.
+
+A bank identifier must pass a check, so a random code rarely counts:
+
+| Kind | Shape | Check |
+|---|---|---|
+| `iban` | Country code, 2 check digits, up to 30 letters and digits, in upper or lower case | The length for the country and the mod-97 check number |
+| `card` | 13 to 19 digits that start with 3, 4, 5 or 6, or 16 digits from 2221 to 2720 | Luhn check |
+| `account` | 6 to 20 digits after a label such as "account no." or "kontonummer" | Luhn check for a bankgiro or plusgiro number |
+
+A phone number has 9 or 10 national digits, in groups that a space or a hyphen separates. An 8-digit number counts only in the `0N-NN NN NN` form. A plain run of 10 digits is an `id`, unless it starts with 070, 072, 073, 076 or 079. A valid personnummer stays a `pnr`.
+
+## Golden set
+
+The test `test_golden.py` scores the `iban`, `card`, `account` and `phone` kinds against `tests/fixtures/golden_pii.jsonl`. The file holds 940 synthetic samples: 20 for each shape and for each hard negative. One seed makes it. Run `uv run python -m devkit_privacy.golden --write` to make it again. Each kind must have a precision of 0.96 or more and a recall of 0.98 or more. The test also scores 3 seeds that the file does not use.
+
+Two limits are known and measured:
+
+- Take an international bank account number (IBAN) with a bad check number. A digit group in it can count as a `phone` or a `card`, in about 0.4% of the samples.
+- About 0.1% of plain mobile numbers are also a valid personnummer. They count as `pnr`.
+
+## Settings
+
+| Key in `[privacy]` | Use |
+|---|---|
+| `kinds` | The kinds that the hooks and the scan stop |
+| `allowed_dirs` | Folder pairs where PII-shaped text is allowed |
+| `allowed_paths` | Glob patterns of project paths where PII-shaped text is allowed, such as `uv.lock` or `tests/cassettes/*` |
+| `allowlist` | A file of exact strings that the scan ignores |
 
 ## Needs
 

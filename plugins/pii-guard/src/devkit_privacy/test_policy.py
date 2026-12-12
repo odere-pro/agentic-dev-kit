@@ -84,3 +84,43 @@ def test_kinds_in_file_reads_up_to_the_size_limit(tmp_path: Path) -> None:
     policy = Policy.for_root(tmp_path)
     assert policy.kinds_in_file(tmp_path / "limit.txt") == ["email"]
     assert policy.kinds_in_file(tmp_path / "over.txt") == []
+
+
+IBAN = "SE45 5000 0000 " + "0583 9825 7466"
+CARD = "4111 1111 " + "1111 1111"
+
+
+def test_bank_kinds_count_by_default(tmp_path: Path) -> None:
+    text = f"iban {IBAN}, card {CARD}, account no. 1234-5 " + "123 456 789"
+    assert Policy.for_root(tmp_path).kinds_in(text) == ["account", "card", "iban"]
+
+
+def test_config_kinds_choose_which_kinds_count(tmp_path: Path) -> None:
+    (tmp_path / "devkit.toml").write_text('[privacy]\nkinds = ["email", "iban"]\n')
+    policy = Policy.for_root(tmp_path)
+    assert policy.kinds_in(f"{EMAIL}, {PHONE}, {IBAN}, {CARD}") == ["email", "iban"]
+
+
+@pytest.mark.parametrize("kinds", ['["iban", "bogus"]', '"iban"', "[]"])
+def test_config_kinds_with_an_unknown_kind_or_no_list_stop_the_policy(tmp_path: Path, kinds: str) -> None:
+    (tmp_path / "devkit.toml").write_text(f"[privacy]\nkinds = {kinds}\n")
+    with pytest.raises(ValueError, match="kinds"):
+        Policy.for_root(tmp_path)
+
+
+@pytest.mark.req("PII-SCAN")
+def test_allowed_paths_take_glob_patterns_and_single_root_files(tmp_path: Path) -> None:
+    (tmp_path / "devkit.toml").write_text('[privacy]\nallowed_paths = ["uv.lock", "tests/**/test_*.py", "samples/*"]\n')
+    policy = Policy.for_root(tmp_path)
+    for allowed in ("uv.lock", "tests/unit/deep/test_a.py", "samples/x/y.csv", str(tmp_path / "uv.lock")):
+        assert policy.allowed_path(Path(allowed)), allowed
+    for denied in ("src/uv.lock", "tests/helpers.py", "src/samples/x.csv"):
+        assert not policy.allowed_path(Path(denied)), denied
+    assert policy.allowed_path(Path("data/synthetic/a.txt"))
+
+
+@pytest.mark.req("PII-SCAN")
+def test_allowed_paths_that_are_not_a_list_of_text_stop_the_policy(tmp_path: Path) -> None:
+    (tmp_path / "devkit.toml").write_text('[privacy]\nallowed_paths = "uv.lock"\n')
+    with pytest.raises(ValueError, match="allowed_paths"):
+        Policy.for_root(tmp_path)

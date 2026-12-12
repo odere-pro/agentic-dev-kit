@@ -4,9 +4,9 @@ UV := uv run
 COV_MIN ?= 85
 TEST_BUDGET ?= 30
 
-.PHONY: help setup fmt lint type test lint-code lint-tests lint-style lint-general skills-lint pii-scan secrets validate \
+.PHONY: help setup fmt lint type test lint-code lint-size lint-tests lint-links lint-style lint-general skills-lint pii-scan secrets validate \
         skills-render check eval-plugin tag mutate mutation route ste-check ste-commits eval-ste test-workflows eval eval-chain eval-pair \
-        type-hooks slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory
+        type-hooks commit-lint slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -65,6 +65,9 @@ eval-chain: ## Eval one model chain: make eval-chain APP=<app> TASK=<mod:fn> CHA
 
 eval-pair: eval-chain ## Same as eval-chain; PAIR is the run-1 name of CHAIN
 
+commit-lint: ## Commit message shape: make commit-lint RANGE=main..HEAD, or FILE=<message file>
+	$(UV) python -m devkit_lints.commit_lint $(if $(RANGE),--range $(RANGE),--file $(or $(FILE),-))
+
 slice-check: ## Slice size check: make slice-check BASE=HEAD REPORT=1
 	$(UV) python -m devkit_lints.slice_check --base $(or $(BASE),HEAD) $(if $(REPORT),--report,)
 
@@ -97,8 +100,14 @@ ai-inventory: ## AI inventory of the repo: make ai-inventory WRITE=1
 lint-code: ## No comments in Python code
 	$(UV) python -m devkit_lints.lint_code
 
+lint-size: ## Module lines and function complexity under the [lints] limits
+	$(UV) python -m devkit_lints.lint_size
+
 lint-tests: ## Test determinism and requirement ids
 	$(UV) python -m devkit_lints.lint_tests
+
+lint-links: ## Docs point at real links, fences, make targets, modules and paths
+	$(UV) python -m devkit_lints.lint_links
 
 lint-style: ## Simplified Technical English on every Markdown file
 	$(UV) python -m devkit_lints.lint_style
@@ -125,7 +134,7 @@ validate: ## claude plugin validate on the marketplace and on each plugin
 skills-render: ## Rewrite the regulation skills from the rule registry
 	$(UV) python -m devkit_regcheck.skills --write
 
-check: lint lint-code lint-tests lint-style lint-general type test skills-lint slice-report pii-scan secrets validate ## The gate before every commit
+check: lint lint-code lint-size lint-tests lint-links lint-style lint-general type test skills-lint slice-report pii-scan secrets validate ## The gate before every commit
 
 mutate: ## Slow, not in check: mutation score of devkit_privacy
 	cd plugins/pii-guard && $(UV) --project ../.. mutmut run >/dev/null
@@ -154,12 +163,12 @@ eval-ste: ## Opt-in, uses tokens through OpenRouter: make eval-ste [STE_MODEL=..
 
 EVAL_OUT = out/evals/$(PLUGIN)$(if $(MODEL),-$(subst /,_,$(MODEL)))
 
-eval-plugin: ## Opt-in, uses tokens: make eval-plugin PLUGIN=reg-check [TAG=smoke] [RUNS=1] [MODEL=..] [CASE=<glob>]
+eval-plugin: ## Opt-in, uses tokens: make eval-plugin PLUGIN=reg-check [TAG=smoke] [RUNS=1] [MODEL=..] [CASE=<glob>] [ALLOW=Bash] [SCAFFOLD=1]
 	@mkdir -p $(EVAL_OUT)
 	@copy=$$($(UV) python -m devkit_lints.eval_copy plugins/$(PLUGIN) out/eval-plugins/$(PLUGIN)) || exit 2; \
 	  claude plugin eval "$$copy" --tag $${TAG:-smoke} --runs $${RUNS:-1} --ablation none \
 	  --concurrency 4 --max-cost-usd $${MAX_USD:-5} --no-publish --trust-plugin \
-	  $(if $(MODEL),--model $(MODEL)) $(if $(CASE),--case $(CASE)) \
+	  $(if $(MODEL),--model $(MODEL)) $(if $(CASE),--case $(CASE)) $(if $(ALLOW),--allow-tools '$(ALLOW)') $(if $(SCAFFOLD),--scaffold) \
 	  --output-dir $(EVAL_OUT) --json $(EVAL_OUT)/result.json; status=$$?; \
 	  $(UV) python -m devkit_lints.eval_table $(EVAL_OUT)/result.json; exit $$status
 

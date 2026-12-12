@@ -1,0 +1,940 @@
+{"text": "name;GB60JDFW78901257376491;120.50", "kind": "iban", "case": "compact"}
+{"text": "See NL96RYPN4549118215.", "kind": "iban", "case": "compact"}
+{"text": "{\"value\": \"FI5722993010141266\"}", "kind": "iban", "case": "compact"}
+{"text": "See FR3748880525340Z2MNWFFXQR47.", "kind": "iban", "case": "compact"}
+{"text": "name;FR63753722851876VNU5VYYPD84;120.50", "kind": "iban", "case": "compact"}
+{"text": "FI8523397493445046", "kind": "iban", "case": "compact"}
+{"text": "name;DE46587404393909320954;120.50", "kind": "iban", "case": "compact"}
+{"text": "See NO7235361849652.", "kind": "iban", "case": "compact"}
+{"text": "GB12IGRJ37683747957860", "kind": "iban", "case": "compact"}
+{"text": "{\"value\": \"FR5772923693111UGVX3KD94E17\"}", "kind": "iban", "case": "compact"}
+{"text": "See GB66LBAS40520944384979.", "kind": "iban", "case": "compact"}
+{"text": "{\"value\": \"DE07904230068508422746\"}", "kind": "iban", "case": "compact"}
+{"text": "See NO7343430271028.", "kind": "iban", "case": "compact"}
+{"text": "See GB12GEMX05164810969477.", "kind": "iban", "case": "compact"}
+{"text": "{\"value\": \"GB86COMK20708711754850\"}", "kind": "iban", "case": "compact"}
+{"text": "{\"value\": \"NO1647471004449\"}", "kind": "iban", "case": "compact"}
+{"text": "{\"value\": \"NL60XRRW8396401385\"}", "kind": "iban", "case": "compact"}
+{"text": "Pay to NO0433769306719 today.", "kind": "iban", "case": "compact"}
+{"text": "name;NO3385899642068;120.50", "kind": "iban", "case": "compact"}
+{"text": "Pay to NO0990696526949 today.", "kind": "iban", "case": "compact"}
+{"text": "NL28 JEVB 2501 0920 92", "kind": "iban", "case": "grouped"}
+{"text": "name;SE11 6483 9802 8049 1523 9079;120.50", "kind": "iban", "case": "grouped"}
+{"text": "See FR73 9903 2720 98SB 0ZCC 7QXT 966.", "kind": "iban", "case": "grouped"}
+{"text": "{\"value\": \"DE68 3224 0729 2102 7341 10\"}", "kind": "iban", "case": "grouped"}
+{"text": "See SE35 4499 2026 4306 6629 9638.", "kind": "iban", "case": "grouped"}
+{"text": "NO48 5007 6738 541", "kind": "iban", "case": "grouped"}
+{"text": "name;GB19 NKAR 5211 9314 2804 36;120.50", "kind": "iban", "case": "grouped"}
+{"text": "See FI30 8578 7309 7056 62.", "kind": "iban", "case": "grouped"}
+{"text": "See NO24 7412 4777 310.", "kind": "iban", "case": "grouped"}
+{"text": "See FR94 4571 5002 07TA PW8M E156 B31.", "kind": "iban", "case": "grouped"}
+{"text": "Pay to NL76 TIBE 6523 4369 06 today.", "kind": "iban", "case": "grouped"}
+{"text": "FR50 3680 4773 26ZX BX0B 5TY1 R01", "kind": "iban", "case": "grouped"}
+{"text": "See NL54 CLDX 3994 8856 89.", "kind": "iban", "case": "grouped"}
+{"text": "{\"value\": \"FI42 4466 2952 4415 06\"}", "kind": "iban", "case": "grouped"}
+{"text": "See GB26 EZJH 6477 4900 8572 50.", "kind": "iban", "case": "grouped"}
+{"text": "See DE78 9948 9438 2799 8170 26.", "kind": "iban", "case": "grouped"}
+{"text": "NL86 AXDQ 1241 8002 92", "kind": "iban", "case": "grouped"}
+{"text": "Pay to NL57 RLXW 0146 7419 49 today.", "kind": "iban", "case": "grouped"}
+{"text": "FR77 6399 6070 49BY X5CV 4SO8 M14", "kind": "iban", "case": "grouped"}
+{"text": "See NL49 OGET 4302 1009 36.", "kind": "iban", "case": "grouped"}
+{"text": "Pay to IBAN: SE81 4434 3871 8751 7464 5050 today.", "kind": "iban", "case": "labelled"}
+{"text": "Pay to IBAN: SE24 6512 3962 5505 4586 5833 today.", "kind": "iban", "case": "labelled"}
+{"text": "{\"value\": \"IBAN: SE47 1295 5271 2406 7173 0630\"}", "kind": "iban", "case": "labelled"}
+{"text": "IBAN: SE34 5386 4685 9238 6534 2650", "kind": "iban", "case": "labelled"}
+{"text": "Pay to IBAN: SE15 6007 2170 9030 8881 9917 today.", "kind": "iban", "case": "labelled"}
+{"text": "See IBAN: SE78 4449 4066 9517 1682 8278.", "kind": "iban", "case": "labelled"}
+{"text": "Pay to IBAN: SE40 4706 7983 4944 2244 1610 today.", "kind": "iban", "case": "labelled"}
+{"text": "IBAN: SE43 0667 6970 1686 3215 8084", "kind": "iban", "case": "labelled"}
+{"text": "{\"value\": \"IBAN: SE45 9951 3834 0940 7997 6559\"}", "kind": "iban", "case": "labelled"}
+{"text": "See IBAN: SE30 0668 8314 9108 8936 2499.", "kind": "iban", "case": "labelled"}
+{"text": "name;IBAN: SE77 9991 0061 3753 6774 6347;120.50", "kind": "iban", "case": "labelled"}
+{"text": "{\"value\": \"IBAN: SE77 0587 2076 3142 9454 0207\"}", "kind": "iban", "case": "labelled"}
+{"text": "Pay to IBAN: SE80 6512 2540 9754 8469 8567 today.", "kind": "iban", "case": "labelled"}
+{"text": "{\"value\": \"IBAN: SE28 4965 6017 1540 4290 3527\"}", "kind": "iban", "case": "labelled"}
+{"text": "IBAN: SE92 7469 8525 2934 5942 9881", "kind": "iban", "case": "labelled"}
+{"text": "Pay to IBAN: SE51 0850 0943 4890 8024 2705 today.", "kind": "iban", "case": "labelled"}
+{"text": "name;IBAN: SE60 4387 2431 6651 9098 9823;120.50", "kind": "iban", "case": "labelled"}
+{"text": "name;IBAN: SE63 6722 6864 3702 5230 0159;120.50", "kind": "iban", "case": "labelled"}
+{"text": "See IBAN: SE68 9041 8756 6427 9826 4778.", "kind": "iban", "case": "labelled"}
+{"text": "name;IBAN: SE57 2036 4786 1873 9121 3914;120.50", "kind": "iban", "case": "labelled"}
+{"text": "Pay to de78669881841307142346 today.", "kind": "iban", "case": "lower-case"}
+{"text": "name;de66565976895084589676;120.50", "kind": "iban", "case": "lower-case"}
+{"text": "Pay to de14203731128870041232 today.", "kind": "iban", "case": "lower-case"}
+{"text": "Pay to de76856749909139365212 today.", "kind": "iban", "case": "lower-case"}
+{"text": "Pay to de97382174863617098216 today.", "kind": "iban", "case": "lower-case"}
+{"text": "See de39826589971785608460.", "kind": "iban", "case": "lower-case"}
+{"text": "Pay to de71856557903500419097 today.", "kind": "iban", "case": "lower-case"}
+{"text": "name;de78775893141504413283;120.50", "kind": "iban", "case": "lower-case"}
+{"text": "See de44970438701837830034.", "kind": "iban", "case": "lower-case"}
+{"text": "{\"value\": \"de87613678828351591481\"}", "kind": "iban", "case": "lower-case"}
+{"text": "See de73044642958830301279.", "kind": "iban", "case": "lower-case"}
+{"text": "Pay to de98475442887564122453 today.", "kind": "iban", "case": "lower-case"}
+{"text": "Pay to de57167639408912142724 today.", "kind": "iban", "case": "lower-case"}
+{"text": "{\"value\": \"de69750323749087921858\"}", "kind": "iban", "case": "lower-case"}
+{"text": "Pay to de04771113190691774261 today.", "kind": "iban", "case": "lower-case"}
+{"text": "{\"value\": \"de28783669607088204295\"}", "kind": "iban", "case": "lower-case"}
+{"text": "Pay to de45622215028940234690 today.", "kind": "iban", "case": "lower-case"}
+{"text": "Pay to de82557190809871047250 today.", "kind": "iban", "case": "lower-case"}
+{"text": "See de95293658153040960512.", "kind": "iban", "case": "lower-case"}
+{"text": "Pay to de07901088150723555248 today.", "kind": "iban", "case": "lower-case"}
+{"text": "{\"value\": \"4934 7352 7453 9661\"}", "kind": "card", "case": "visa-grouped"}
+{"text": "{\"value\": \"4231 2695 1258 4131\"}", "kind": "card", "case": "visa-grouped"}
+{"text": "name;4193 9901 1946 7828;120.50", "kind": "card", "case": "visa-grouped"}
+{"text": "{\"value\": \"4371 8068 2814 9586\"}", "kind": "card", "case": "visa-grouped"}
+{"text": "name;4949 2237 4966 7303;120.50", "kind": "card", "case": "visa-grouped"}
+{"text": "See 4320 4309 7857 6571.", "kind": "card", "case": "visa-grouped"}
+{"text": "{\"value\": \"4295 5085 1688 9415\"}", "kind": "card", "case": "visa-grouped"}
+{"text": "See 4183 6532 6660 9020.", "kind": "card", "case": "visa-grouped"}
+{"text": "4775 5570 1252 9206", "kind": "card", "case": "visa-grouped"}
+{"text": "4442 0156 4301 5601", "kind": "card", "case": "visa-grouped"}
+{"text": "4770 1137 0566 8631", "kind": "card", "case": "visa-grouped"}
+{"text": "name;4285 2255 2019 0035;120.50", "kind": "card", "case": "visa-grouped"}
+{"text": "4839 9770 4786 7070", "kind": "card", "case": "visa-grouped"}
+{"text": "{\"value\": \"4713 8447 0177 5315\"}", "kind": "card", "case": "visa-grouped"}
+{"text": "Pay to 4731 3887 4340 6602 today.", "kind": "card", "case": "visa-grouped"}
+{"text": "{\"value\": \"4733 2050 0786 3914\"}", "kind": "card", "case": "visa-grouped"}
+{"text": "See 4184 0835 5680 0569.", "kind": "card", "case": "visa-grouped"}
+{"text": "See 4652 6894 6793 8174.", "kind": "card", "case": "visa-grouped"}
+{"text": "{\"value\": \"4922 9641 9930 9554\"}", "kind": "card", "case": "visa-grouped"}
+{"text": "Pay to 4334 2989 2854 8410 today.", "kind": "card", "case": "visa-grouped"}
+{"text": "name;4044924868626913;120.50", "kind": "card", "case": "visa-plain"}
+{"text": "{\"value\": \"4234049924634790\"}", "kind": "card", "case": "visa-plain"}
+{"text": "4153573326353185", "kind": "card", "case": "visa-plain"}
+{"text": "name;4240708897256202;120.50", "kind": "card", "case": "visa-plain"}
+{"text": "See 4388031752824390.", "kind": "card", "case": "visa-plain"}
+{"text": "4320066322833605", "kind": "card", "case": "visa-plain"}
+{"text": "4455828413436797", "kind": "card", "case": "visa-plain"}
+{"text": "4075644285517501", "kind": "card", "case": "visa-plain"}
+{"text": "4427191027513641", "kind": "card", "case": "visa-plain"}
+{"text": "See 4239993593630362.", "kind": "card", "case": "visa-plain"}
+{"text": "{\"value\": \"4574364138611007\"}", "kind": "card", "case": "visa-plain"}
+{"text": "{\"value\": \"4741681896258913\"}", "kind": "card", "case": "visa-plain"}
+{"text": "4843049868283250", "kind": "card", "case": "visa-plain"}
+{"text": "4016436291119717", "kind": "card", "case": "visa-plain"}
+{"text": "4458792651027931", "kind": "card", "case": "visa-plain"}
+{"text": "Pay to 4286493453963419 today.", "kind": "card", "case": "visa-plain"}
+{"text": "Pay to 4388115427945902 today.", "kind": "card", "case": "visa-plain"}
+{"text": "See 4643326593344736.", "kind": "card", "case": "visa-plain"}
+{"text": "See 4519170767167072.", "kind": "card", "case": "visa-plain"}
+{"text": "4993753865837236", "kind": "card", "case": "visa-plain"}
+{"text": "See 5543-2041-3288-6699.", "kind": "card", "case": "mastercard-dashed"}
+{"text": "Pay to 5546-7324-9191-8395 today.", "kind": "card", "case": "mastercard-dashed"}
+{"text": "Pay to 5199-2654-7774-3602 today.", "kind": "card", "case": "mastercard-dashed"}
+{"text": "See 5576-9322-4597-1178.", "kind": "card", "case": "mastercard-dashed"}
+{"text": "5153-7824-6542-6317", "kind": "card", "case": "mastercard-dashed"}
+{"text": "{\"value\": \"5533-3775-5532-7300\"}", "kind": "card", "case": "mastercard-dashed"}
+{"text": "5596-0712-1910-6754", "kind": "card", "case": "mastercard-dashed"}
+{"text": "5189-2776-5096-4444", "kind": "card", "case": "mastercard-dashed"}
+{"text": "{\"value\": \"5108-2040-8633-2796\"}", "kind": "card", "case": "mastercard-dashed"}
+{"text": "5123-8731-2343-9235", "kind": "card", "case": "mastercard-dashed"}
+{"text": "{\"value\": \"5111-0916-8058-4384\"}", "kind": "card", "case": "mastercard-dashed"}
+{"text": "Pay to 5176-9625-5099-5672 today.", "kind": "card", "case": "mastercard-dashed"}
+{"text": "See 5136-1683-7035-5027.", "kind": "card", "case": "mastercard-dashed"}
+{"text": "Pay to 5531-2350-0846-4124 today.", "kind": "card", "case": "mastercard-dashed"}
+{"text": "See 5261-6854-5683-8540.", "kind": "card", "case": "mastercard-dashed"}
+{"text": "5542-6050-2761-1946", "kind": "card", "case": "mastercard-dashed"}
+{"text": "Pay to 5521-4313-3473-7554 today.", "kind": "card", "case": "mastercard-dashed"}
+{"text": "5263-9629-0493-4298", "kind": "card", "case": "mastercard-dashed"}
+{"text": "{\"value\": \"5549-6564-3797-4948\"}", "kind": "card", "case": "mastercard-dashed"}
+{"text": "{\"value\": \"5205-9757-5155-3491\"}", "kind": "card", "case": "mastercard-dashed"}
+{"text": "{\"value\": \"2720 6766 5706 3337\"}", "kind": "card", "case": "mastercard-2-series"}
+{"text": "See 2720 4591 8196 7863.", "kind": "card", "case": "mastercard-2-series"}
+{"text": "Pay to 2720 2186 5145 3071 today.", "kind": "card", "case": "mastercard-2-series"}
+{"text": "name;2221 0692 3351 5927;120.50", "kind": "card", "case": "mastercard-2-series"}
+{"text": "Pay to 2720 0915 5925 7187 today.", "kind": "card", "case": "mastercard-2-series"}
+{"text": "name;2720 0662 2827 4755;120.50", "kind": "card", "case": "mastercard-2-series"}
+{"text": "{\"value\": \"2221 9772 4619 1454\"}", "kind": "card", "case": "mastercard-2-series"}
+{"text": "See 2221 1955 7895 2803.", "kind": "card", "case": "mastercard-2-series"}
+{"text": "2720 1005 2043 8527", "kind": "card", "case": "mastercard-2-series"}
+{"text": "See 2221 6346 1906 1638.", "kind": "card", "case": "mastercard-2-series"}
+{"text": "2221 6828 0976 7027", "kind": "card", "case": "mastercard-2-series"}
+{"text": "Pay to 2500 1609 8937 9758 today.", "kind": "card", "case": "mastercard-2-series"}
+{"text": "2221 8782 4274 4637", "kind": "card", "case": "mastercard-2-series"}
+{"text": "2221 5923 3594 8043", "kind": "card", "case": "mastercard-2-series"}
+{"text": "Pay to 2500 8903 4277 4176 today.", "kind": "card", "case": "mastercard-2-series"}
+{"text": "See 2221 2533 6231 4647.", "kind": "card", "case": "mastercard-2-series"}
+{"text": "See 2720 1267 2167 6540.", "kind": "card", "case": "mastercard-2-series"}
+{"text": "Pay to 2500 0179 2348 1621 today.", "kind": "card", "case": "mastercard-2-series"}
+{"text": "2720 7729 0561 9556", "kind": "card", "case": "mastercard-2-series"}
+{"text": "{\"value\": \"2720 4521 8406 0158\"}", "kind": "card", "case": "mastercard-2-series"}
+{"text": "name;3758 706557 28494;120.50", "kind": "card", "case": "amex"}
+{"text": "See 3413 736291 88615.", "kind": "card", "case": "amex"}
+{"text": "3787 741219 88871", "kind": "card", "case": "amex"}
+{"text": "Pay to 3722 212462 15059 today.", "kind": "card", "case": "amex"}
+{"text": "Pay to 3455 629438 47700 today.", "kind": "card", "case": "amex"}
+{"text": "See 3798 601288 97170.", "kind": "card", "case": "amex"}
+{"text": "See 3737 152672 42826.", "kind": "card", "case": "amex"}
+{"text": "{\"value\": \"3789 261177 25960\"}", "kind": "card", "case": "amex"}
+{"text": "3442 954974 96449", "kind": "card", "case": "amex"}
+{"text": "{\"value\": \"3723 323773 72831\"}", "kind": "card", "case": "amex"}
+{"text": "3464 789360 14928", "kind": "card", "case": "amex"}
+{"text": "{\"value\": \"3771 372371 45896\"}", "kind": "card", "case": "amex"}
+{"text": "name;3432 812899 42700;120.50", "kind": "card", "case": "amex"}
+{"text": "Pay to 3782 444414 86535 today.", "kind": "card", "case": "amex"}
+{"text": "Pay to 3776 585158 63942 today.", "kind": "card", "case": "amex"}
+{"text": "See 3455 290436 46589.", "kind": "card", "case": "amex"}
+{"text": "Pay to 3706 414304 12638 today.", "kind": "card", "case": "amex"}
+{"text": "3400 307939 67148", "kind": "card", "case": "amex"}
+{"text": "{\"value\": \"3441 845222 54785\"}", "kind": "card", "case": "amex"}
+{"text": "Pay to 3430 459582 27952 today.", "kind": "card", "case": "amex"}
+{"text": "account no. 5980-8 116 397 502", "kind": "account", "case": "account-no"}
+{"text": "See account no. 7136-4 977 151 385.", "kind": "account", "case": "account-no"}
+{"text": "name;account no. 1345-2 646 086 129;120.50", "kind": "account", "case": "account-no"}
+{"text": "account no. 1004-4 679 916 632", "kind": "account", "case": "account-no"}
+{"text": "account no. 7054-6 969 550 509", "kind": "account", "case": "account-no"}
+{"text": "{\"value\": \"account no. 7034-4 358 092 191\"}", "kind": "account", "case": "account-no"}
+{"text": "{\"value\": \"account no. 4135-5 917 768 088\"}", "kind": "account", "case": "account-no"}
+{"text": "Pay to account no. 6248-9 785 817 576 today.", "kind": "account", "case": "account-no"}
+{"text": "{\"value\": \"account no. 6957-3 252 483 146\"}", "kind": "account", "case": "account-no"}
+{"text": "See account no. 6746-6 849 159 566.", "kind": "account", "case": "account-no"}
+{"text": "account no. 5826-6 691 229 401", "kind": "account", "case": "account-no"}
+{"text": "account no. 1137-7 442 946 296", "kind": "account", "case": "account-no"}
+{"text": "account no. 7095-7 440 477 769", "kind": "account", "case": "account-no"}
+{"text": "{\"value\": \"account no. 2660-1 396 107 508\"}", "kind": "account", "case": "account-no"}
+{"text": "Pay to account no. 2345-3 569 540 002 today.", "kind": "account", "case": "account-no"}
+{"text": "See account no. 7106-6 745 787 765.", "kind": "account", "case": "account-no"}
+{"text": "See account no. 7640-2 612 585 234.", "kind": "account", "case": "account-no"}
+{"text": "name;account no. 8571-6 102 544 575;120.50", "kind": "account", "case": "account-no"}
+{"text": "name;account no. 3877-8 608 561 803;120.50", "kind": "account", "case": "account-no"}
+{"text": "name;account no. 4990-6 209 949 778;120.50", "kind": "account", "case": "account-no"}
+{"text": "name;Kontonummer: 3234 86 79765;120.50", "kind": "account", "case": "kontonummer"}
+{"text": "Kontonummer: 7196 82 82416", "kind": "account", "case": "kontonummer"}
+{"text": "{\"value\": \"Kontonummer: 9504 61 16491\"}", "kind": "account", "case": "kontonummer"}
+{"text": "Kontonummer: 7609 51 47542", "kind": "account", "case": "kontonummer"}
+{"text": "See Kontonummer: 6087 74 87090.", "kind": "account", "case": "kontonummer"}
+{"text": "name;Kontonummer: 2637 54 63291;120.50", "kind": "account", "case": "kontonummer"}
+{"text": "Pay to Kontonummer: 3681 54 43339 today.", "kind": "account", "case": "kontonummer"}
+{"text": "Pay to Kontonummer: 8622 55 33701 today.", "kind": "account", "case": "kontonummer"}
+{"text": "{\"value\": \"Kontonummer: 6213 98 77833\"}", "kind": "account", "case": "kontonummer"}
+{"text": "{\"value\": \"Kontonummer: 1301 20 83881\"}", "kind": "account", "case": "kontonummer"}
+{"text": "name;Kontonummer: 9338 72 53584;120.50", "kind": "account", "case": "kontonummer"}
+{"text": "See Kontonummer: 6063 38 65949.", "kind": "account", "case": "kontonummer"}
+{"text": "Kontonummer: 8776 78 97912", "kind": "account", "case": "kontonummer"}
+{"text": "Kontonummer: 3090 14 71562", "kind": "account", "case": "kontonummer"}
+{"text": "{\"value\": \"Kontonummer: 7778 10 21092\"}", "kind": "account", "case": "kontonummer"}
+{"text": "{\"value\": \"Kontonummer: 8882 92 41487\"}", "kind": "account", "case": "kontonummer"}
+{"text": "Kontonummer: 8482 93 59210", "kind": "account", "case": "kontonummer"}
+{"text": "See Kontonummer: 7308 84 75186.", "kind": "account", "case": "kontonummer"}
+{"text": "name;Kontonummer: 3486 44 71121;120.50", "kind": "account", "case": "kontonummer"}
+{"text": "{\"value\": \"Kontonummer: 4717 20 72515\"}", "kind": "account", "case": "kontonummer"}
+{"text": "Pay to konto 3690589647 today.", "kind": "account", "case": "konto-plain"}
+{"text": "Pay to konto 8297222919 today.", "kind": "account", "case": "konto-plain"}
+{"text": "konto 5960427036", "kind": "account", "case": "konto-plain"}
+{"text": "name;konto 4908137065;120.50", "kind": "account", "case": "konto-plain"}
+{"text": "konto 5293371004", "kind": "account", "case": "konto-plain"}
+{"text": "Pay to konto 8744408873 today.", "kind": "account", "case": "konto-plain"}
+{"text": "See konto 2436303409.", "kind": "account", "case": "konto-plain"}
+{"text": "See konto 1627518150.", "kind": "account", "case": "konto-plain"}
+{"text": "name;konto 9585662397;120.50", "kind": "account", "case": "konto-plain"}
+{"text": "See konto 2787839725.", "kind": "account", "case": "konto-plain"}
+{"text": "{\"value\": \"konto 9943082112\"}", "kind": "account", "case": "konto-plain"}
+{"text": "Pay to konto 9906691646 today.", "kind": "account", "case": "konto-plain"}
+{"text": "See konto 4438570180.", "kind": "account", "case": "konto-plain"}
+{"text": "name;konto 1766116454;120.50", "kind": "account", "case": "konto-plain"}
+{"text": "{\"value\": \"konto 7300830027\"}", "kind": "account", "case": "konto-plain"}
+{"text": "{\"value\": \"konto 8050974062\"}", "kind": "account", "case": "konto-plain"}
+{"text": "konto 6567894793", "kind": "account", "case": "konto-plain"}
+{"text": "name;konto 9064858458;120.50", "kind": "account", "case": "konto-plain"}
+{"text": "name;konto 3115206491;120.50", "kind": "account", "case": "konto-plain"}
+{"text": "See konto 6940071585.", "kind": "account", "case": "konto-plain"}
+{"text": "Account number 26268105", "kind": "account", "case": "account-number"}
+{"text": "Account number 83892080", "kind": "account", "case": "account-number"}
+{"text": "Pay to Account number 37405565 today.", "kind": "account", "case": "account-number"}
+{"text": "name;Account number 26509532;120.50", "kind": "account", "case": "account-number"}
+{"text": "Pay to Account number 54970589 today.", "kind": "account", "case": "account-number"}
+{"text": "See Account number 22838194.", "kind": "account", "case": "account-number"}
+{"text": "Pay to Account number 52092043 today.", "kind": "account", "case": "account-number"}
+{"text": "Account number 49959801", "kind": "account", "case": "account-number"}
+{"text": "{\"value\": \"Account number 76507283\"}", "kind": "account", "case": "account-number"}
+{"text": "{\"value\": \"Account number 16811878\"}", "kind": "account", "case": "account-number"}
+{"text": "Account number 89204978", "kind": "account", "case": "account-number"}
+{"text": "Account number 78807480", "kind": "account", "case": "account-number"}
+{"text": "Account number 42133274", "kind": "account", "case": "account-number"}
+{"text": "name;Account number 86861820;120.50", "kind": "account", "case": "account-number"}
+{"text": "See Account number 83148179.", "kind": "account", "case": "account-number"}
+{"text": "name;Account number 13834735;120.50", "kind": "account", "case": "account-number"}
+{"text": "See Account number 18467551.", "kind": "account", "case": "account-number"}
+{"text": "{\"value\": \"Account number 81346124\"}", "kind": "account", "case": "account-number"}
+{"text": "See Account number 23408427.", "kind": "account", "case": "account-number"}
+{"text": "See Account number 25441472.", "kind": "account", "case": "account-number"}
+{"text": "name;bankgiro 5685-1082;120.50", "kind": "account", "case": "bankgiro"}
+{"text": "Pay to bankgiro 5419-1358 today.", "kind": "account", "case": "bankgiro"}
+{"text": "See bankgiro 5741-4211.", "kind": "account", "case": "bankgiro"}
+{"text": "bankgiro 5226-2631", "kind": "account", "case": "bankgiro"}
+{"text": "name;bankgiro 5159-5783;120.50", "kind": "account", "case": "bankgiro"}
+{"text": "Pay to bankgiro 5841-7510 today.", "kind": "account", "case": "bankgiro"}
+{"text": "Pay to bankgiro 5656-8785 today.", "kind": "account", "case": "bankgiro"}
+{"text": "See bankgiro 5103-5277.", "kind": "account", "case": "bankgiro"}
+{"text": "{\"value\": \"bankgiro 5181-8847\"}", "kind": "account", "case": "bankgiro"}
+{"text": "{\"value\": \"bankgiro 5731-5566\"}", "kind": "account", "case": "bankgiro"}
+{"text": "name;bankgiro 5855-2183;120.50", "kind": "account", "case": "bankgiro"}
+{"text": "Pay to bankgiro 5012-1573 today.", "kind": "account", "case": "bankgiro"}
+{"text": "See bankgiro 5510-9078.", "kind": "account", "case": "bankgiro"}
+{"text": "name;bankgiro 5349-0835;120.50", "kind": "account", "case": "bankgiro"}
+{"text": "See bankgiro 5429-4301.", "kind": "account", "case": "bankgiro"}
+{"text": "Pay to bankgiro 5210-1151 today.", "kind": "account", "case": "bankgiro"}
+{"text": "name;bankgiro 5243-0857;120.50", "kind": "account", "case": "bankgiro"}
+{"text": "{\"value\": \"bankgiro 5279-4914\"}", "kind": "account", "case": "bankgiro"}
+{"text": "name;bankgiro 5384-6713;120.50", "kind": "account", "case": "bankgiro"}
+{"text": "bankgiro 5474-3422", "kind": "account", "case": "bankgiro"}
+{"text": "plusgiro 493581-3", "kind": "account", "case": "plusgiro"}
+{"text": "{\"value\": \"plusgiro 419034-4\"}", "kind": "account", "case": "plusgiro"}
+{"text": "{\"value\": \"plusgiro 428647-2\"}", "kind": "account", "case": "plusgiro"}
+{"text": "name;plusgiro 498308-6;120.50", "kind": "account", "case": "plusgiro"}
+{"text": "See plusgiro 489775-7.", "kind": "account", "case": "plusgiro"}
+{"text": "name;plusgiro 477043-4;120.50", "kind": "account", "case": "plusgiro"}
+{"text": "See plusgiro 412947-4.", "kind": "account", "case": "plusgiro"}
+{"text": "See plusgiro 449386-2.", "kind": "account", "case": "plusgiro"}
+{"text": "name;plusgiro 499991-8;120.50", "kind": "account", "case": "plusgiro"}
+{"text": "See plusgiro 403677-8.", "kind": "account", "case": "plusgiro"}
+{"text": "See plusgiro 493166-3.", "kind": "account", "case": "plusgiro"}
+{"text": "Pay to plusgiro 440644-3 today.", "kind": "account", "case": "plusgiro"}
+{"text": "{\"value\": \"plusgiro 451184-6\"}", "kind": "account", "case": "plusgiro"}
+{"text": "name;plusgiro 478328-8;120.50", "kind": "account", "case": "plusgiro"}
+{"text": "Pay to plusgiro 479853-4 today.", "kind": "account", "case": "plusgiro"}
+{"text": "{\"value\": \"plusgiro 464246-8\"}", "kind": "account", "case": "plusgiro"}
+{"text": "See plusgiro 493848-6.", "kind": "account", "case": "plusgiro"}
+{"text": "plusgiro 430356-6", "kind": "account", "case": "plusgiro"}
+{"text": "See plusgiro 457490-1.", "kind": "account", "case": "plusgiro"}
+{"text": "Pay to plusgiro 466282-1 today.", "kind": "account", "case": "plusgiro"}
+{"text": "See 072-468 18 55.", "kind": "phone", "case": "mobile"}
+{"text": "name;076-584 63 12;120.50", "kind": "phone", "case": "mobile"}
+{"text": "See 070-623 63 13.", "kind": "phone", "case": "mobile"}
+{"text": "See 073-377 88 59.", "kind": "phone", "case": "mobile"}
+{"text": "{\"value\": \"072-317 66 98\"}", "kind": "phone", "case": "mobile"}
+{"text": "name;070-287 20 22;120.50", "kind": "phone", "case": "mobile"}
+{"text": "name;072-996 76 34;120.50", "kind": "phone", "case": "mobile"}
+{"text": "{\"value\": \"072-785 59 27\"}", "kind": "phone", "case": "mobile"}
+{"text": "{\"value\": \"070-980 61 12\"}", "kind": "phone", "case": "mobile"}
+{"text": "See 072-881 69 32.", "kind": "phone", "case": "mobile"}
+{"text": "Pay to 073-487 23 41 today.", "kind": "phone", "case": "mobile"}
+{"text": "name;070-403 50 63;120.50", "kind": "phone", "case": "mobile"}
+{"text": "See 073-815 47 33.", "kind": "phone", "case": "mobile"}
+{"text": "{\"value\": \"072-441 31 58\"}", "kind": "phone", "case": "mobile"}
+{"text": "Pay to 076-369 87 58 today.", "kind": "phone", "case": "mobile"}
+{"text": "073-420 32 50", "kind": "phone", "case": "mobile"}
+{"text": "072-588 11 35", "kind": "phone", "case": "mobile"}
+{"text": "Pay to 073-627 74 97 today.", "kind": "phone", "case": "mobile"}
+{"text": "name;072-359 71 88;120.50", "kind": "phone", "case": "mobile"}
+{"text": "Pay to 076-429 55 66 today.", "kind": "phone", "case": "mobile"}
+{"text": "{\"value\": \"0725094888\"}", "kind": "phone", "case": "mobile-compact"}
+{"text": "Pay to 0721864025 today.", "kind": "phone", "case": "mobile-compact"}
+{"text": "{\"value\": \"0709617802\"}", "kind": "phone", "case": "mobile-compact"}
+{"text": "Pay to 0703318746 today.", "kind": "phone", "case": "mobile-compact"}
+{"text": "name;0709117469;120.50", "kind": "phone", "case": "mobile-compact"}
+{"text": "name;0721087738;120.50", "kind": "phone", "case": "mobile-compact"}
+{"text": "See 0766858187.", "kind": "phone", "case": "mobile-compact"}
+{"text": "name;0766813511;120.50", "kind": "phone", "case": "mobile-compact"}
+{"text": "Pay to 0727156793 today.", "kind": "phone", "case": "mobile-compact"}
+{"text": "Pay to 0705126933 today.", "kind": "phone", "case": "mobile-compact"}
+{"text": "{\"value\": \"0738877524\"}", "kind": "phone", "case": "mobile-compact"}
+{"text": "See 0761976514.", "kind": "phone", "case": "mobile-compact"}
+{"text": "See 0728547511.", "kind": "phone", "case": "mobile-compact"}
+{"text": "name;0730156047;120.50", "kind": "phone", "case": "mobile-compact"}
+{"text": "{\"value\": \"0767756259\"}", "kind": "phone", "case": "mobile-compact"}
+{"text": "{\"value\": \"0734422586\"}", "kind": "phone", "case": "mobile-compact"}
+{"text": "name;0763458938;120.50", "kind": "phone", "case": "mobile-compact"}
+{"text": "0708740483", "kind": "phone", "case": "mobile-compact"}
+{"text": "Pay to 0731934443 today.", "kind": "phone", "case": "mobile-compact"}
+{"text": "{\"value\": \"0708807822\"}", "kind": "phone", "case": "mobile-compact"}
+{"text": "08-537 527 52", "kind": "phone", "case": "stockholm"}
+{"text": "See 08-107 914 13.", "kind": "phone", "case": "stockholm"}
+{"text": "Pay to 08-324 549 37 today.", "kind": "phone", "case": "stockholm"}
+{"text": "08-973 133 19", "kind": "phone", "case": "stockholm"}
+{"text": "Pay to 08-208 624 94 today.", "kind": "phone", "case": "stockholm"}
+{"text": "name;08-966 989 99;120.50", "kind": "phone", "case": "stockholm"}
+{"text": "08-672 760 58", "kind": "phone", "case": "stockholm"}
+{"text": "See 08-752 935 26.", "kind": "phone", "case": "stockholm"}
+{"text": "name;08-395 164 84;120.50", "kind": "phone", "case": "stockholm"}
+{"text": "name;08-250 831 89;120.50", "kind": "phone", "case": "stockholm"}
+{"text": "Pay to 08-203 542 49 today.", "kind": "phone", "case": "stockholm"}
+{"text": "08-830 906 55", "kind": "phone", "case": "stockholm"}
+{"text": "Pay to 08-523 318 70 today.", "kind": "phone", "case": "stockholm"}
+{"text": "See 08-553 542 81.", "kind": "phone", "case": "stockholm"}
+{"text": "Pay to 08-601 559 30 today.", "kind": "phone", "case": "stockholm"}
+{"text": "{\"value\": \"08-350 233 80\"}", "kind": "phone", "case": "stockholm"}
+{"text": "08-136 812 16", "kind": "phone", "case": "stockholm"}
+{"text": "name;08-474 216 68;120.50", "kind": "phone", "case": "stockholm"}
+{"text": "name;08-886 128 35;120.50", "kind": "phone", "case": "stockholm"}
+{"text": "{\"value\": \"08-874 151 32\"}", "kind": "phone", "case": "stockholm"}
+{"text": "name;031-31 64 91;120.50", "kind": "phone", "case": "regional"}
+{"text": "{\"value\": \"031-48 28 41\"}", "kind": "phone", "case": "regional"}
+{"text": "031-19 85 65", "kind": "phone", "case": "regional"}
+{"text": "031-39 54 65", "kind": "phone", "case": "regional"}
+{"text": "031-68 93 27", "kind": "phone", "case": "regional"}
+{"text": "name;031-95 88 46;120.50", "kind": "phone", "case": "regional"}
+{"text": "See 031-59 66 59.", "kind": "phone", "case": "regional"}
+{"text": "{\"value\": \"031-60 73 41\"}", "kind": "phone", "case": "regional"}
+{"text": "See 031-11 64 23.", "kind": "phone", "case": "regional"}
+{"text": "name;031-56 26 27;120.50", "kind": "phone", "case": "regional"}
+{"text": "See 031-48 50 63.", "kind": "phone", "case": "regional"}
+{"text": "{\"value\": \"031-37 17 47\"}", "kind": "phone", "case": "regional"}
+{"text": "031-51 51 70", "kind": "phone", "case": "regional"}
+{"text": "031-15 89 38", "kind": "phone", "case": "regional"}
+{"text": "See 031-90 84 81.", "kind": "phone", "case": "regional"}
+{"text": "Pay to 031-89 71 12 today.", "kind": "phone", "case": "regional"}
+{"text": "{\"value\": \"031-85 75 69\"}", "kind": "phone", "case": "regional"}
+{"text": "{\"value\": \"031-10 79 91\"}", "kind": "phone", "case": "regional"}
+{"text": "name;031-84 63 98;120.50", "kind": "phone", "case": "regional"}
+{"text": "031-14 10 65", "kind": "phone", "case": "regional"}
+{"text": "{\"value\": \"+46 70 211 37 37\"}", "kind": "phone", "case": "international"}
+{"text": "See +46 72 933 59 53.", "kind": "phone", "case": "international"}
+{"text": "Pay to +46 76 377 16 30 today.", "kind": "phone", "case": "international"}
+{"text": "{\"value\": \"+46 76 185 38 94\"}", "kind": "phone", "case": "international"}
+{"text": "Pay to +46 70 598 32 54 today.", "kind": "phone", "case": "international"}
+{"text": "Pay to +46 76 527 46 48 today.", "kind": "phone", "case": "international"}
+{"text": "+46 72 704 42 14", "kind": "phone", "case": "international"}
+{"text": "name;+46 76 234 19 12;120.50", "kind": "phone", "case": "international"}
+{"text": "See +46 73 992 61 47.", "kind": "phone", "case": "international"}
+{"text": "Pay to +46 70 765 38 12 today.", "kind": "phone", "case": "international"}
+{"text": "Pay to +46 70 588 98 29 today.", "kind": "phone", "case": "international"}
+{"text": "{\"value\": \"+46 72 224 71 56\"}", "kind": "phone", "case": "international"}
+{"text": "Pay to +46 70 266 31 57 today.", "kind": "phone", "case": "international"}
+{"text": "{\"value\": \"+46 70 264 53 98\"}", "kind": "phone", "case": "international"}
+{"text": "Pay to +46 73 277 69 54 today.", "kind": "phone", "case": "international"}
+{"text": "name;+46 72 767 54 72;120.50", "kind": "phone", "case": "international"}
+{"text": "{\"value\": \"+46 73 293 73 38\"}", "kind": "phone", "case": "international"}
+{"text": "Pay to +46 73 187 67 24 today.", "kind": "phone", "case": "international"}
+{"text": "Pay to +46 73 924 11 81 today.", "kind": "phone", "case": "international"}
+{"text": "name;+46 72 943 96 69;120.50", "kind": "phone", "case": "international"}
+{"text": "{\"value\": \"08-79 36 77\"}", "kind": "phone", "case": "short-landline"}
+{"text": "Pay to 08-23 55 18 today.", "kind": "phone", "case": "short-landline"}
+{"text": "Pay to 08-29 62 56 today.", "kind": "phone", "case": "short-landline"}
+{"text": "08-15 63 26", "kind": "phone", "case": "short-landline"}
+{"text": "08-17 72 81", "kind": "phone", "case": "short-landline"}
+{"text": "Pay to 08-97 74 24 today.", "kind": "phone", "case": "short-landline"}
+{"text": "See 08-48 35 81.", "kind": "phone", "case": "short-landline"}
+{"text": "See 08-78 11 96.", "kind": "phone", "case": "short-landline"}
+{"text": "{\"value\": \"08-42 52 78\"}", "kind": "phone", "case": "short-landline"}
+{"text": "name;08-22 98 74;120.50", "kind": "phone", "case": "short-landline"}
+{"text": "name;08-70 54 42;120.50", "kind": "phone", "case": "short-landline"}
+{"text": "{\"value\": \"08-90 15 68\"}", "kind": "phone", "case": "short-landline"}
+{"text": "08-63 81 71", "kind": "phone", "case": "short-landline"}
+{"text": "See 08-71 82 61.", "kind": "phone", "case": "short-landline"}
+{"text": "name;08-18 39 13;120.50", "kind": "phone", "case": "short-landline"}
+{"text": "Pay to 08-87 30 58 today.", "kind": "phone", "case": "short-landline"}
+{"text": "{\"value\": \"08-71 58 33\"}", "kind": "phone", "case": "short-landline"}
+{"text": "Pay to 08-52 72 37 today.", "kind": "phone", "case": "short-landline"}
+{"text": "{\"value\": \"08-13 77 98\"}", "kind": "phone", "case": "short-landline"}
+{"text": "Pay to 08-42 38 21 today.", "kind": "phone", "case": "short-landline"}
+{"text": "NL45 YOJK 8936 5994 44", "kind": "none", "case": "iban-bad-check"}
+{"text": "SE62 8125 3954 6392 3431 8621", "kind": "none", "case": "iban-bad-check"}
+{"text": "FR43 5842 5650 81EN 6NOS Y0ND X41", "kind": "none", "case": "iban-bad-check"}
+{"text": "NO81 6167 6228 631", "kind": "none", "case": "iban-bad-check"}
+{"text": "DE04 9332 6831 8973 7209 86", "kind": "none", "case": "iban-bad-check"}
+{"text": "DE92 1490 6658 4434 7808 64", "kind": "none", "case": "iban-bad-check"}
+{"text": "GB87 EFSZ 9372 9705 6820 42", "kind": "none", "case": "iban-bad-check"}
+{"text": "DE60 2429 8126 7914 7086 62", "kind": "none", "case": "iban-bad-check"}
+{"text": "FI80 8554 8266 9385 25", "kind": "none", "case": "iban-bad-check"}
+{"text": "SE98 7620 4238 8438 7558 2246", "kind": "none", "case": "iban-bad-check"}
+{"text": "FR72 4178 2231 87XQ 2XBO U1MD A08", "kind": "none", "case": "iban-bad-check"}
+{"text": "FR28 0272 5927 87N2 NBHX 0DG7 J99", "kind": "none", "case": "iban-bad-check"}
+{"text": "FI96 1716 7325 2583 81", "kind": "none", "case": "iban-bad-check"}
+{"text": "FI85 3983 0298 2448 81", "kind": "none", "case": "iban-bad-check"}
+{"text": "NO05 9441 4376 213", "kind": "none", "case": "iban-bad-check"}
+{"text": "SE28 1691 7306 8479 3582 9413", "kind": "none", "case": "iban-bad-check"}
+{"text": "NL11 UAJA 4896 0333 62", "kind": "none", "case": "iban-bad-check"}
+{"text": "NO95 2128 0084 261", "kind": "none", "case": "iban-bad-check"}
+{"text": "DE67 0925 4175 7413 5706 11", "kind": "none", "case": "iban-bad-check"}
+{"text": "DE97 6128 8649 0534 9949 15", "kind": "none", "case": "iban-bad-check"}
+{"text": "CY74 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "UT88 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "EA69 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "YM45 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "EJ66 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "KM38 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "JL44 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "AW14 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "XG13 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "XQ27 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "BY42 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "VQ35 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "LG30 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "LY63 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "WY39 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "PA82 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "MB69 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "DE66 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "JC58 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "BX39 ABCD EFGH IJKL", "kind": "none", "case": "product-code"}
+{"text": "4543 9104 0912 0166", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4199 0546 8459 5151", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4379 1281 9722 8013", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4327 5418 8720 8835", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4940 7453 7242 2341", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4301 5690 2498 1378", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4448 6250 9878 6749", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4868 9016 2682 0495", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4579 9942 2676 8123", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4088 3428 3226 0701", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4935 8164 7547 5770", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4303 8734 5147 9510", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4197 6144 3410 0180", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4768 6770 5838 4322", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4079 3678 7275 5543", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4502 0768 7735 7679", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4975 3871 5662 8971", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4762 7106 9477 9997", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4600 6732 4140 4103", "kind": "none", "case": "card-bad-luhn"}
+{"text": "4513 1112 7640 2573", "kind": "none", "case": "card-bad-luhn"}
+{"text": "1804690567558378", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "9837582073585652", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "7846505659591664", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "1656545961130860", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "8377204672439433", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "7487363954288683", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "1494863340949611", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "1655692647688282", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "8302630876345200", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "8611868074446349", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "1838189437997056", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "9711630211557322", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "7826818802797524", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "1656760525432534", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "9651527317459084", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "7060434715871193", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "1260236552553573", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "9186138942414975", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "1475329000260700", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "1626410727950225", "kind": "none", "case": "luhn-digits-other-prefix"}
+{"text": "1704145085476", "kind": "none", "case": "epoch-millis"}
+{"text": "1718927950961", "kind": "none", "case": "epoch-millis"}
+{"text": "1733897900435", "kind": "none", "case": "epoch-millis"}
+{"text": "1778369898996", "kind": "none", "case": "epoch-millis"}
+{"text": "1769687811734", "kind": "none", "case": "epoch-millis"}
+{"text": "1734552337877", "kind": "none", "case": "epoch-millis"}
+{"text": "1730921941727", "kind": "none", "case": "epoch-millis"}
+{"text": "1795501614284", "kind": "none", "case": "epoch-millis"}
+{"text": "1757810265153", "kind": "none", "case": "epoch-millis"}
+{"text": "1705628448813", "kind": "none", "case": "epoch-millis"}
+{"text": "1767131993449", "kind": "none", "case": "epoch-millis"}
+{"text": "1738990406584", "kind": "none", "case": "epoch-millis"}
+{"text": "1769387468414", "kind": "none", "case": "epoch-millis"}
+{"text": "1759597648619", "kind": "none", "case": "epoch-millis"}
+{"text": "1779014080531", "kind": "none", "case": "epoch-millis"}
+{"text": "1795261131656", "kind": "none", "case": "epoch-millis"}
+{"text": "1717379185737", "kind": "none", "case": "epoch-millis"}
+{"text": "1770625336624", "kind": "none", "case": "epoch-millis"}
+{"text": "1722605642958", "kind": "none", "case": "epoch-millis"}
+{"text": "1764237544918", "kind": "none", "case": "epoch-millis"}
+{"text": "ISBN 978-6-413-14895-9", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-3-247-62652-1", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-9-115-53426-9", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-4-653-99776-2", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-5-400-35991-3", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-1-620-88439-3", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-1-439-63513-1", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-6-448-38902-9", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-1-151-59066-2", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-6-404-59940-7", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-7-865-14193-7", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-1-603-97269-3", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-2-556-18972-1", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-3-633-96105-8", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-2-201-17903-3", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-2-620-83123-3", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-7-340-24128-2", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-3-227-93003-5", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-6-908-32121-2", "kind": "none", "case": "isbn"}
+{"text": "ISBN 978-7-715-35928-6", "kind": "none", "case": "isbn"}
+{"text": "total 8 803 377,66 kr", "kind": "none", "case": "amount"}
+{"text": "total 7 766 418,24 kr", "kind": "none", "case": "amount"}
+{"text": "total 3 896 868,86 kr", "kind": "none", "case": "amount"}
+{"text": "total 2 028 950,94 kr", "kind": "none", "case": "amount"}
+{"text": "total 6 591 189,62 kr", "kind": "none", "case": "amount"}
+{"text": "total 1 292 633,20 kr", "kind": "none", "case": "amount"}
+{"text": "total 7 973 019,59 kr", "kind": "none", "case": "amount"}
+{"text": "total 3 322 631,76 kr", "kind": "none", "case": "amount"}
+{"text": "total 5 528 439,24 kr", "kind": "none", "case": "amount"}
+{"text": "total 8 903 652,23 kr", "kind": "none", "case": "amount"}
+{"text": "total 7 636 506,43 kr", "kind": "none", "case": "amount"}
+{"text": "total 1 016 288,97 kr", "kind": "none", "case": "amount"}
+{"text": "total 1 055 017,69 kr", "kind": "none", "case": "amount"}
+{"text": "total 5 729 943,20 kr", "kind": "none", "case": "amount"}
+{"text": "total 1 856 467,43 kr", "kind": "none", "case": "amount"}
+{"text": "total 8 178 374,51 kr", "kind": "none", "case": "amount"}
+{"text": "total 7 753 726,91 kr", "kind": "none", "case": "amount"}
+{"text": "total 1 929 314,47 kr", "kind": "none", "case": "amount"}
+{"text": "total 7 317 285,47 kr", "kind": "none", "case": "amount"}
+{"text": "total 6 137 871,19 kr", "kind": "none", "case": "amount"}
+{"text": "2017-03-14", "kind": "none", "case": "date"}
+{"text": "2019-01-05", "kind": "none", "case": "date"}
+{"text": "2024-01-06", "kind": "none", "case": "date"}
+{"text": "2020-03-08", "kind": "none", "case": "date"}
+{"text": "2014-05-21", "kind": "none", "case": "date"}
+{"text": "2027-11-25", "kind": "none", "case": "date"}
+{"text": "2016-05-25", "kind": "none", "case": "date"}
+{"text": "2012-02-13", "kind": "none", "case": "date"}
+{"text": "2011-12-05", "kind": "none", "case": "date"}
+{"text": "2021-05-07", "kind": "none", "case": "date"}
+{"text": "2017-09-15", "kind": "none", "case": "date"}
+{"text": "2010-10-07", "kind": "none", "case": "date"}
+{"text": "2018-05-24", "kind": "none", "case": "date"}
+{"text": "2020-07-11", "kind": "none", "case": "date"}
+{"text": "2010-04-26", "kind": "none", "case": "date"}
+{"text": "2013-05-14", "kind": "none", "case": "date"}
+{"text": "2011-07-23", "kind": "none", "case": "date"}
+{"text": "2021-09-18", "kind": "none", "case": "date"}
+{"text": "2018-11-07", "kind": "none", "case": "date"}
+{"text": "2028-12-26", "kind": "none", "case": "date"}
+{"text": "account 2025-06-06", "kind": "none", "case": "account-date"}
+{"text": "account 2012-03-03", "kind": "none", "case": "account-date"}
+{"text": "account 2011-10-13", "kind": "none", "case": "account-date"}
+{"text": "account 2013-09-27", "kind": "none", "case": "account-date"}
+{"text": "account 2015-05-16", "kind": "none", "case": "account-date"}
+{"text": "account 2020-12-28", "kind": "none", "case": "account-date"}
+{"text": "account 2015-07-14", "kind": "none", "case": "account-date"}
+{"text": "account 2027-04-11", "kind": "none", "case": "account-date"}
+{"text": "account 2021-08-01", "kind": "none", "case": "account-date"}
+{"text": "account 2022-07-19", "kind": "none", "case": "account-date"}
+{"text": "account 2028-09-17", "kind": "none", "case": "account-date"}
+{"text": "account 2014-03-06", "kind": "none", "case": "account-date"}
+{"text": "account 2012-01-04", "kind": "none", "case": "account-date"}
+{"text": "account 2020-06-07", "kind": "none", "case": "account-date"}
+{"text": "account 2020-10-25", "kind": "none", "case": "account-date"}
+{"text": "account 2018-12-26", "kind": "none", "case": "account-date"}
+{"text": "account 2021-10-09", "kind": "none", "case": "account-date"}
+{"text": "account 2011-06-11", "kind": "none", "case": "account-date"}
+{"text": "account 2028-01-05", "kind": "none", "case": "account-date"}
+{"text": "account 2017-05-14", "kind": "none", "case": "account-date"}
+{"text": "account 7290", "kind": "none", "case": "account-short"}
+{"text": "account 8199", "kind": "none", "case": "account-short"}
+{"text": "account 5173", "kind": "none", "case": "account-short"}
+{"text": "account 9979", "kind": "none", "case": "account-short"}
+{"text": "account 4653", "kind": "none", "case": "account-short"}
+{"text": "account 9481", "kind": "none", "case": "account-short"}
+{"text": "account 3348", "kind": "none", "case": "account-short"}
+{"text": "account 2013", "kind": "none", "case": "account-short"}
+{"text": "account 4865", "kind": "none", "case": "account-short"}
+{"text": "account 9816", "kind": "none", "case": "account-short"}
+{"text": "account 6725", "kind": "none", "case": "account-short"}
+{"text": "account 9900", "kind": "none", "case": "account-short"}
+{"text": "account 9223", "kind": "none", "case": "account-short"}
+{"text": "account 7293", "kind": "none", "case": "account-short"}
+{"text": "account 1140", "kind": "none", "case": "account-short"}
+{"text": "account 7548", "kind": "none", "case": "account-short"}
+{"text": "account 1587", "kind": "none", "case": "account-short"}
+{"text": "account 9515", "kind": "none", "case": "account-short"}
+{"text": "account 2564", "kind": "none", "case": "account-short"}
+{"text": "account 3369", "kind": "none", "case": "account-short"}
+{"text": "account settings saved at 5664", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 4681", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 1197", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 1288", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 4109", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 7655", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 7076", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 9694", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 5503", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 2404", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 1245", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 8365", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 1834", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 8442", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 1560", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 2127", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 3909", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 4560", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 9640", "kind": "none", "case": "account-word"}
+{"text": "account settings saved at 2411", "kind": "none", "case": "account-word"}
+{"text": "accounting 1988 1121 00", "kind": "none", "case": "accounting"}
+{"text": "accounting 3473 1747 00", "kind": "none", "case": "accounting"}
+{"text": "accounting 2732 7644 93", "kind": "none", "case": "accounting"}
+{"text": "accounting 4132 1384 40", "kind": "none", "case": "accounting"}
+{"text": "accounting 7934 9511 42", "kind": "none", "case": "accounting"}
+{"text": "accounting 1649 9961 94", "kind": "none", "case": "accounting"}
+{"text": "accounting 1330 0943 62", "kind": "none", "case": "accounting"}
+{"text": "accounting 8417 6912 32", "kind": "none", "case": "accounting"}
+{"text": "accounting 2435 0691 26", "kind": "none", "case": "accounting"}
+{"text": "accounting 9920 5253 90", "kind": "none", "case": "accounting"}
+{"text": "accounting 5701 4375 13", "kind": "none", "case": "accounting"}
+{"text": "accounting 7977 0556 19", "kind": "none", "case": "accounting"}
+{"text": "accounting 8217 4171 25", "kind": "none", "case": "accounting"}
+{"text": "accounting 6724 1344 79", "kind": "none", "case": "accounting"}
+{"text": "accounting 8331 9950 41", "kind": "none", "case": "accounting"}
+{"text": "accounting 7317 5383 74", "kind": "none", "case": "accounting"}
+{"text": "accounting 4096 3715 35", "kind": "none", "case": "accounting"}
+{"text": "accounting 5941 5399 45", "kind": "none", "case": "accounting"}
+{"text": "accounting 9978 8185 71", "kind": "none", "case": "accounting"}
+{"text": "accounting 5195 5899 72", "kind": "none", "case": "accounting"}
+{"text": "bankgiro 5386-6423", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5591-0286", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5251-0972", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5389-0738", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5036-1733", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5765-3918", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5114-8980", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5740-0690", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5830-5690", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5603-6909", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5394-5185", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5296-1076", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5083-3897", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5395-1241", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5617-6671", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5134-5222", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5355-4391", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5264-3278", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5826-8252", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "bankgiro 5669-7452", "kind": "none", "case": "giro-bad-luhn"}
+{"text": "ref 0619 2628", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0336 5585", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0581 2282", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0062 0031", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0400 8575", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0697 2043", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0138 1583", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0750 4810", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0539 4522", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0481 3277", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0998 2520", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0536 8805", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0670 4022", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0187 2873", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0614 7347", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0808 3079", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0400 3104", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0980 9551", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0013 1666", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 0060 0341", "kind": "none", "case": "four-four-groups"}
+{"text": "ref 00957085", "kind": "none", "case": "eight-digits"}
+{"text": "ref 07942880", "kind": "none", "case": "eight-digits"}
+{"text": "ref 08635151", "kind": "none", "case": "eight-digits"}
+{"text": "ref 05265582", "kind": "none", "case": "eight-digits"}
+{"text": "ref 01572672", "kind": "none", "case": "eight-digits"}
+{"text": "ref 01585069", "kind": "none", "case": "eight-digits"}
+{"text": "ref 08054238", "kind": "none", "case": "eight-digits"}
+{"text": "ref 09236934", "kind": "none", "case": "eight-digits"}
+{"text": "ref 05993617", "kind": "none", "case": "eight-digits"}
+{"text": "ref 06091429", "kind": "none", "case": "eight-digits"}
+{"text": "ref 03291530", "kind": "none", "case": "eight-digits"}
+{"text": "ref 07747482", "kind": "none", "case": "eight-digits"}
+{"text": "ref 09390290", "kind": "none", "case": "eight-digits"}
+{"text": "ref 02170550", "kind": "none", "case": "eight-digits"}
+{"text": "ref 09084971", "kind": "none", "case": "eight-digits"}
+{"text": "ref 02305070", "kind": "none", "case": "eight-digits"}
+{"text": "ref 07905526", "kind": "none", "case": "eight-digits"}
+{"text": "ref 08518956", "kind": "none", "case": "eight-digits"}
+{"text": "ref 07248211", "kind": "none", "case": "eight-digits"}
+{"text": "ref 01094175", "kind": "none", "case": "eight-digits"}
+{"text": "053 848\t0049", "kind": "none", "case": "tab-split"}
+{"text": "041 210\t4686", "kind": "none", "case": "tab-split"}
+{"text": "066 208\t9323", "kind": "none", "case": "tab-split"}
+{"text": "085 588\t4952", "kind": "none", "case": "tab-split"}
+{"text": "069 941\t1852", "kind": "none", "case": "tab-split"}
+{"text": "017 473\t1367", "kind": "none", "case": "tab-split"}
+{"text": "017 625\t8164", "kind": "none", "case": "tab-split"}
+{"text": "073 796\t3457", "kind": "none", "case": "tab-split"}
+{"text": "022 820\t9547", "kind": "none", "case": "tab-split"}
+{"text": "017 678\t3622", "kind": "none", "case": "tab-split"}
+{"text": "055 360\t1171", "kind": "none", "case": "tab-split"}
+{"text": "013 777\t9467", "kind": "none", "case": "tab-split"}
+{"text": "087 247\t7403", "kind": "none", "case": "tab-split"}
+{"text": "003 131\t0654", "kind": "none", "case": "tab-split"}
+{"text": "072 271\t4490", "kind": "none", "case": "tab-split"}
+{"text": "044 970\t7401", "kind": "none", "case": "tab-split"}
+{"text": "025 684\t9496", "kind": "none", "case": "tab-split"}
+{"text": "011 749\t9918", "kind": "none", "case": "tab-split"}
+{"text": "053 711\t2939", "kind": "none", "case": "tab-split"}
+{"text": "060 145\t0710", "kind": "none", "case": "tab-split"}
+{"text": "at 0472-33-29", "kind": "none", "case": "zero-date"}
+{"text": "at 0203-02-92", "kind": "none", "case": "zero-date"}
+{"text": "at 0602-77-92", "kind": "none", "case": "zero-date"}
+{"text": "at 0203-34-69", "kind": "none", "case": "zero-date"}
+{"text": "at 0564-70-39", "kind": "none", "case": "zero-date"}
+{"text": "at 0494-79-76", "kind": "none", "case": "zero-date"}
+{"text": "at 0088-00-93", "kind": "none", "case": "zero-date"}
+{"text": "at 0428-37-08", "kind": "none", "case": "zero-date"}
+{"text": "at 0732-92-01", "kind": "none", "case": "zero-date"}
+{"text": "at 0441-72-52", "kind": "none", "case": "zero-date"}
+{"text": "at 0367-99-04", "kind": "none", "case": "zero-date"}
+{"text": "at 0399-44-69", "kind": "none", "case": "zero-date"}
+{"text": "at 0487-33-68", "kind": "none", "case": "zero-date"}
+{"text": "at 0659-95-47", "kind": "none", "case": "zero-date"}
+{"text": "at 0316-19-72", "kind": "none", "case": "zero-date"}
+{"text": "at 0758-39-08", "kind": "none", "case": "zero-date"}
+{"text": "at 0544-51-86", "kind": "none", "case": "zero-date"}
+{"text": "at 0906-71-78", "kind": "none", "case": "zero-date"}
+{"text": "at 0769-95-45", "kind": "none", "case": "zero-date"}
+{"text": "at 0001-74-33", "kind": "none", "case": "zero-date"}
+{"text": "v5.17.78", "kind": "none", "case": "version"}
+{"text": "v2.7.88", "kind": "none", "case": "version"}
+{"text": "v2.2.9", "kind": "none", "case": "version"}
+{"text": "v9.2.93", "kind": "none", "case": "version"}
+{"text": "v9.19.84", "kind": "none", "case": "version"}
+{"text": "v9.16.81", "kind": "none", "case": "version"}
+{"text": "v5.16.97", "kind": "none", "case": "version"}
+{"text": "v1.3.32", "kind": "none", "case": "version"}
+{"text": "v7.12.81", "kind": "none", "case": "version"}
+{"text": "v8.12.25", "kind": "none", "case": "version"}
+{"text": "v9.2.29", "kind": "none", "case": "version"}
+{"text": "v1.18.26", "kind": "none", "case": "version"}
+{"text": "v1.9.1", "kind": "none", "case": "version"}
+{"text": "v3.10.52", "kind": "none", "case": "version"}
+{"text": "v5.2.37", "kind": "none", "case": "version"}
+{"text": "v8.5.3", "kind": "none", "case": "version"}
+{"text": "v1.2.12", "kind": "none", "case": "version"}
+{"text": "v7.9.90", "kind": "none", "case": "version"}
+{"text": "v3.16.12", "kind": "none", "case": "version"}
+{"text": "v9.18.25", "kind": "none", "case": "version"}
+{"text": "72118fe4c6575ca69085bdfc79b1cc370a97730a", "kind": "none", "case": "git-sha"}
+{"text": "9450d7ec579e9b69698e9c90e40828a61f339083", "kind": "none", "case": "git-sha"}
+{"text": "320e22b7408bde08d89af3b303a2c2943dd1953e", "kind": "none", "case": "git-sha"}
+{"text": "2c75d42350d9da63e7fa701486eee8d2a644b273", "kind": "none", "case": "git-sha"}
+{"text": "8e67d1cb6256d8fd95331d161c1da434098d2ee7", "kind": "none", "case": "git-sha"}
+{"text": "893161d5a174f10bf4cb816f883fe7ead65a9407", "kind": "none", "case": "git-sha"}
+{"text": "be45f64a2277029a6374c3ba5a76e53d453d041e", "kind": "none", "case": "git-sha"}
+{"text": "40b36714fb218fe458c461218bccdb6143ae1c62", "kind": "none", "case": "git-sha"}
+{"text": "616c46f21dc91133373d5a0d7e118d788fbb5537", "kind": "none", "case": "git-sha"}
+{"text": "b7d88dbbbe9921160deb4fdd2b251656e880a36b", "kind": "none", "case": "git-sha"}
+{"text": "9436d5926c6ed095de8dc5c421938c687d92f546", "kind": "none", "case": "git-sha"}
+{"text": "fe799e46674ee2ac642d962a20bae595ba282128", "kind": "none", "case": "git-sha"}
+{"text": "4af3d68c67b23e3b7e520b7f449a5611fd427987", "kind": "none", "case": "git-sha"}
+{"text": "74dc27a7ed93d8d21fb42c68db869024cf3146d5", "kind": "none", "case": "git-sha"}
+{"text": "4f5c71909c58c7d5d6212c9d6447b6befaa8c9ae", "kind": "none", "case": "git-sha"}
+{"text": "a8ab45ca7942511db99f38d29b5952ac44d1b203", "kind": "none", "case": "git-sha"}
+{"text": "0d0cb65286c44f11e46c6d8980eaa83204ac00c7", "kind": "none", "case": "git-sha"}
+{"text": "9eef5ebb30d68533142ee7747f54ca259fb51e13", "kind": "none", "case": "git-sha"}
+{"text": "6a50c8e30461de5e7008938200ef8d97072762a6", "kind": "none", "case": "git-sha"}
+{"text": "bdc529948f6ead3706750449942461e3393670e6", "kind": "none", "case": "git-sha"}
+{"text": "ZZ9027313964590821305776", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ3990494801961480350065", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ5674020349082246729204", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ4579151113786324729384", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ3068780729513570294898", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ3489890770017342169976", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ7542780095115056187508", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ1688465931069788345746", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ2588497102395740367076", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ6723300138110178938601", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ4136637342588564643276", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ7241991339419312699571", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ1573073998138376150462", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ5199395019875973074823", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ3046439181689567034550", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ7242126189206339497601", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ7668428324673062347457", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ4229891845805839897951", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ7811036281694167049314", "kind": "none", "case": "iban-unknown-country"}
+{"text": "ZZ5895009091124710089545", "kind": "none", "case": "iban-unknown-country"}
+{"text": "SE867029433539875548449", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE262875834186718077512", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE074117320901780596793", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE958338300809955973863", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE768223931440599986672", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE691733576545754273835", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE949721640119543096000", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE677068240206960481032", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE254186154421376598143", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE330090140795272661173", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE689168372919522532786", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE556256537161988360734", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE867060443981897657323", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE654657362559190696720", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE603522346764474296286", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE185845642402578868535", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE988528024081073091866", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE354807391292649224122", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE238932537536363478785", "kind": "none", "case": "iban-wrong-length"}
+{"text": "SE048486892239799232132", "kind": "none", "case": "iban-wrong-length"}
+{"text": "2026 0743 7891 2019", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 2184 4770 0166", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 7293 0197 7450", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 9832 4369 2210", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 6076 2267 1327", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 9202 2466 4388", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 4804 9511 8531", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 1474 7181 6558", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 0983 7478 8115", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 5323 0430 7406", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 6783 3815 2225", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 3022 8279 0456", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 6919 5060 6006", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 8860 1154 0653", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 3260 3917 5950", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 9195 7873 0928", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 0194 8757 7195", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 7726 9177 1380", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 7664 4890 5432", "kind": "none", "case": "card-2-below-range"}
+{"text": "2026 6454 3436 0382", "kind": "none", "case": "card-2-below-range"}
+{"text": "2800 2112 7603 1979", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 2518 8463 5233", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 0542 3621 8793", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 9817 8418 0498", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 6612 7793 8491", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 6062 9004 3340", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 3772 9479 5679", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 3448 0188 1160", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 5807 9222 9352", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 0593 4560 8271", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 1200 3061 1101", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 3588 0615 9356", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 9400 1685 2654", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 5416 0202 5182", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 9068 2953 3567", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 9288 2044 9643", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 8234 7652 4205", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 0212 0674 8331", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 5349 7080 8248", "kind": "none", "case": "card-2-above-range"}
+{"text": "2800 2054 9557 2813", "kind": "none", "case": "card-2-above-range"}
+{"text": "order 0533326673", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0898914575", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0498203225", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0896064778", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0197467378", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0570819357", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0422773928", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0820942091", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0438091774", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0412981034", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0440047363", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0557984626", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0465906765", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0517400688", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0533849422", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0819404113", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0550201478", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0127187553", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0149971069", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0153872641", "kind": "none", "case": "plain-ten-digits"}
+{"text": "order 0717566467", "kind": "none", "case": "near-mobile"}
+{"text": "order 0750354334", "kind": "none", "case": "near-mobile"}
+{"text": "order 0744544614", "kind": "none", "case": "near-mobile"}
+{"text": "order 0786825920", "kind": "none", "case": "near-mobile"}
+{"text": "order 0747483305", "kind": "none", "case": "near-mobile"}
+{"text": "order 0715641277", "kind": "none", "case": "near-mobile"}
+{"text": "order 0711318048", "kind": "none", "case": "near-mobile"}
+{"text": "order 0749251112", "kind": "none", "case": "near-mobile"}
+{"text": "order 0756865965", "kind": "none", "case": "near-mobile"}
+{"text": "order 0758779568", "kind": "none", "case": "near-mobile"}
+{"text": "order 0749692392", "kind": "none", "case": "near-mobile"}
+{"text": "order 0784442817", "kind": "none", "case": "near-mobile"}
+{"text": "order 0756414346", "kind": "none", "case": "near-mobile"}
+{"text": "order 0752490140", "kind": "none", "case": "near-mobile"}
+{"text": "order 0759799551", "kind": "none", "case": "near-mobile"}
+{"text": "order 0756756890", "kind": "none", "case": "near-mobile"}
+{"text": "order 0740679147", "kind": "none", "case": "near-mobile"}
+{"text": "order 0742824385", "kind": "none", "case": "near-mobile"}
+{"text": "order 0749501886", "kind": "none", "case": "near-mobile"}
+{"text": "order 0750216835", "kind": "none", "case": "near-mobile"}
+{"text": "be98d941867d745182016f", "kind": "none", "case": "hex-id-country-head"}
+{"text": "de9242174ef7f84d0fb736", "kind": "none", "case": "hex-id-country-head"}
+{"text": "ad74ef5a802cc3baf32c81", "kind": "none", "case": "hex-id-country-head"}
+{"text": "be28ec6cc20e0d0ea2e3f4", "kind": "none", "case": "hex-id-country-head"}
+{"text": "ad44da5425ebbda7de2f5c", "kind": "none", "case": "hex-id-country-head"}
+{"text": "ad96c8aaac977b25dd748c", "kind": "none", "case": "hex-id-country-head"}
+{"text": "be59dc796f1513239d4f0f", "kind": "none", "case": "hex-id-country-head"}
+{"text": "de7875fb1060a16222583e", "kind": "none", "case": "hex-id-country-head"}
+{"text": "de0968b09adbe663d6ba72", "kind": "none", "case": "hex-id-country-head"}
+{"text": "de65145e32a53c9cc0819a", "kind": "none", "case": "hex-id-country-head"}
+{"text": "be8662fcb8ad376618ef55", "kind": "none", "case": "hex-id-country-head"}
+{"text": "de41328aa9bb88444059b5", "kind": "none", "case": "hex-id-country-head"}
+{"text": "de8466a070b140c16de230", "kind": "none", "case": "hex-id-country-head"}
+{"text": "be01f03dfcf57bc7ddb831", "kind": "none", "case": "hex-id-country-head"}
+{"text": "be72adcf7a5a40fe2bd876", "kind": "none", "case": "hex-id-country-head"}
+{"text": "ad3285269143afa51315b7", "kind": "none", "case": "hex-id-country-head"}
+{"text": "be84373614178a4eee4a70", "kind": "none", "case": "hex-id-country-head"}
+{"text": "ad39f7db4edec411a69c6a", "kind": "none", "case": "hex-id-country-head"}
+{"text": "de51333fa841ee8128759f", "kind": "none", "case": "hex-id-country-head"}
+{"text": "de966545914fa612629360", "kind": "none", "case": "hex-id-country-head"}

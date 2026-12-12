@@ -25,6 +25,7 @@ FILE_SUFFIXES = frozenset(
     {"py", "pyc", "md", "json", "jsonl", "toml", "yaml", "yml", "txt", "js", "ts", "sh"}
     | {"cfg", "ini", "lock", "csv", "log", "html", "css", "xml", "sql", "rs", "go"}
 )
+SLOT = re.compile(r"\$?\{[^{}]*\}")
 URL = re.compile(r"https?://[^\s\"'<>)\]]+")
 BARE_HOST = re.compile(
     r"(?<![\w./@:%\[\\^-])"
@@ -102,9 +103,19 @@ def permitted_hosts(config: dict[str, Any], root: Path) -> frozenset[str]:
     return frozenset(host.lower() for host in (*config["allowed_hosts"], *routes))
 
 
+def _templated(url: str) -> bool:
+    """True when the whole host of a URL is template slots, such as `{HOST}` or `${HOST}`. Code cannot know it.
+
+    A host with a slot and a fixed part, such as `api.{region}.host.net`, is not skipped.
+    """
+    host = urlparse(url).netloc.rsplit("@", 1)[-1].split(":", 1)[0]
+    return bool(SLOT.search(host)) and not SLOT.sub("", host).strip(".-")
+
+
 def off_allowlist(text: str, allowed: Iterable[str]) -> bool:
+    """True when a URL names a host that is not allowed. A URL whose host is a template slot is skipped."""
     permitted = {host.lower() for host in allowed}
-    return any(urlparse(url).hostname not in permitted for url in URL.findall(text))
+    return any(urlparse(url).hostname not in permitted for url in URL.findall(text) if not _templated(url))
 
 
 def _looks_like_file(host: str) -> bool:

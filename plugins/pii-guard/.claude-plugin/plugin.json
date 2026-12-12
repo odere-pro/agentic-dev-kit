@@ -1,6 +1,6 @@
 {
   "name": "pii-guard",
-  "version": "0.3.0",
+  "version": "0.4.2",
   "description": "Stops personal data before it reaches the model: prompt, write, read and output guards, and a counts-only repo scan.",
   "license": "MIT",
   "keywords": [
