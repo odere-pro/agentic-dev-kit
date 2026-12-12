@@ -19,3 +19,8 @@ ids = 1
 [mutation]
 threshold = 80
 target = 90
+
+[structure]
+roots = ["plugins/*/src"]
+fixed = ["plugins/gateway-guard/scripts", "plugins/house-rules/scripts", "plugins/pii-guard/scripts", "plugins/work-log/scripts"]
+tests = "beside"
