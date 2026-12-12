@@ -163,12 +163,12 @@ eval-ste: ## Opt-in, uses tokens through OpenRouter: make eval-ste [STE_MODEL=..
 
 EVAL_OUT = out/evals/$(PLUGIN)$(if $(MODEL),-$(subst /,_,$(MODEL)))
 
-eval-plugin: ## Opt-in, uses tokens: make eval-plugin PLUGIN=reg-check [TAG=smoke] [RUNS=1] [MODEL=..] [CASE=<glob>]
+eval-plugin: ## Opt-in, uses tokens: make eval-plugin PLUGIN=reg-check [TAG=smoke] [RUNS=1] [MODEL=..] [CASE=<glob>] [ALLOW=Bash] [SCAFFOLD=1]
 	@mkdir -p $(EVAL_OUT)
 	@copy=$$($(UV) python -m devkit_lints.eval_copy plugins/$(PLUGIN) out/eval-plugins/$(PLUGIN)) || exit 2; \
 	  claude plugin eval "$$copy" --tag $${TAG:-smoke} --runs $${RUNS:-1} --ablation none \
 	  --concurrency 4 --max-cost-usd $${MAX_USD:-5} --no-publish --trust-plugin \
-	  $(if $(MODEL),--model $(MODEL)) $(if $(CASE),--case $(CASE)) \
+	  $(if $(MODEL),--model $(MODEL)) $(if $(CASE),--case $(CASE)) $(if $(ALLOW),--allow-tools '$(ALLOW)') $(if $(SCAFFOLD),--scaffold) \
 	  --output-dir $(EVAL_OUT) --json $(EVAL_OUT)/result.json; status=$$?; \
 	  $(UV) python -m devkit_lints.eval_table $(EVAL_OUT)/result.json; exit $$status
 
