@@ -110,7 +110,10 @@ def _tools(meta: Meta) -> str:
 def _scope(meta: Meta) -> str:
     if not meta.domain:
         return ""
-    return f"For the {meta.domain} domain only: skip it unless the profile sets `domain: {meta.domain}`. "
+    return (
+        f"For the {meta.domain} domain only: use it when the app is a {meta.domain} app or the profile sets "
+        f"`domain: {meta.domain}`; skip it for other apps. "
+    )
 
 
 def render(reg: str) -> str:

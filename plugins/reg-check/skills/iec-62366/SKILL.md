@@ -1,6 +1,6 @@
 ---
 name: iec-62366
-description: "Check this repo for violations of IEC 62366-1 usability. For the medical domain only: skip it unless the profile sets `domain: medical`. Use automatically before finishing any change to the output schema, what the user sees next to an AI finding, UI wording, status labels, or user tests; also when asked whether a change is allowed under IEC 62366-1 usability. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "Check this repo for violations of IEC 62366-1 usability. For the medical domain only: use it when the app is a medical app or the profile sets `domain: medical`; skip it for other apps. Use automatically before finishing any change to the output schema, what the user sees next to an AI finding, UI wording, status labels, or user tests; also when asked whether a change is allowed under IEC 62366-1 usability. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: hslf-fs
-description: "Check this repo for violations of HSLF-FS 2016:40 audit and access log rules. For the medical domain only: skip it unless the profile sets `domain: medical`. Use automatically before finishing any change to audit lines, access logs, who read which record, the fields of an audit event, or how an audit call is written around a read; also when asked whether a change is allowed under HSLF-FS 2016:40 audit and access log rules. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "Check this repo for violations of HSLF-FS 2016:40 audit and access log rules. For the medical domain only: use it when the app is a medical app or the profile sets `domain: medical`; skip it for other apps. Use automatically before finishing any change to audit lines, access logs, who read which record, the fields of an audit event, or how an audit call is written around a read; also when asked whether a change is allowed under HSLF-FS 2016:40 audit and access log rules. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 

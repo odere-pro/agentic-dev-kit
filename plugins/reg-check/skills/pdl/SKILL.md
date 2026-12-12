@@ -1,6 +1,6 @@
 ---
 name: pdl
-description: "Check this repo for violations of Swedish patient data rules. For the medical domain only: skip it unless the profile sets `domain: medical`. Use automatically before finishing any change to code or specs that read patient records, write audit or access logs, define who can see what, or store prompts and traces of patient text; also when asked whether a change is allowed under Swedish patient data rules. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
+description: "Check this repo for violations of Swedish patient data rules. For the medical domain only: use it when the app is a medical app or the profile sets `domain: medical`; skip it for other apps. Use automatically before finishing any change to code or specs that read patient records, write audit or access logs, define who can see what, or store prompts and traces of patient text; also when asked whether a change is allowed under Swedish patient data rules. Reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
 allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
 ---
 
