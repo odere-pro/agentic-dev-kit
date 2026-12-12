@@ -4,7 +4,7 @@ Stops personal data before it reaches the model: prompt, write, read and output 
 
 ## What it does
 
-Four hooks run on every prompt, write, read and tool result. They stop a personnummer, an email address, a phone number or a bank identifier outside synthetic data before the model sees it.
+Four hooks run on every prompt, write, read and tool result. They stop a personnummer, an email address, a phone number or a bank identifier outside synthetic data before the model sees it. The `check-privacy` skill reports counts and places, never values.
 
 A bank identifier must pass a check, so a random code rarely counts:
 
@@ -14,7 +14,16 @@ A bank identifier must pass a check, so a random code rarely counts:
 | `card` | 13 to 19 digits that start with 3, 4, 5 or 6 | Luhn check |
 | `account` | 6 to 20 digits after a label such as "account no." or "kontonummer" | Luhn check for a bankgiro or plusgiro number |
 
-Set `[privacy] kinds` in `devkit.toml` to choose the kinds that the hooks and the scan stop. The `check-privacy` skill reports counts and places, never values.
+A phone number has 9 or 10 national digits, in groups that a space or a hyphen separates. An 8-digit number counts only in the `0N-NN NN NN` form.
+
+## Settings
+
+| Key in `[privacy]` | Use |
+|---|---|
+| `kinds` | The kinds that the hooks and the scan stop |
+| `allowed_dirs` | Folder pairs where PII-shaped text is allowed |
+| `allowed_paths` | Glob patterns of project paths where PII-shaped text is allowed, such as `uv.lock` or `tests/cassettes/*` |
+| `allowlist` | A file of exact strings that the scan ignores |
 
 ## Needs
 

@@ -59,6 +59,7 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[lints]` | `code_comments` | `ban` | `allow` turns `lint_code` off |
 | `[lints]` | `link_checks` | `links`, `fences`, `commands`, `paths` | Checks that `lint_links` runs on each Markdown file |
 | `[privacy]` | `allowed_dirs` | `data/synthetic`, `tests/fixtures` | Folders where PII-shaped text is allowed |
+| `[privacy]` | `allowed_paths` | `[]` | Glob patterns of project paths where PII-shaped text is allowed, such as `uv.lock` or `tests/cassettes/*`. A `*` also matches `/` |
 | `[privacy]` | `allowlist` | `.pii-allowlist` | File with strings that the scan ignores |
 | `[privacy]` | `kinds` | `pnr`, `email`, `phone`, `iban`, `card`, `account` | PII kinds that the hooks and the scan stop |
 | `[regcheck]` | `regulations`, `requirements`, `readme`, `profile`, `answers` | `{app}/spec/...` | Paths of the app files. `{app}` is the app folder |

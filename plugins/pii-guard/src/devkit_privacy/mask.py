@@ -18,10 +18,12 @@ from devkit_privacy.pnr import PNR_RE, _valid_parts
 
 EMAIL_RE = re.compile(r"(?<![\\\w.+-])[\w.+-]+@(?!v(?:\d+|N)\b)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b")
 PHONE_RE = re.compile(
-    r"(?<![\w-])(?:\+46\s?|0)\d{1,3}[\s-]?\d{2,3}"
-    r"(?:[\s-]?\d{3}[\s-]?\d{2}|(?:[\s-]?\d{2}){2})"
+    r"(?<![\w-])(?:\+46 ?|0)\d{1,3}[ -]?\d{2,3}"
+    r"(?:[ -]?\d{3}[ -]?\d{2}|(?:[ -]?\d{2}){2})"
     r"(?![\d-])"
 )
+SHORT_LANDLINE_RE = re.compile(r"0\d{1,3}-\d{2} \d{2} \d{2}")
+PHONE_DIGITS = (9, 10)
 STREET_RE = re.compile(r"\b[A-ZÅÄÖ][a-zåäö]+(?:gatan|vägen|väg|gränd|torget|backe|allé|stigen|plan)\s+\d+[A-Za-z]?\b")
 POSTCODE_RE = re.compile(r"(?<!\d)\d{3}\s\d{2}\s+[A-ZÅÄÖ][a-zåäö]+")
 LONG_DIGITS_RE = re.compile(r"(?<!\d)\d{10,}(?!\d)")
@@ -66,6 +68,19 @@ def _pnr_or_id(tokens: _Tokens) -> Callable[[re.Match[str]], str]:
     return sub
 
 
+def _phone(tokens: _Tokens) -> Callable[[re.Match[str]], str]:
+    """A phone number has 9 or 10 national digits. Only `0N-NN NN NN` and its kin may have 8."""
+
+    def sub(m: re.Match[str]) -> str:
+        value = m.group()
+        digits = re.sub(r"\D", "", value)
+        national = "0" + digits[2:] if value.startswith("+46") else digits
+        is_phone = PHONE_DIGITS[0] <= len(national) <= PHONE_DIGITS[1] or bool(SHORT_LANDLINE_RE.fullmatch(value))
+        return tokens.token("phone", value) if is_phone else value
+
+    return sub
+
+
 def _steps(tokens: _Tokens) -> list[tuple[re.Pattern[str], Callable[[re.Match[str]], str]]]:
     def kind(name: str) -> Callable[[re.Match[str]], str]:
         return lambda m: tokens.token(name, m.group())
@@ -75,7 +90,7 @@ def _steps(tokens: _Tokens) -> list[tuple[re.Pattern[str], Callable[[re.Match[st
         (EMAIL_RE, kind("email")),
         (PNR_RE, _pnr_or_id(tokens)),
         (LONG_DIGITS_RE, kind("id")),
-        (PHONE_RE, kind("phone")),
+        (PHONE_RE, _phone(tokens)),
         (STREET_RE, kind("address")),
         (POSTCODE_RE, kind("address")),
         (_name_re(), kind("name")),

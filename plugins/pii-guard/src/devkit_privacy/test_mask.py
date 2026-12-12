@@ -97,3 +97,24 @@ def test_mobile_number_is_still_masked_whole(number: str) -> None:
 @pytest.mark.parametrize("text", ["years 2019-2023", "from 1998 to 2024", "ECG 2026-11-02", "dose 0.5 mg 3 times"])
 def test_years_dates_and_doses_are_not_phones(text: str) -> None:
     assert find_pii(text) == {}
+
+
+@pytest.mark.req("PII-PHONE")
+@pytest.mark.parametrize(
+    "text",
+    [
+        "acct 0123 " + "4567",
+        "ref 0123" + "4567",
+        "at 0123-" + "45-67",
+        "code 012 345\t" + "6789",
+        "nr 0123 " + "4567 8",
+    ],
+)
+def test_digit_groups_that_no_phone_number_uses_are_not_phones(text: str) -> None:
+    assert "phone" not in find_pii(text)
+
+
+@pytest.mark.req("PII-PHONE")
+@pytest.mark.parametrize("number", ["08-12 " + "34 56", "031-12 " + "34 56", "0123-45 " + "67 89"])
+def test_short_landlines_in_two_digit_groups_are_still_phones(number: str) -> None:
+    assert mask(f"ring {number} idag").text == "ring [PHONE-1] idag"

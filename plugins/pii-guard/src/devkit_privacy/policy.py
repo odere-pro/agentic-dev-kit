@@ -2,13 +2,15 @@
 
 Counts by default: valid personnummer, email, phone, IBAN, payment card and labelled account numbers.
 `[privacy] kinds` picks other kinds. Names and long ids are too noisy outside a model call.
-Allowed: folder pairs from `[privacy] allowed_dirs` (default `data/synthetic`, `tests/fixtures`), text
+Allowed: folder pairs from `[privacy] allowed_dirs` (default `data/synthetic`, `tests/fixtures`), project paths
+that match a glob in `[privacy] allowed_paths` (`*` also matches `/`), text
 with the marker in its first 3 lines, and exact strings in the allowlist file. Values never leave.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 import devkit_config
@@ -22,7 +24,14 @@ DEFAULTS: dict[str, object] = {
     "allowed_dirs": [["data", "synthetic"], ["tests", "fixtures"]],
     "allowlist": ".pii-allowlist",
     "kinds": list(KINDS),
+    "allowed_paths": [],
 }
+
+
+def _globs(value: object) -> tuple[str, ...]:
+    if not isinstance(value, list) or not all(isinstance(p, str) for p in value):
+        raise ValueError("devkit.toml: [privacy] allowed_paths must be a list of glob patterns")
+    return tuple(value)
 
 
 def _kinds(value: object) -> tuple[str, ...]:
@@ -37,6 +46,7 @@ class Policy:
     allow_words: tuple[str, ...]
     root: Path | None = None
     kinds: tuple[str, ...] = KINDS
+    allowed_globs: tuple[str, ...] = ()
 
     @classmethod
     def for_root(cls, root: Path) -> Policy:
@@ -48,12 +58,20 @@ class Policy:
             if allow_file.is_file()
             else ()
         )
-        return cls(allowed_dirs=pairs, allow_words=words, root=root.resolve(), kinds=_kinds(cfg["kinds"]))
+        return cls(
+            allowed_dirs=pairs,
+            allow_words=words,
+            root=root.resolve(),
+            kinds=_kinds(cfg["kinds"]),
+            allowed_globs=_globs(cfg["allowed_paths"]),
+        )
 
     def allowed_path(self, path: Path) -> bool:
-        """True in an allowed folder pair. Under the root, only the part below the root counts."""
+        """True in an allowed folder pair or on an allowed glob. Under the root, only the part below the root counts."""
         if self.root and path.is_absolute() and path.resolve().is_relative_to(self.root):
             path = path.resolve().relative_to(self.root)
+        if any(fnmatchcase(path.as_posix(), glob) for glob in self.allowed_globs):
+            return True
         parts = path.parts
         return any(parts[i : i + 2] == pair for pair in self.allowed_dirs for i in range(len(parts) - 1))
 

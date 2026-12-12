@@ -106,3 +106,21 @@ def test_config_kinds_with_an_unknown_kind_or_no_list_stop_the_policy(tmp_path: 
     (tmp_path / "devkit.toml").write_text(f"[privacy]\nkinds = {kinds}\n")
     with pytest.raises(ValueError, match="kinds"):
         Policy.for_root(tmp_path)
+
+
+@pytest.mark.req("PII-SCAN")
+def test_allowed_paths_take_glob_patterns_and_single_root_files(tmp_path: Path) -> None:
+    (tmp_path / "devkit.toml").write_text('[privacy]\nallowed_paths = ["uv.lock", "tests/**/test_*.py", "samples/*"]\n')
+    policy = Policy.for_root(tmp_path)
+    for allowed in ("uv.lock", "tests/unit/deep/test_a.py", "samples/x/y.csv", str(tmp_path / "uv.lock")):
+        assert policy.allowed_path(Path(allowed)), allowed
+    for denied in ("src/uv.lock", "tests/helpers.py", "src/samples/x.csv"):
+        assert not policy.allowed_path(Path(denied)), denied
+    assert policy.allowed_path(Path("data/synthetic/a.txt"))
+
+
+@pytest.mark.req("PII-SCAN")
+def test_allowed_paths_that_are_not_a_list_of_text_stop_the_policy(tmp_path: Path) -> None:
+    (tmp_path / "devkit.toml").write_text('[privacy]\nallowed_paths = "uv.lock"\n')
+    with pytest.raises(ValueError, match="allowed_paths"):
+        Policy.for_root(tmp_path)
