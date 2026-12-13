@@ -4,8 +4,6 @@ import argparse
 import sys
 from pathlib import Path
 
-from pydantic import ValidationError
-
 import devkit_config
 from devkit_worklog import sessions, trace
 from devkit_worklog.config import Config
@@ -48,9 +46,8 @@ def _add(cfg: Config, args: argparse.Namespace) -> int:
     fields = {k: getattr(args, k) for k in ("app", "ref", *ROW_TEXT, "decision", "minutes")}
     try:
         row = check_row(cfg, Row(**fields, ai_wrong=args.ai_wrong, not_delegated=args.not_delegated))
-    except (ValidationError, ValueError) as exc:
-        msg = exc.errors()[0]["msg"] if isinstance(exc, ValidationError) else str(exc)
-        print(f"worklog: refused: {msg}")
+    except ValueError as exc:
+        print(f"worklog: refused: {exc}")
         return 2
     append(cfg, row)
     print(f"worklog: row added for {row.app} {row.ref}")
@@ -60,8 +57,8 @@ def _add(cfg: Config, args: argparse.Namespace) -> int:
 def _reflect(cfg: Config, args: argparse.Namespace) -> int:
     try:
         event = Reflection(helped=args.helped, misled=args.misled, next=args.next)
-    except ValidationError as exc:
-        print(f"worklog: refused: {exc.errors()[0]['msg']}")
+    except ValueError as exc:
+        print(f"worklog: refused: {exc}")
         return 2
     append(cfg, event)
     print("worklog: reflection recorded")

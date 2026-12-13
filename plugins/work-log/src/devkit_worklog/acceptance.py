@@ -6,9 +6,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 import devkit_config
+from devkit_config.yaml_subset import YamlError
+from devkit_config.yaml_subset import load as load_yaml
 from devkit_worklog import trace
 from devkit_worklog.config import Config
 
@@ -25,7 +25,7 @@ def is_approved(entry: dict[str, Any]) -> bool:
 def load_approved_ids(path: Path) -> set[str]:
     if not path.is_file():
         return set()
-    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    raw = load_yaml(path.read_text(encoding="utf-8"), source=path.name) or {}
     return {str(entry["id"]) for entry in raw.get("requirements", []) if is_approved(entry)}
 
 
@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
         return EXIT_ERROR
     try:
         approved = load_approved_ids(cfg.path("acceptance", args.app))
-    except (yaml.YAMLError, KeyError, TypeError, AttributeError, UnicodeDecodeError) as exc:
+    except (YamlError, KeyError, TypeError, AttributeError, UnicodeDecodeError) as exc:
         sys.stderr.write(f"acceptance: bad acceptance file for {args.app} ({type(exc).__name__})\n")
         return EXIT_ERROR
     report, unapproved = apply_intent(cfg, trace.report(cfg, args.app).text, approved)

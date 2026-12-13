@@ -5,8 +5,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
-
+from devkit_config.yaml_subset import YamlError
+from devkit_config.yaml_subset import load as load_yaml
 from devkit_evals.cases import EvalError
 
 DEFAULT_TOTAL_S = 10.0
@@ -29,8 +29,8 @@ def _table(doc: Mapping[str, object], key: str, path: Path) -> Mapping[str, obje
 
 def _load(models: Path) -> Mapping[str, object]:
     try:
-        doc = yaml.safe_load(models.read_text(encoding="utf-8"))
-    except (OSError, yaml.YAMLError) as exc:
+        doc = load_yaml(models.read_text(encoding="utf-8"), source=models.name)
+    except (OSError, YamlError) as exc:
         raise EvalError(f"{models}: cannot read ({type(exc).__name__})") from exc
     if not isinstance(doc, Mapping):
         raise EvalError(f"{models}: must be a mapping")

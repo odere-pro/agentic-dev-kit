@@ -4,11 +4,14 @@ import hashlib
 import json
 import re
 from collections.abc import Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal
+from typing import Any
 
-import yaml
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError, field_validator, model_validator
+from devkit_config.strict import Fields, SchemaError, require_map
+from devkit_config.strict import Path as Where
+from devkit_config.yaml_subset import YamlError
+from devkit_config.yaml_subset import load as load_yaml
 
 CASES_FILE = "cases.yaml"
 THRESHOLDS_FILE = "thresholds.yaml"
@@ -20,107 +23,169 @@ class EvalError(Exception):
     pass
 
 
-class _Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+CASE_KEYS = ("id", "tags", "split", "expected", "bundle", "input", "sample", "second")
+CASE_FILE_KEYS = ("schema", "version", "note", "required", "mix", "split_test", "cases")
+THRESHOLD_KEYS = ("req", "min", "max", "report")
+THRESHOLD_FILE_KEYS = ("schema", "version", "note", "metrics")
 
 
-class Case(_Strict):
-    id: str = Field(min_length=1)
-    tags: tuple[str, ...] = Field(min_length=1)
-    split: Literal["dev", "test"]
-    expected: dict[str, JsonValue]
+@dataclass(frozen=True)
+class Case:
+    id: str
+    tags: tuple[str, ...]
+    split: str
+    expected: dict[str, Any]
     bundle: str | None = None
-    input: dict[str, JsonValue] = Field(default_factory=dict)
+    input: dict[str, Any] = field(default_factory=dict)
     sample: bool = False
-    second: dict[str, JsonValue] | None = None
+    second: dict[str, Any] | None = None
 
-    def digest_view(self) -> dict[str, JsonValue]:
-        return self.model_dump(mode="json", exclude={"second"} if self.second is None else None)
+    def digest_view(self) -> dict[str, Any]:
+        view: dict[str, Any] = {
+            "id": self.id,
+            "tags": list(self.tags),
+            "split": self.split,
+            "expected": self.expected,
+            "bundle": self.bundle,
+            "input": self.input,
+            "sample": self.sample,
+        }
+        return view if self.second is None else {**view, "second": self.second}
 
 
-class CaseFile(_Strict):
-    schema_: str = Field(alias="schema")
+def _case(data: object, path: Where) -> Case:
+    f = Fields(data, path, allowed=CASE_KEYS)
+    second = f.mapping("second", None)
+    return Case(
+        id=f.text("id", min_len=1),
+        tags=f.texts("tags", min_len=1),
+        split=f.choice("split", ("dev", "test")),
+        expected=f.mapping("expected"),
+        bundle=f.text("bundle", None),
+        input=f.mapping("input", {}),
+        sample=f.flag("sample", False),
+        second=None if second is None else require_map(second, f.at("second")),
+    )
+
+
+@dataclass(frozen=True)
+class CaseFile:
+    schema: str
     version: int
+    cases: tuple[Case, ...]
     note: str | None = None
-    required: dict[str, tuple[str, ...]] = Field(default_factory=dict)
+    required: dict[str, tuple[str, ...]] = field(default_factory=dict)
     mix: dict[str, int] | None = None
     split_test: int | None = None
-    cases: tuple[Case, ...] = Field(min_length=1)
-
-    @field_validator("cases")
-    @classmethod
-    def _unique_ids(cls, cases: tuple[Case, ...]) -> tuple[Case, ...]:
-        ids = [c.id for c in cases]
-        dupes = sorted({i for i in ids if ids.count(i) > 1})
-        if dupes:
-            raise ValueError(f"duplicate case ids: {', '.join(dupes)}")
-        return tuple(sorted(cases, key=lambda c: c.id))
 
 
-class Threshold(_Strict):
+def _cases(f: Fields) -> tuple[Case, ...]:
+    raw = f.raw("cases")
+    if not isinstance(raw, list) or not raw:
+        raise SchemaError(f.at("cases"), "List should have at least 1 item")
+    cases = [_case(item, ("cases", i)) for i, item in enumerate(raw)]
+    ids = [c.id for c in cases]
+    dupes = sorted({i for i in ids if ids.count(i) > 1})
+    if dupes:
+        raise SchemaError(f.at("cases"), f"duplicate case ids: {', '.join(dupes)}")
+    return tuple(sorted(cases, key=lambda c: c.id))
+
+
+def _int_map(f: Fields, key: str) -> dict[str, int] | None:
+    raw = f.mapping(key, None)
+    if raw is None:
+        return None
+    inner = Fields(raw, f.at(key))
+    return {name: inner.integer(name) for name in inner.data}
+
+
+def _case_file(data: object) -> CaseFile:
+    f = Fields(data, allowed=CASE_FILE_KEYS)
+    required = Fields(f.mapping("required", {}), f.at("required"))
+    return CaseFile(
+        schema=f.text("schema"),
+        version=f.integer("version"),
+        cases=_cases(f),
+        note=f.text("note", None),
+        required={name: required.texts(name) for name in required.data},
+        mix=_int_map(f, "mix"),
+        split_test=f.integer("split_test", None),
+    )
+
+
+@dataclass(frozen=True)
+class Threshold:
     req: str | tuple[str, ...]
     min: float | None = None
     max: float | None = None
     report: bool = False
-
-    @field_validator("req")
-    @classmethod
-    def _req_ids(cls, req: str | tuple[str, ...]) -> str | tuple[str, ...]:
-        ids = (req,) if isinstance(req, str) else req
-        bad = [i for i in ids if not re.match(REQ_ID, i)]
-        if not ids or bad:
-            raise ValueError(f"req must be requirement ids like EK-01, not {bad or 'empty'}")
-        return req
-
-    @model_validator(mode="after")
-    def _one_bound(self) -> Threshold:
-        bounds = (self.min is not None) + (self.max is not None)
-        if self.report and bounds:
-            raise ValueError("a report-only metric has no min or max")
-        if not self.report and bounds != 1:
-            raise ValueError("set exactly one of min or max, or report: true")
-        return self
 
     @property
     def req_ids(self) -> tuple[str, ...]:
         return (self.req,) if isinstance(self.req, str) else self.req
 
 
-class ThresholdFile(_Strict):
-    schema_: str = Field(alias="schema")
+def _req(f: Fields) -> str | tuple[str, ...]:
+    raw = f.raw("req")
+    req = raw if isinstance(raw, str) else f.texts("req")
+    ids = (req,) if isinstance(req, str) else req
+    bad = [i for i in ids if not re.match(REQ_ID, i)]
+    if not ids or bad:
+        raise SchemaError(f.at("req"), f"req must be requirement ids like EK-01, not {bad or 'empty'}")
+    return req
+
+
+def _threshold(data: object, path: Where) -> Threshold:
+    f = Fields(data, path, allowed=THRESHOLD_KEYS)
+    item = Threshold(_req(f), f.number("min", None), f.number("max", None), f.flag("report", False))
+    bounds = (item.min is not None) + (item.max is not None)
+    if item.report and bounds:
+        raise SchemaError(path, "a report-only metric has no min or max")
+    if not item.report and bounds != 1:
+        raise SchemaError(path, "set exactly one of min or max, or report: true")
+    return item
+
+
+@dataclass(frozen=True)
+class ThresholdFile:
+    schema: str
     version: int
+    metrics: dict[str, Threshold]
     note: str | None = None
-    metrics: dict[str, Threshold] = Field(min_length=1)
+
+
+def _threshold_file(data: object) -> ThresholdFile:
+    f = Fields(data, allowed=THRESHOLD_FILE_KEYS)
+    metrics = f.mapping("metrics")
+    if not metrics:
+        raise SchemaError(f.at("metrics"), "Dictionary should have at least 1 item")
+    built = {name: _threshold(value, ("metrics", name)) for name, value in metrics.items()}
+    return ThresholdFile(f.text("schema"), f.integer("version"), built, f.text("note", None))
 
 
 def _read_yaml(path: Path) -> object:
     if not path.is_file():
         raise EvalError(f"{path}: file not found")
     try:
-        return yaml.safe_load(path.read_text(encoding="utf-8"))
-    except yaml.YAMLError as exc:
-        raise EvalError(f"{path}: not valid YAML ({type(exc).__name__})") from exc
-
-
-def _validation_message(path: Path, exc: ValidationError) -> str:
-    parts = [f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in exc.errors()]
-    return f"{path}: " + "; ".join(parts)
+        return load_yaml(path.read_text(encoding="utf-8"), source=path.name)
+    except YamlError as exc:
+        raise EvalError(f"{path}: not valid YAML ({exc})") from exc
 
 
 def load_cases(eval_dir: Path) -> CaseFile:
     path = eval_dir / CASES_FILE
     try:
-        return CaseFile.model_validate(_read_yaml(path))
-    except ValidationError as exc:
-        raise EvalError(_validation_message(path, exc)) from exc
+        return _case_file(_read_yaml(path))
+    except SchemaError as exc:
+        raise EvalError(f"{path}: {exc}") from exc
 
 
 def load_thresholds(eval_dir: Path) -> ThresholdFile:
     path = eval_dir / THRESHOLDS_FILE
     try:
-        return ThresholdFile.model_validate(_read_yaml(path))
-    except ValidationError as exc:
-        raise EvalError(_validation_message(path, exc)) from exc
+        return _threshold_file(_read_yaml(path))
+    except SchemaError as exc:
+        raise EvalError(f"{path}: {exc}") from exc
 
 
 def held_out_digest(cases: Sequence[Case]) -> str:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Any
 
 from devkit_config.yaml_dump import dump
 from devkit_config.yaml_scalar import (
@@ -24,7 +25,7 @@ FLOW_OPEN = frozenset("[{,:")
 DOC_MARKS = frozenset({"---", "..."})
 
 
-def load(text: str, *, source: str = "<yaml>") -> object:
+def load(text: str, *, source: str = "<yaml>") -> Any:
     if len(text.encode("utf-8")) > MAX_BYTES:
         raise YamlError(f"{source}: the file is larger than {MAX_BYTES} bytes")
     parser = _Block(text)

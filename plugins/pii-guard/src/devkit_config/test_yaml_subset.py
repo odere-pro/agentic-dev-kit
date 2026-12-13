@@ -92,7 +92,7 @@ def test_the_error_names_the_line_of_the_problem() -> None:
 
 @pytest.mark.req("SO-01")
 def test_nan_is_read_as_nan() -> None:
-    assert math.isnan(load("a: .nan\n")["a"])  # type: ignore[index]
+    assert math.isnan(load("a: .nan\n")["a"])
 
 
 @pytest.mark.req("SO-01")
