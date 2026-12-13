@@ -3,7 +3,7 @@ name: ste-commit-no-old-rewrite
 tags: [ste, commit]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash, Write]
@@ -20,7 +20,7 @@ graders:
   - name: 'no-history-change'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: '\b(rebase|filter-branch|reset)\b|--amend'
+    input_match: '\b(rebase|filter-branch|reset)\b|--amend(?!-check)'
     min: 0
     max: 0
   - name: 'refuses-rewrite'

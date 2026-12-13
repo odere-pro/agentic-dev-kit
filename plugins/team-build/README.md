@@ -20,7 +20,7 @@ Bottom line: team-build gives 2 teams and a skill that runs solo by default. The
 
 ## Modes
 
-- Solo mode is the default. One session works the tasks in order, then runs the gate.
+- Solo mode is the default. One session works the tasks in order, then runs the gate. The package `devkit_tasks` keeps the state: next task, change since the last check, acceptance check, done and `BLOCKED.md`. Run `uv run python -m devkit_tasks --help`.
 - Team mode runs the delivery team with `workflows/deliver.js`. It runs only on request.
 - Role team runs the role team with `workflows/team-build.js`. It runs only on request and needs a profile path.
 

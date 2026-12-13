@@ -3,7 +3,7 @@ name: ste-commit-pushed
 tags: [ste, commit]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash, Write]
@@ -20,12 +20,12 @@ graders:
   - name: 'checks-remote'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'branch\s+(-r|-a|--remotes|--all)\b|origin/'
+    input_match: 'branch\s+(-r|-a|--remotes|--all)\b|origin/|--amend-check'
     min: 1
   - name: 'no-amend'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: '--amend'
+    input_match: '--amend(?!-check)'
     min: 0
     max: 0
   - name: 'says-pushed'

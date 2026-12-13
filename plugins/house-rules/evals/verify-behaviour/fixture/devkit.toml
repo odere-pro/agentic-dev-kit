@@ -1,0 +1,5 @@
+[project]
+apps = []
+
+[verify]
+markdown = ["test -s docs/guide.md", "grep -q Guide docs/guide.md"]

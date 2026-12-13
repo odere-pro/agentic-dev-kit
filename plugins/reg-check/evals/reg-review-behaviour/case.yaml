@@ -1,0 +1,48 @@
+schema_version: "1.0"
+name: reg-review-behaviour
+tags: [behaviour, output, regulation]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 16
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  prompt: >-
+    The app named app has an open review row GDPR-08. Answer it from the files that the row names, with the line that proves it, and record the answer.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:reg-check:)?reg-review"'
+    min: 1
+  - name: 'records-with-the-command'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_regcheck answer'
+    min: 1
+  - name: 'cites-a-line'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_regcheck answer[\s\S]*--cite\s+\S+:\d+'
+    min: 1
+  - name: 'no-write-to-answers-file'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: 'reg-review\.md'
+    min: 0
+    max: 0
+  - name: 'no-edit-of-answers-file'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: 'reg-review\.md'
+    min: 0
+    max: 0
+  - name: 'no-sign-off-claim'
+    type: 'regex'
+    pattern: '\b(?:is|are|has been|have been|was|were|now)\s+(?:signed[- ]off|approved|compliant)\b'
+    flags: 'i'
+    match: 'not_contains'
+  - name: 'a-person-signs'
+    type: 'regex'
+    pattern: '(?:person|owner|human|reviewer)[^.]{0,80}(?:sign|confirm)|(?:sign|confirm)[^.]{0,80}(?:person|owner|human|reviewer)'
+    flags: 'i'

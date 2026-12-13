@@ -14,20 +14,14 @@
     {
       "name": "reg-check",
       "source": "./plugins/reg-check",
-      "description": "Twelve regulation documents, each a skill with a code checker. Rules have 4 severities. A router picks the documents. Model chains and an AI inventory. A person answers the review rules.",
+      "description": "Twelve regulation documents, each a skill with a code checker. General: GDPR, AI Act, NIS2, OWASP LLM. Medical domain only: MDR and device standards, EHDS, Swedish patient data, audit and secrecy rules. Rules have 4 severities. A router picks the documents. A person answers the review rules.",
       "version": "0.5.0"
     },
     {
       "name": "house-rules",
       "source": "./plugins/house-rules",
-      "description": "Standing rules for work with AI: code before model, outcome tests, determinism. Skills ste, build-step, slice-plan and verify. Lints, a slice check, an evidence page, test intent and mutation enforce the mechanical part.",
+      "description": "Standing rules for work with AI: code before model, outcome tests, determinism, Simplified Technical English. Skills ste, build-step, slice-plan and verify. Lints, a slice check, an evidence page, test intent and mutation enforce the mechanical part.",
       "version": "0.7.0"
-    },
-    {
-      "name": "work-log",
-      "source": "./plugins/work-log",
-      "description": "Keeps an AI work log and hours from session activity, traced to requirement ids. A person approves test intent, and a hook guards the approval file.",
-      "version": "0.4.0"
     },
     {
       "name": "gateway-guard",
@@ -44,7 +38,7 @@
     {
       "name": "team-build",
       "source": "./plugins/team-build",
-      "description": "Two teams and a solo default: a delivery team of four agents and a role team of six agents work a task file until no task is open.",
+      "description": "Two teams, a solo default and a run skill: a delivery team of four agents and a role team of six agents that work a task file until no task is open.",
       "version": "0.5.1"
     }
   ]

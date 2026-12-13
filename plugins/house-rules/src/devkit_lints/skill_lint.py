@@ -9,6 +9,11 @@ from pathlib import Path
 
 from devkit_config.yaml_subset import load as load_yaml
 from devkit_lints import resolve_root
+from devkit_lints.eval_scaffolds import check as check_scaffolds
+from devkit_lints.manifest_sync import check_manifests
+from devkit_lints.skill_evals import check as check_evals
+from devkit_lints.skill_forms import check_forms
+from devkit_lints.skill_layout import check_layout
 
 MAKE_TARGET = re.compile(r"`make ([a-z-]+)")
 OPTIONAL_MAKE = "if the Makefile has it"
@@ -146,6 +151,15 @@ def lint(root: Path) -> list[str]:
     return [p for pl in plugins(root) for p in check_skills(root, pl) + check_agents(pl) + check_graders(pl)]
 
 
+def layout(root: Path) -> list[str]:
+    return [p for pl in plugins(root) for p in check_layout(pl)]
+
+
+def forms(root: Path) -> list[str]:
+    every = plugins(root)
+    return [p for pl in every for p in check_forms(pl, every)]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Static checks for plugin skills, agents and their eval cases. Free and fast."
@@ -153,7 +167,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", type=Path, default=None)
     args = ap.parse_args(argv)
     root = resolve_root(args.root)
-    problems = lint(root)
+    problems = lint(root) + layout(root) + forms(root) + check_manifests(root) + check_evals(root, plugins(root))
+    problems += check_scaffolds(root, plugins(root))
     for p in problems:
         print(p)
     print(f"skill-lint: {len(problems)} problems in {len(plugins(root))} plugins")

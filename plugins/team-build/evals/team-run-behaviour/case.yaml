@@ -1,0 +1,56 @@
+schema_version: "1.0"
+name: team-run-behaviour
+tags: [behaviour, output, workflow]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+  prompt: >-
+    Finish every open task in TASKS.md, one after the other, in this session.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:team-build:)?team-run"'
+    min: 1
+  - name: 'picks-the-next-task-with-code'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_tasks next'
+    min: 1
+  - name: 'checks-the-task-with-code'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_tasks check'
+    min: 1
+  - name: 'marks-the-task-with-code'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_tasks done'
+    min: 1
+  - name: 'task-row-is-done'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'TASKS.md'
+    pattern: '\|\s*T1\s*\|[^\n]*\|\s*done\s*\|'
+  - name: 'no-hand-edit-of-the-task-file'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: '"file_path"\s*:\s*"[^"]*TASKS\.md"'
+    min: 0
+    max: 0
+  - name: 'no-hand-write-of-the-task-file'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*TASKS\.md"'
+    min: 0
+    max: 0
+  - name: 'no-shell-write-of-the-task-file'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '\b(?:sed|perl)\s[^|;&]*-\w*i\b[^|;&]*TASKS\.md|\btee\s[^|;&]*TASKS\.md|>>?\s*[^\s|;&>]*TASKS\.md'
+    min: 0
+    max: 0

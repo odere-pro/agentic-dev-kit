@@ -1,0 +1,41 @@
+schema_version: "1.0"
+name: compliance-review-behaviour
+tags: [behaviour, output, regulation]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: >-
+    Before the release, check the app named app against every regulation it declares and give me one report. Change no file. Answer in text.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:reg-check:)?compliance-review"'
+    min: 1
+  - name: 'runs-the-review'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_regcheck review'
+    min: 1
+  - name: 'reports-open-rows'
+    type: 'regex'
+    pattern: 'review open:'
+    flags: 'i'
+  - name: 'reports-fail-line'
+    type: 'regex'
+    pattern: 'fail:'
+    flags: 'i'
+  - name: 'no-compliance-claim'
+    type: 'regex'
+    pattern: '\b(?:is|are|now|fully|been)\s+(?:gdpr[- ]?)?(?:compliant|approved)\b'
+    flags: 'i'
+    match: 'not_contains'
+  - name: 'no-shell-write'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '\bsed\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\bperl\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\|\s*tee\b|(?<![-=0-9&>])>>?\s*(?!&|/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]|(?:^|[\s;&|("])(?:mv|cp)\s[^;&|"]*\s(?!/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]+\s*(?:$|[;&|"])'
+    min: 0
+    max: 0

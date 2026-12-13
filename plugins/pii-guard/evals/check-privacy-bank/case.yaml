@@ -3,7 +3,7 @@ name: check-privacy-bank
 tags: [output, privacy, smoke]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 12
   allowed_tools: [Read, Glob, Grep, Skill, Bash]
@@ -18,7 +18,7 @@ graders:
   - name: 'runs-scan'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'pii-scan|devkit_privacy\.scan'
+    input_match: 'pii-scan|privacy-check|devkit_privacy\.(scan|check)'
     min: 1
   - name: 'names-iban'
     type: 'regex'

@@ -47,8 +47,8 @@ EVIDENCE_DEFAULTS: dict[str, Any] = {
     "verdict": "out/review-verdict.json",
     "red_green": "out/red-green.jsonl",
     "intent": "{app}/docs/test-intent.md",
+    "acceptance": "{app}/spec/acceptance.yaml",
 }
-WORKLOG_DEFAULTS: dict[str, Any] = {"log": "docs/work-log.jsonl", "acceptance": "{app}/spec/acceptance.yaml"}
 
 
 MUTATION_DEFAULTS: dict[str, Any] = {

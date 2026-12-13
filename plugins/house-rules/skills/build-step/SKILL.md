@@ -12,10 +12,10 @@ Build one requirement. Test first. Make the smallest change. Prove the result wi
 
 1. Find the requirement ID in the spec. Read its row and its "Done when" text. If no ID exists, stop and ask for one.
 2. Write one outcome test. Mark it `@pytest.mark.req("<ID>")`. The test runs the entry point and asserts what a caller observes.
-3. Run the test. It must fail for the reason that the requirement names. Paste the command and the tail.
+3. Run the test with the recorder: `uv run pytest -p devkit_lints.red_green <test>`. It must fail for the reason that the requirement names. Then run `make red-green REQ=<ID> STAGE=red`. It prints the `RED` line.
 4. Make the smallest change that passes the test. Touch no file that the requirement does not need.
 5. If the change adds a feature folder, write its `AGENTS.md` and `TODO.md` now, and add its row to the feature map. Put each open item of the spec in `TODO.md`.
-6. Run the test again. It must pass.
+6. Run the test again with the recorder. It must pass. Then run `make red-green REQ=<ID>`. It prints the `RED` and `GREEN` lines. Exit 1 means that a test has no red then green pair. Fix the cause.
 7. Add the failure outcomes that the requirement names: bad input, empty input, a tool that is down.
 8. Run the `verify` skill. Report its output.
 
@@ -28,6 +28,10 @@ Build one requirement. Test first. Make the smallest change. Prove the result wi
 - In plugin or hook code, use the Python standard library only. Do not add a package, a Node script or a shell hook. Read YAML with `devkit_config.yaml_subset` and check a schema with `devkit_config.strict`.
 - Give each new module a test that imports it, or a test file with the name of the module.
 - For plugin code, `python -m devkit_lints.lint_imports` is the check.
+
+## Red and green record
+
+Without `make`, run `uv run python -m devkit_lints.red_green_report --req <ID>`. Without `uv`, run `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_lints.red_green_report --req <ID>`. Add `--stage red` for step 3. Paste the lines. Never write them by hand. If the recorder cannot run, write "Record not run" in the report.
 
 ## Comments in code
 
@@ -47,8 +51,7 @@ Follow section 5 of the `working` house rule.
 
 ```text
 build-step: <ID>
-RED   <command>: <tail>
-GREEN <command>: <tail>
+<the lines that `make red-green` printed>
 verify: <result>
 Left: <what is not done, or "nothing">
 ```

@@ -23,5 +23,8 @@ target = 90
 
 [structure]
 roots = ["plugins/*/src"]
-fixed = ["plugins/gateway-guard/scripts", "plugins/house-rules/scripts", "plugins/pii-guard/scripts", "plugins/work-log/scripts"]
+fixed = ["plugins/gateway-guard/scripts", "plugins/house-rules/scripts", "plugins/pii-guard/scripts"]
 tests = "beside"
+
+[skills]
+trigger_only = ["ai-act", "ehds", "hslf-fs", "iec-62304", "iec-62366", "iso-14971", "nis2", "osl", "owasp-llm", "pdl"]

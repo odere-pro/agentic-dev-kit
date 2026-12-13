@@ -5,9 +5,9 @@ COV_MIN ?= 85
 COV_FILE_MIN ?= 80
 TEST_BUDGET ?= 30
 
-.PHONY: help setup fmt lint type test lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general lint-imports coverage-files skills-lint pii-scan secrets validate \
-        skills-render check eval-plugin tag mutate mutation route ste-check ste-commits eval-ste test-workflows eval eval-chain eval-pair \
-        type-hooks commit-lint slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory
+.PHONY: help setup fmt lint type test lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general lint-imports lint-shared coverage-files skills-lint pii-scan privacy-check secrets validate \
+        skills-render check eval-plugin tag mutate mutation route ste-check ste-commits ste-suggest ste-amend-check eval-ste test-workflows eval eval-chain eval-pair \
+        type-hooks commit-lint verify-changed red-green slice-check slice-report evidence test-intent ai-inventory check-summary eval-record
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -26,7 +26,7 @@ lint: ## ruff check and format check
 type: type-hooks ## mypy strict
 	$(UV) mypy
 
-HOOK_PATH := $(CURDIR)/plugins/pii-guard/src:$(CURDIR)/plugins/reg-check/src:$(CURDIR)/plugins/house-rules/src:$(CURDIR)/plugins/eval-kit/src:$(CURDIR)/plugins/work-log/src
+HOOK_PATH := $(CURDIR)/plugins/pii-guard/src:$(CURDIR)/plugins/reg-check/src:$(CURDIR)/plugins/house-rules/src:$(CURDIR)/plugins/eval-kit/src
 
 type-hooks: ## mypy strict, once per plugin scripts folder (each has its own hooklib)
 	@for d in plugins/*/scripts; do \
@@ -58,6 +58,12 @@ RANGE ?= main..HEAD
 ste-commits: ## STE findings for commit messages: make ste-commits [RANGE=main..HEAD] [FORMAT=json]
 	$(UV) python -m devkit_lints.ste_commit --range $(RANGE) $(if $(FORMAT),--format $(FORMAT))
 
+ste-suggest: ## Profile and vocabularies of one file: make ste-suggest FILE=<file> [PROFILE=<name>] [FORMAT=json]
+	$(UV) python -m devkit_lints.ste_check --suggest $(FILE) $(if $(PROFILE),--profile $(PROFILE)) $(if $(FORMAT),--format $(FORMAT))
+
+ste-amend-check: ## Can HEAD be amended: no remote branch holds it and nothing is staged
+	$(UV) python -m devkit_lints.ste_commit --amend-check
+
 eval: ## Eval one model: make eval APP=<app> TASK=<mod:fn> MODEL=<ref> MODELS=<models.yaml> (opt-in, uses tokens)
 	$(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --model $(MODEL) --models $(MODELS)
 
@@ -66,34 +72,34 @@ eval-chain: ## Eval one model chain: make eval-chain APP=<app> TASK=<mod:fn> CHA
 
 eval-pair: eval-chain ## Same as eval-chain; PAIR is the run-1 name of CHAIN
 
+eval-record: ## Add a row for each eval result to a record: make eval-record RESULT=<result.json> RECORD=<file.md> [DATE=YYYY-MM-DD]
+	$(if $(RESULT),,$(error eval-record: give RESULT=<result.json>))
+	$(if $(RECORD),,$(error eval-record: give RECORD=<file.md>))
+	$(UV) python -m devkit_lints.eval_table $(RESULT) --record $(RECORD) $(if $(DATE),--date $(DATE),)
+
 commit-lint: ## Commit message shape: make commit-lint RANGE=main..HEAD, or FILE=<message file>
 	$(UV) python -m devkit_lints.commit_lint $(if $(RANGE),--range $(RANGE),--file $(or $(FILE),-))
 
-slice-check: ## Slice size check: make slice-check BASE=HEAD REPORT=1
-	$(UV) python -m devkit_lints.slice_check --base $(or $(BASE),HEAD) $(if $(REPORT),--report,)
+verify-changed: ## Run the checks that match the change: make verify-changed [BASE=HEAD] [ARGS=--list|--all]
+	$(UV) python -m devkit_lints.verify --base $(or $(BASE),HEAD) $(ARGS)
+
+red-green: ## RED and GREEN lines of one requirement from the test record: make red-green REQ=<ID> [STAGE=red]
+	$(UV) python -m devkit_lints.red_green_report --req $(REQ) $(if $(STAGE),--stage $(STAGE),)
+
+slice-check: ## Slice size check: make slice-check BASE=HEAD REPORT=1, or ARGS=--budget, or ARGS="--plan <file>"
+	$(UV) python -m devkit_lints.slice_check --base $(or $(BASE),HEAD) $(if $(REPORT),--report,) $(ARGS)
 
 slice-report: ## Slice check in report mode (the gate prints the size, never fails): used by check
 	@$(UV) python -m devkit_lints.slice_check --base HEAD --report | tail -1
 
-evidence: ## Evidence page for a change: make evidence BASE=HEAD APP=<app>
-	$(UV) python -m devkit_lints.evidence --base $(or $(BASE),HEAD) $(if $(APP),--app $(APP),)
+evidence: ## Evidence page for a change: make evidence BASE=HEAD
+	$(UV) python -m devkit_lints.evidence --base $(or $(BASE),HEAD)
 
 test-intent: ## Test intent page for one app: make test-intent APP=<app>
 	$(UV) python -m devkit_lints.intent --app $(APP)
 
 mutation: ## Mutation score of one app: make mutation APP=<app> (slow, not in check)
 	$(UV) python -m devkit_lints.mutation --app $(APP)
-
-verify: acceptance ## Requirement to test to status: make verify APP=<app> STRICT=1
-
-acceptance: ## Acceptance rows and approvals: make acceptance APP=<app> STRICT=1
-	$(UV) python -m devkit_worklog.acceptance --app $(APP) $(if $(STRICT),--strict,)
-
-approve: ## A person approves test intent: make approve APP=<app> ROLE=<role> ALL=1
-	$(UV) python -m devkit_worklog.approve --app $(APP) $(if $(ROLE),--role $(ROLE),) $(if $(ALL),--all,)
-
-worklog: ## Work log: make worklog ARGS="status --app <app>"
-	$(UV) devkit-worklog $(ARGS)
 
 ai-inventory: ## AI inventory of the repo: make ai-inventory WRITE=1
 	$(UV) python -m devkit_regcheck.ai_inventory $(if $(WRITE),--write,)
@@ -119,6 +125,9 @@ lint-style: ## Simplified Technical English on every Markdown file
 lint-general: ## No case-study words in plugins/ and docs/
 	$(UV) python -m devkit_lints.lint_general
 
+lint-shared: ## Each plugin holds byte-equal copies of devkit_config and devkit_privacy, so it runs from its own folder
+	$(UV) python -m devkit_lints.shared_copies
+
 lint-imports: ## Plugin code uses the standard library only, hooks are python3 scripts, each module has a test
 	$(UV) python -m devkit_lints.lint_imports
 
@@ -134,6 +143,9 @@ skills-lint: ## Skills, agents and eval cases are consistent; regulation skills 
 pii-scan: ## PII-shaped strings outside synthetic data (counts only)
 	$(UV) python -m devkit_privacy.scan
 
+privacy-check: ## Counts-only privacy checks: PII scan, secrets, hidden files, GDPR rules
+	$(UV) python -m devkit_privacy.check
+
 secrets: ## gitleaks over the working tree
 	@command -v gitleaks >/dev/null || { echo "secrets: gitleaks not installed, skipped"; exit 0; }; \
 	gitleaks dir . --no-banner --redact
@@ -146,7 +158,10 @@ validate: ## claude plugin validate on the marketplace and on each plugin
 skills-render: ## Rewrite the regulation skills from the rule registry
 	$(UV) python -m devkit_regcheck.skills --write
 
-check: lint lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general lint-imports type test coverage-files skills-lint slice-report pii-scan secrets validate ## The gate before every commit
+check: lint lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general lint-imports lint-shared type test coverage-files skills-lint slice-report pii-scan secrets validate check-summary ## The gate before every commit
+
+check-summary:
+	@command -v gitleaks >/dev/null || echo "check: WARN secrets skipped (gitleaks not installed)"
 
 mutate: ## Slow, not in check: mutation score of devkit_privacy
 	cd plugins/pii-guard && $(UV) --project ../.. mutmut run >/dev/null

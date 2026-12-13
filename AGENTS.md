@@ -2,12 +2,11 @@
 
 ## Goal
 
-This repo is a public Claude Code marketplace. It ships seven plugins for work with AI coding agents and two agent teams:
+This repo is a public Claude Code marketplace. It ships six plugins for work with AI coding agents and two agent teams:
 
 - `pii-guard` stops personal data before it reaches the model.
 - `reg-check` checks code against declared regulations.
 - `house-rules` sets standing rules for work with AI and lints them. It also holds the slice check, the evidence page, test intent and mutation.
-- `work-log` keeps the AI work log and the approval of test intent.
 - `gateway-guard` blocks a model call that skips the gateway.
 - `eval-kit` runs evals on one model or one model chain.
 - `team-build` holds the delivery team, the role team and the solo default.
@@ -24,23 +23,25 @@ This repo is a public Claude Code marketplace. It ships seven plugins for work w
 8. **Plugin code uses the standard library only, and each module has a test.** A hook is a `python3` script that imports only from its own plugin, and plugin code does not open the network. `make lint-imports` and `make coverage-files` enforce this ([ADR 0003](docs/adr/0003-standard-library-only-plugin-code.md)). Each plugin keeps its own `hooklib.py`, and `make type-hooks` checks them one plugin at a time. The shared edge `hook_io.py` has its source in `house-rules`. A plugin that uses it keeps a byte-equal copy ([ADR 0002](docs/adr/0002-one-hook-edge-copied-per-plugin.md)).
 9. **Git.** Do not push or add a remote unless the owner asks. Commit only after `make check` is green. Add no AI attribution.
 10. **Secrets.** Never read `.env` files. Keys reach code only through environment variables.
+11. **Each plugin runs alone.** `PYTHONPATH=<plugin>/src python3 -m devkit_<package>` works when only that plugin folder exists. The source of `devkit_config` and `devkit_privacy` is in `pii-guard`. Each plugin that imports them keeps a byte-equal copy in its `src/`. `make lint-shared` enforces this ([ADR 0004](docs/adr/0004-each-plugin-runs-alone.md)).
 
 ## Commands
 
 - `make setup`: install with uv.
+- `make lint-shared`: each shared copy equals its source.
 - `make test`: offline tests with a coverage gate and a time budget.
 - `make lint-imports`: standard library only, `python3` hooks and a test for each plugin module.
 - `make coverage-files`: 80% coverage or more for each plugin module, after `make test`.
 - `make check`: the gate before every commit.
 - `make skills-render`: rewrite the regulation skills from the rule registry.
-- `make slice-check`, `make evidence`, `make verify`: checks for one slice and one app.
+- `make slice-check`, `make evidence`, `make test-intent`: checks for one slice and one app.
 - `make tag`: tag each plugin at its manifest version.
 
 ## Map
 
 ```text
 .claude-plugin/   marketplace.json
-plugins/          pii-guard, reg-check, house-rules, work-log, gateway-guard, eval-kit, team-build
+plugins/          pii-guard, reg-check, house-rules, gateway-guard, eval-kit, team-build
                   (each: src or scripts, hooks, skills, evals)
 docs/adr/         architecture decisions
 devkit.toml       settings for this repo

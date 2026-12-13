@@ -22,8 +22,10 @@ PII must not reach the model. Each kind has a check, so a random code or digit r
 | `mask.py` | Masks PII before a model call. Values become stable tokens such as `[PNR-1]` |
 | `fence.py` | Untrusted text on its way into a prompt. Adapted from the `application/untrusted.py` module of an earlier app (MIT) |
 | `scan.py` | Finds PII-shaped strings in a repo outside synthetic data. Prints counts and places. Exit 1 on a finding |
+| `check.py` | The `check-privacy` command. Runs the PII scan in process, then `gitleaks`, the hidden tracked files and the GDPR rules of `reg-check` as commands. It prints one table of counts and the `file:line` and kind of each finding, never a value. It does not import `devkit_regcheck`: it finds the package with `find_spec` and runs it as a separate process. The GDPR step runs only when an app holds the file that `[regcheck] regulations` names, read through `devkit_config` with the same default. A step that cannot run prints `skipped:`. A function takes the command runner, so tests use a fake. Exit 0 no finding, 1 a finding, 2 bad input |
 | `golden.py` | Writes the golden set `tests/fixtures/golden_pii.jsonl` with one seed. Each line has `text`, `kind` and `case`. A `none` line is a hard negative |
 | `names.txt` | First names for the name kind of the mask |
 
+- **Copies:** `pii-guard` holds the source. `reg-check` and `house-rules` hold a byte-equal copy of this folder in their own `src/`. Change the source, then copy the folder. `make lint-shared` fails when a copy differs.
 - **Run:** `uv run pytest plugins/pii-guard/src/devkit_privacy`: runs the tests of this folder.
 - **Tests:** `test_*.py` next to the modules. Each file with PII-shaped text has `# pii-scan: synthetic` on line 1.

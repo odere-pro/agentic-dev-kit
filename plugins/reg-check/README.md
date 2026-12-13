@@ -19,13 +19,25 @@ The rule is SKIP with `not built yet: REQ-10` until a test carries `req("REQ-10"
 | Name | Use |
 |---|---|
 | `reg-router` | Fills the regulation profile and runs `route` to pick the documents. |
-| `compliance-review` | Runs every declared document and reports one table. |
-| `reg-review` | Answers the open `REVIEW` rows with `file:line`. |
+| `compliance-review` | Runs `review`: the router, every declared document and the drift check in one report. |
+| `reg-review` | Answers the open `REVIEW` rows with `file:line`, through the `answer` command. |
 | `compliance-officer` | Agent. Reviews a diff and returns one report. It never edits a file. |
 
 ## Drift check
 
-Run `uv run python -m devkit_regcheck drift --app <app>`. It reads the answers file. An answer is `STALE` when the file or line that it cites is gone. Add `#hash` to a citation to catch a changed line: `src/gate.py:42#1a2b3c4d`. Get the hash from `devkit_regcheck.drift.line_hash`. Exit 1 means at least one answer is stale.
+Run `uv run python -m devkit_regcheck drift --app <app>`. It reads the answers file. An answer is `STALE` when the file or line that it cites is gone. Add `#hash` to a citation to catch a changed line: `src/gate.py:42#1a2b3c4d`. The `answer` command adds the hash. Exit 1 means at least one answer is stale.
+
+## Review report
+
+Run `uv run python -m devkit_regcheck review --app <app>`. It runs the router, every declared document and the drift check, and it prints one report. Exit 0: no violation. Exit 1: a FAIL, a stale answer, or with `--strict` an open `REVIEW` row. Exit 2: a check cannot run, or the input is bad.
+
+## Answer command
+
+Run `uv run python -m devkit_regcheck answer --app <app> --rule <ID> --cite <file:line> --text "<answer>"`. It checks the rule, the cited file and line, and the text length (20 characters or more). Then it writes or replaces the row of the rule in the answers file, with a pinned hash. It never writes the sign-off cell: a person does. Exit 2 means bad input, and the output names the reason.
+
+## Evidence check
+
+The router checks each evidence value of the regulation profile. If the cited file is missing or has fewer lines than the cited line, the router prints `evidence not found: <field> <file:line>` and treats the field as `unknown`.
 
 ## Model chains
 
@@ -41,7 +53,7 @@ Exit 0: no violation. Exit 1: a rule failed. Exit 2: a check cannot run, such as
 
 ## Needs
 
-`pii-guard`, and the `agentic-dev-kit` Python package for the checker.
+`pii-guard`. The checker runs with `python3` 3.11 or later and the standard library only. It needs no package install.
 
 ## Install
 

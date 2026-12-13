@@ -10,15 +10,20 @@ Bottom line: run the tasks alone, in order, then run the gate. Use the team only
 
 ## Solo mode (default)
 
-1. Read `TASKS.md`. Pick the first open task.
-2. Before each task, look for a change since the last check: `git rev-parse HEAD`, `git status --porcelain` and the text of `TASKS.md`.
-3. If one changed, read the diff. Update the open tasks, add an entry to `PLAN-CHANGES.md` with the next plan version, then go on. Ask the owner only for a large change. A large change cuts a task, changes the acceptance criteria (AC) of a done task, or touches a red line.
-4. Read the design card of the task. Write the tests first and see them fail.
-5. Build the task. Run each acceptance command.
-6. If a command fails, fix it and run it again, at most 2 times.
-7. After 2 fix rounds, write the task to `BLOCKED.md` and go on.
-8. Mark the task done only when every acceptance command exits 0.
-9. When no task is open, run the gate and report each exit code.
+Code keeps the state of solo mode. Run each command as `uv run python -m devkit_tasks <command>`. Without `uv`, run `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_tasks <command>`. The default task file is `TASKS.md`. Add `--tasks <path>` for another file.
+
+The acceptance commands of a task are the code spans of its `acceptance commands` cell, with `;` between them. A part of the cell that is not one code span is prose, and it is not a command. Each command stops after 600 seconds. Add `--timeout <seconds>` to change this limit. A command that stops gets exit code 124.
+
+1. Run `changed` to look for a change since the last check. It compares the commit, the dirty files and the task file with the saved print. `done` saves the print, so the edits of your own task are not a change.
+2. If it prints `state: no saved print`, run `changed --save` and go to step 3.
+3. If it prints `changed: yes`, read the diff. Update the open tasks, add an entry to `PLAN-CHANGES.md` with the next plan version, then run `changed --save`. Ask the owner only for a large change. A large change cuts a task, changes the acceptance criteria (AC) of a done task, or touches a red line.
+4. Run `next`. It prints the id, the title and the acceptance commands of the first open task that is not in `BLOCKED.md`. If it prints `no task is open` and exits 3, go to step 10.
+5. Read the design card of the task. Write the tests first and see them fail.
+6. Build the task.
+7. Run `check <id>`. It runs each acceptance command and prints `PASS` or `FAIL`. Under a failed command, it shows the last 5 lines of the output of that command.
+8. On `FAIL`, fix the cause and run `check <id>` again. The command prints `round <n> of 2`. A pass sets the count to 0.
+9. When `check` prints `round 2 of 2, block the task`, run `block <id> --reason "<why>"`. It writes the task to `BLOCKED.md` and `next` never returns it. On `PASS`, run `done <id>`. It marks the task done and refuses unless the last check passed. Go to step 1.
+10. Run the gate and report each exit code.
 
 ## Team mode
 
@@ -66,5 +71,5 @@ These rules apply in solo mode and to each agent that writes code.
   2. If it explains why or how, move the text to the folder `AGENTS.md` or to an architecture decision record (ADR).
   3. If it names future work, add an item to the folder `TODO.md`: the item, why it is open, and an owner or a ticket.
 - A framework can read text at runtime, for example a Model Context Protocol (MCP) tool description, an API endpoint description or CLI help. Put that text in an explicit `description=` argument, not in a docstring.
-- If the project runs `python -m devkit_lints.lint_code`, that lint is the check for Python.
-- A new feature folder gets its `AGENTS.md` and its `TODO.md` in the same change. A fact or an open item goes there, not into code. If the project runs `python -m devkit_lints.lint_structure`, that lint is the check.
+- If the plugin `house-rules` is installed and the project runs `python -m devkit_lints.lint_code`, that lint is the check for Python.
+- A new feature folder gets its `AGENTS.md` and its `TODO.md` in the same change. A fact or an open item goes there, not into code. If the plugin `house-rules` is installed and the project runs `python -m devkit_lints.lint_structure`, that lint is the check.

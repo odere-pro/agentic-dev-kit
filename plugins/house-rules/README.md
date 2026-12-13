@@ -1,6 +1,6 @@
 # house-rules
 
-Standing rules for work with AI: code before model, outcome tests, determinism, Simplified Technical English. Injected at session start and enforced by lints.
+Standing rules for work with AI: code before model, outcome tests, determinism, Simplified Technical English. Skills ste, build-step, slice-plan and verify. Lints, a slice check, an evidence page, test intent and mutation enforce the mechanical part.
 
 ## What it does
 
@@ -11,8 +11,8 @@ A SessionStart hook adds two rule files to the context. One says how to work: co
 | Name | Kind | Use |
 |---|---|---|
 | `ste` | skill | Write, rewrite, audit or fix text in Simplified Technical English. Fix mode edits docs, source comments or commit messages |
-| `build-step` | skill | Build one requirement: failing test first, smallest change, then `verify` |
-| `verify` | skill | Run the checks for the changed files and report each command with its tail |
+| `build-step` | skill | Build one requirement: failing test first, smallest change, then `verify`. `make red-green REQ=<ID>` prints the red and green lines from the test record |
+| `verify` | skill | Run the checks for the changed files and report each command with its tail. `make verify-changed` picks and runs them |
 | `reviewer` | agent | Read a diff and return one JSON verdict. It never edits a file |
 | `tester` | agent | Write tests only, each with a requirement ID, red first |
 
@@ -44,6 +44,8 @@ The eval record of the skill is in [docs/ste-evals.md](docs/ste-evals.md). It gi
 | Source file | `make ste-check FILE=src/app.py` |
 | Commit message from stdin | `ste_check --commit-msg -` |
 | Commits in a range | `make ste-commits RANGE=main..HEAD` |
+| Profile and vocabularies of a file | `make ste-suggest FILE=docs/guide.md` |
+| Can HEAD be amended | `make ste-amend-check` |
 
 `make ste-commits` checks every commit in the range. Each finding line starts with the first seven characters of the commit ID.
 
@@ -144,7 +146,7 @@ Run `make commit-lint RANGE=main..HEAD` for a range or `make commit-lint FILE=<f
 
 ## Needs
 
-None for the hooks. The fix and Stop hooks need ruff in the project `.venv`. The lints need the `agentic-dev-kit` Python package, which has no other dependency.
+None for the hooks. The fix and Stop hooks need ruff in the project `.venv`. The lints run with `python3` 3.11 or later and the standard library only. They need no package install.
 
 ## Install
 

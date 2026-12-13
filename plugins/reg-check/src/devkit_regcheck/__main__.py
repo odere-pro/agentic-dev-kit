@@ -5,28 +5,16 @@ import sys
 from pathlib import Path
 
 import devkit_config
+from devkit_regcheck.answer import answer_main
 from devkit_regcheck.config import Config
-from devkit_regcheck.core import Ctx, Finding, declared_ids, load_declared, run_rules
+from devkit_regcheck.core import Finding
 from devkit_regcheck.drift import drift_main
+from devkit_regcheck.review import review_main
 from devkit_regcheck.router import route_main
 from devkit_regcheck.rules import REGISTRY
+from devkit_regcheck.runner import check_app
 
 CODE_STATUSES = ("PASS", "FAIL", "WARN")
-
-
-def check_app(cfg: Config, app: str, reg: str) -> list[Finding]:
-    declared = load_declared(cfg, app)
-    if declared is None:
-        return [Finding("CASE-01", "FAIL", "regulations file missing", cfg.text("regulations").format(app=app))]
-    ids = declared_ids(declared)
-    targets = ids if reg == "all" else [reg]
-    out: list[Finding] = []
-    for rid in targets:
-        if rid not in ids:
-            out.append(Finding(f"{rid.upper()}-00", "SKIP", f"{rid} not declared for {app}"))
-            continue
-        out.extend(run_rules(REGISTRY[rid], Ctx(cfg=cfg, app=app, declared=declared)))
-    return out
 
 
 def format_finding(f: Finding) -> list[str]:
@@ -57,6 +45,10 @@ def main(argv: list[str] | None = None) -> int:
         return route_main(args_in[1:])
     if args_in[:1] == ["drift"]:
         return drift_main(args_in[1:])
+    if args_in[:1] == ["answer"]:
+        return answer_main(args_in[1:])
+    if args_in[:1] == ["review"]:
+        return review_main(args_in[1:])
     ap = argparse.ArgumentParser(description="Check the code of one app or all apps against the declared regulations.")
     ap.add_argument("--reg", default="all", choices=["all", *REGISTRY])
     ap.add_argument("--app", default="all")

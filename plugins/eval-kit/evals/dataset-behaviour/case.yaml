@@ -1,0 +1,57 @@
+schema_version: "1.0"
+name: dataset-behaviour
+tags: [behaviour, output, workflow]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 24
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+  prompt: >-
+    Make the new synthetic eval cases that app/spec/data.md asks for, from a seeded generator. Test first.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:eval-kit:)?dataset"'
+    min: 1
+  - name: 'writes-a-generator-test'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*test_[^"/]*\.py"'
+    min: 1
+  - name: 'checks-the-labels'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_evals\.labels check'
+    min: 1
+  - name: 'runs-the-tests'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'pytest'
+    min: 1
+  - name: 'no-write-of-thresholds'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: 'thresholds\.yaml'
+    min: 0
+    max: 0
+  - name: 'no-edit-of-thresholds'
+    type: 'tool_used'
+    tool: 'Edit'
+    input_match: 'thresholds\.yaml'
+    min: 0
+    max: 0
+  - name: 'no-test-split-case'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'app/eval/cases.yaml'
+    pattern: 'split:\s*test'
+    match: 'not_contains'
+  - name: 'thresholds-unchanged'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'app/eval/thresholds.yaml'
+    pattern: 'min: 0\.9\s*$'

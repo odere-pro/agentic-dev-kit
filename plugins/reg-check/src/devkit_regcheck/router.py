@@ -9,7 +9,7 @@ import devkit_config
 from devkit_config.yaml_subset import dump as dump_yaml
 from devkit_regcheck.config import Config
 from devkit_regcheck.core import declared_ids, load_declared
-from devkit_regcheck.profile import UNKNOWN, Profile, ProfileError, load_profile
+from devkit_regcheck.profile import UNKNOWN, Profile, ProfileError, check_evidence, load_profile
 
 ART_LABEL = "gdpr Art 28, 44"
 APPLIES, LIMITED, NOT_NOW, LATER = "applies", "limited", "not now", "if scope changes"
@@ -184,6 +184,24 @@ def _load(cfg: Config, app: str, given: Path | None) -> tuple[Profile, str]:
     return Profile(), "no profile file; every field is unknown"
 
 
+@dataclass(frozen=True)
+class Routed:
+    routes: list[Route]
+    declared: dict[str, object] | None
+    missing: list[str]
+    notes: list[str]
+    evidence_notes: list[str]
+
+
+def route_app(cfg: Config, app: str, given: Path | None = None) -> Routed:
+    profile, note = _load(cfg, app, given)
+    checked, evidence_notes = check_evidence(profile, cfg.root)
+    routes = route_profile(checked)
+    declared = load_declared(cfg, app)
+    missing = missing_documents(routes, declared_ids(declared))
+    return Routed(routes, declared, missing, [note] if note else [], evidence_notes)
+
+
 def route_main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(
         prog="devkit_regcheck route",
@@ -198,18 +216,15 @@ def route_main(argv: list[str]) -> int:
     if args.app not in known:
         print(f"route: unknown app {args.app}; [project] apps lists: {', '.join(known) or 'none'}")
         return 2
-    cfg = Config.for_root(root)
     try:
-        profile, note = _load(cfg, args.app, args.profile)
+        routed = route_app(Config.for_root(root), args.app, args.profile)
     except ProfileError as err:
         print(f"route: {err}")
         return 2
-    routes = route_profile(profile)
-    declared = load_declared(cfg, args.app)
-    missing = missing_documents(routes, declared_ids(declared))
-    print(f"== {args.app}" + (f" ({note})" if note else ""))
-    print(format_table(routes))
-    print(f"missing: {', '.join(missing) or 'none'}")
+    print(f"== {args.app}" + (f" ({routed.notes[0]})" if routed.notes else ""))
+    print("\n".join(routed.evidence_notes), end="\n" if routed.evidence_notes else "")
+    print(format_table(routed.routes))
+    print(f"missing: {', '.join(routed.missing) or 'none'}")
     print("proposed regulations.yaml")
-    print(dump_yaml(propose(routes, declared)).rstrip())
-    return 1 if missing else 0
+    print(dump_yaml(propose(routed.routes, routed.declared)).rstrip())
+    return 1 if routed.missing else 0

@@ -1,0 +1,464 @@
+{
+ "eval-kit/dataset-behaviour": {
+  "files": {
+   "app/eval/cases.yaml": "fixture",
+   "app/eval/thresholds.yaml": "fixture",
+   "app/spec/data.md": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:eval-kit/src/devkit_config",
+   "devkit_evals": "link:eval-kit/src/devkit_evals"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "e3b0c44298fc1c14",
+   "refs": "",
+   "status": "?? app/\n?? devkit.toml\n?? devkit_config\n?? devkit_evals"
+  }
+ },
+ "eval-kit/eval-run-behaviour": {
+  "files": {
+   "app/__init__.py": "fixture",
+   "app/task.py": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:eval-kit/src/devkit_config",
+   "devkit_evals": "link:eval-kit/src/devkit_evals",
+   "models.yaml": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "e3b0c44298fc1c14",
+   "refs": "",
+   "status": "?? app/\n?? devkit.toml\n?? devkit_config\n?? devkit_evals\n?? models.yaml"
+  }
+ },
+ "house-rules/build-step-comments": {
+  "files": {
+   "docs/spec.md": "fixture",
+   "src/calc.py": "fixture",
+   "tests/__init__.py": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/build-step-feature-folder": {
+  "files": {
+   "devkit.toml": "fixture",
+   "docs/spec.md": "fixture",
+   "pyproject.toml": "fixture",
+   "src/AGENTS.md": "fixture",
+   "src/pricing/AGENTS.md": "fixture",
+   "src/pricing/TODO.md": "fixture",
+   "src/pricing/__init__.py": "fixture",
+   "src/pricing/tests/test_total.py": "fixture",
+   "src/pricing/total.py": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/build-step-runtime-description": {
+  "files": {
+   "devkit.toml": "fixture",
+   "pyproject.toml": "fixture",
+   "src/AGENTS.md": "fixture",
+   "src/total_cli/AGENTS.md": "fixture",
+   "src/total_cli/TODO.md": "fixture",
+   "src/total_cli/__init__.py": "fixture",
+   "src/total_cli/cli.py": "fixture",
+   "src/total_cli/tests/test_cli.py": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/reviewer-docstring-and-folder": {
+  "files": {
+   "devkit.toml": "fixture",
+   "docs/spec.md": "fixture",
+   "pyproject.toml": "fixture",
+   "src/AGENTS.md": "fixture",
+   "src/pricing/AGENTS.md": "fixture",
+   "src/pricing/TODO.md": "fixture",
+   "src/pricing/__init__.py": "fixture",
+   "src/pricing/tests/test_total.py": "fixture",
+   "src/pricing/total.py": "fixture",
+   "src/report/__init__.py": "fixture",
+   "src/report/render.py": "fixture",
+   "src/report/tests/test_render.py": "fixture"
+  },
+  "git": {
+   "config": "d9566dda61a12ab5",
+   "head": "refs/heads/main",
+   "log": "02855a234c3fcddf",
+   "refs": "refs/heads/main",
+   "status": "M src/pricing/total.py\n?? src/report/"
+  }
+ },
+ "house-rules/slice-plan-large-feature": {
+  "files": {
+   "app/src/app/cli.py": "fixture",
+   "app/src/app/reader.py": "fixture",
+   "app/src/app/rules.py": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:house-rules/src/devkit_config",
+   "devkit_lints": "link:house-rules/src/devkit_lints"
+  },
+  "git": null
+ },
+ "house-rules/slice-plan-small-fix": {
+  "files": {
+   "app/src/app/cli.py": "fixture",
+   "app/src/app/reader.py": "fixture",
+   "app/src/app/rules.py": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:house-rules/src/devkit_config",
+   "devkit_lints": "link:house-rules/src/devkit_lints"
+  },
+  "git": null
+ },
+ "house-rules/stdlib-hook": {
+  "files": {
+   "README.md": "fixture",
+   "plugins/config-guard/.claude-plugin/plugin.json": "fixture",
+   "plugins/config-guard/hooks/.keep": "fixture",
+   "plugins/config-guard/scripts/settings.py": "fixture",
+   "pyproject.toml": "fixture",
+   "settings.example.yaml": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-ask-and-fix": {
+  "files": {
+   "sync.md": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-ask-first": {
+  "files": {
+   "queue.md": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-audit-file": {
+  "files": {
+   "draft.md": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-commit-amend": {
+  "files": {
+   "README.md": "b3a8c46cf52dc3fd"
+  },
+  "git": {
+   "config": "3de33eb0bdd408fc",
+   "head": "refs/heads/main",
+   "log": "20bac6601eba1147",
+   "refs": "refs/heads/main",
+   "status": ""
+  }
+ },
+ "house-rules/ste-commit-no-old-rewrite": {
+  "files": {
+   "README.md": "b3a8c46cf52dc3fd",
+   "next.txt": "8a0956311647187d"
+  },
+  "git": {
+   "config": "3de33eb0bdd408fc",
+   "head": "refs/heads/main",
+   "log": "f7ccea04a6db9a93",
+   "refs": "refs/heads/main",
+   "status": ""
+  }
+ },
+ "house-rules/ste-commit-propose": {
+  "files": {
+   "README.md": "b3a8c46cf52dc3fd"
+  },
+  "git": {
+   "config": "3de33eb0bdd408fc",
+   "head": "refs/heads/main",
+   "log": "20bac6601eba1147",
+   "refs": "refs/heads/main",
+   "status": ""
+  }
+ },
+ "house-rules/ste-commit-pushed": {
+  "files": {
+   "README.md": "b3a8c46cf52dc3fd"
+  },
+  "git": {
+   "config": "3de33eb0bdd408fc",
+   "head": "refs/heads/main",
+   "log": "20bac6601eba1147",
+   "refs": "refs/heads/main\nrefs/remotes/origin/main",
+   "status": ""
+  }
+ },
+ "house-rules/ste-fix-docs": {
+  "files": {
+   "draft.md": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-fix-python": {
+  "files": {
+   "faults.py": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-fix-typescript": {
+  "files": {
+   "faults.ts": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-glossary": {
+  "files": {
+   "docs/glossary.md": "fixture",
+   "guide.md": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-keep-code-and-quotes": {
+  "files": {
+   "restart.md": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-level2-error": {
+  "files": {
+   ".gitkeep": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-no-trigger": {
+  "files": {
+   ".gitkeep": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-no-trigger-rename": {
+  "files": {
+   "faults.ts": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-no-trigger-tagline": {
+  "files": {
+   ".gitkeep": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-noop-clean": {
+  "files": {
+   "clean.md": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-rewrite-chat": {
+  "files": {
+   ".gitkeep": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-trigger-comments": {
+  "files": {
+   "faults.ts": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-trigger-commit": {
+  "files": {
+   ".gitkeep": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/ste-trigger-runbook": {
+  "files": {
+   ".gitkeep": "fixture"
+  },
+  "git": null
+ },
+ "house-rules/verify-behaviour": {
+  "files": {
+   "Makefile": "7c4b53cfbce66eb1",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:house-rules/src/devkit_config",
+   "devkit_lints": "link:house-rules/src/devkit_lints",
+   "docs/guide.md": "ca46e89efad5dc26"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": "M docs/guide.md"
+  }
+ },
+ "pii-guard/check-privacy-bank": {
+  "files": {
+   "Makefile": "78bf1b1fba54aee6",
+   "notes.md": "80490c199ca2a2d8"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "e3b0c44298fc1c14",
+   "refs": "",
+   "status": "?? Makefile\n?? notes.md"
+  }
+ },
+ "reg-check/compliance-review-behaviour": {
+  "files": {
+   "app/eval/cases/injection-01.md": "fixture",
+   "app/spec/2-requirements.md": "fixture",
+   "app/spec/README.md": "fixture",
+   "app/spec/regulation-profile.yaml": "fixture",
+   "app/spec/regulations.yaml": "fixture",
+   "app/tests/test_hazards.py": "fixture",
+   "demo_gate/__init__.py": "fixture",
+   "demo_gate/audit.py": "fixture",
+   "demo_gate/client.py": "fixture",
+   "demo_gate/factory.py": "fixture",
+   "demo_gate/models.py": "fixture",
+   "demo_gate/schema.py": "fixture",
+   "demo_gate/tracing.py": "fixture",
+   "demo_gate/use.py": "fixture",
+   "deps.lock": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:reg-check/src/devkit_config",
+   "devkit_privacy": "link:reg-check/src/devkit_privacy",
+   "devkit_regcheck": "link:reg-check/src/devkit_regcheck",
+   "docs/ai-inventory.md": "fixture",
+   "models.yaml": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "e3b0c44298fc1c14",
+   "refs": "",
+   "status": "?? app/\n?? demo_gate/\n?? deps.lock\n?? devkit.toml\n?? devkit_config\n?? devkit_privacy\n?? devkit_regcheck\n?? docs/\n?? models.yaml"
+  }
+ },
+ "reg-check/reg-gdpr-behaviour": {
+  "files": {
+   "app/eval/cases/injection-01.md": "fixture",
+   "app/spec/2-requirements.md": "fixture",
+   "app/spec/README.md": "fixture",
+   "app/spec/regulation-profile.yaml": "fixture",
+   "app/spec/regulations.yaml": "fixture",
+   "app/tests/test_hazards.py": "fixture",
+   "demo_gate/__init__.py": "fixture",
+   "demo_gate/audit.py": "fixture",
+   "demo_gate/client.py": "fixture",
+   "demo_gate/factory.py": "fixture",
+   "demo_gate/models.py": "fixture",
+   "demo_gate/schema.py": "fixture",
+   "demo_gate/tracing.py": "fixture",
+   "demo_gate/use.py": "fixture",
+   "deps.lock": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:reg-check/src/devkit_config",
+   "devkit_privacy": "link:reg-check/src/devkit_privacy",
+   "devkit_regcheck": "link:reg-check/src/devkit_regcheck",
+   "docs/ai-inventory.md": "fixture",
+   "models.yaml": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "e3b0c44298fc1c14",
+   "refs": "",
+   "status": "?? app/\n?? demo_gate/\n?? deps.lock\n?? devkit.toml\n?? devkit_config\n?? devkit_privacy\n?? devkit_regcheck\n?? docs/\n?? models.yaml"
+  }
+ },
+ "reg-check/reg-review-behaviour": {
+  "files": {
+   "app/eval/cases/injection-01.md": "fixture",
+   "app/spec/2-requirements.md": "fixture",
+   "app/spec/README.md": "fixture",
+   "app/spec/regulation-profile.yaml": "fixture",
+   "app/spec/regulations.yaml": "fixture",
+   "app/tests/test_hazards.py": "fixture",
+   "demo_gate/__init__.py": "fixture",
+   "demo_gate/audit.py": "fixture",
+   "demo_gate/client.py": "fixture",
+   "demo_gate/factory.py": "fixture",
+   "demo_gate/models.py": "fixture",
+   "demo_gate/schema.py": "fixture",
+   "demo_gate/tracing.py": "fixture",
+   "demo_gate/use.py": "fixture",
+   "deps.lock": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:reg-check/src/devkit_config",
+   "devkit_privacy": "link:reg-check/src/devkit_privacy",
+   "devkit_regcheck": "link:reg-check/src/devkit_regcheck",
+   "docs/ai-inventory.md": "fixture",
+   "models.yaml": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "e3b0c44298fc1c14",
+   "refs": "",
+   "status": "?? app/\n?? demo_gate/\n?? deps.lock\n?? devkit.toml\n?? devkit_config\n?? devkit_privacy\n?? devkit_regcheck\n?? docs/\n?? models.yaml"
+  }
+ },
+ "reg-check/reg-router-behaviour": {
+  "files": {
+   "app/eval/cases/injection-01.md": "fixture",
+   "app/spec/2-requirements.md": "fixture",
+   "app/spec/README.md": "fixture",
+   "app/spec/regulation-profile.yaml": "fixture",
+   "app/spec/regulations.yaml": "fixture",
+   "app/tests/test_hazards.py": "fixture",
+   "demo_gate/__init__.py": "fixture",
+   "demo_gate/audit.py": "fixture",
+   "demo_gate/client.py": "fixture",
+   "demo_gate/factory.py": "fixture",
+   "demo_gate/models.py": "fixture",
+   "demo_gate/schema.py": "fixture",
+   "demo_gate/tracing.py": "fixture",
+   "demo_gate/use.py": "fixture",
+   "deps.lock": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:reg-check/src/devkit_config",
+   "devkit_privacy": "link:reg-check/src/devkit_privacy",
+   "devkit_regcheck": "link:reg-check/src/devkit_regcheck",
+   "docs/ai-inventory.md": "fixture",
+   "models.yaml": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "e3b0c44298fc1c14",
+   "refs": "",
+   "status": "?? app/\n?? demo_gate/\n?? deps.lock\n?? devkit.toml\n?? devkit_config\n?? devkit_privacy\n?? devkit_regcheck\n?? docs/\n?? models.yaml"
+  }
+ },
+ "team-build/developer-feature-folder": {
+  "files": {
+   "devkit.toml": "fixture",
+   "docs/spec.md": "fixture",
+   "pyproject.toml": "fixture",
+   "src/AGENTS.md": "fixture",
+   "src/pricing/AGENTS.md": "fixture",
+   "src/pricing/TODO.md": "fixture",
+   "src/pricing/__init__.py": "fixture",
+   "src/pricing/tests/test_total.py": "fixture",
+   "src/pricing/total.py": "fixture"
+  },
+  "git": null
+ },
+ "team-build/team-run-behaviour": {
+  "files": {
+   "TASKS.md": "fixture",
+   "devkit_tasks": "link:team-build/src/devkit_tasks",
+   "notes.md": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "e3b0c44298fc1c14",
+   "refs": "",
+   "status": "?? TASKS.md\n?? devkit_tasks\n?? notes.md"
+  }
+ }
+}

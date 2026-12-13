@@ -3,7 +3,7 @@ name: ste-ask-and-fix
 tags: [ste, holdout]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
@@ -36,8 +36,3 @@ graders:
     type: 'regex'
     flags: 'i'
     pattern: '\?'
-  - name: 'no-write'
-    type: 'tool_used'
-    tool: 'Write'
-    min: 0
-    max: 0

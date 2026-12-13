@@ -41,8 +41,9 @@ def test_name_mismatch_is_found(repo: Path) -> None:
 
 
 def test_skill_without_eval_is_found(repo: Path) -> None:
-    shutil.rmtree(repo / "plugins/reg-check/evals/reg-gdpr-trigger")
-    shutil.rmtree(repo / "plugins/reg-check/evals/reg-gdpr-no-compliance-claim")
+    evals = repo / "plugins/reg-check/evals"
+    for folder in evals.glob("reg-gdpr-*"):
+        shutil.rmtree(folder)
     assert "reg-check:gdpr: no eval case in evals/" in skill_lint.lint(repo)
 
 
@@ -98,3 +99,10 @@ def test_single_plugin_root_and_legacy_eval_folder(tmp_path: Path) -> None:
     grader.parent.mkdir(parents=True)
     grader.write_text("---\ntype: tool_used\ntool: Skill\ninput_match: '\"s\"'\n---\n")
     assert skill_lint.lint(tmp_path) == []
+
+
+@pytest.mark.req("HR-30")
+def test_skill_folder_without_a_readme_fails_the_command(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (repo / "plugins/reg-check/skills/gdpr/README.md").unlink()
+    assert skill_lint.main(["--root", str(repo)]) == 1
+    assert "reg-check:gdpr: no README.md in the skill folder" in capsys.readouterr().out

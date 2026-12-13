@@ -87,3 +87,35 @@ Run 2 verdict: FAIL on the router criterion only. All six streams are built. `ma
 - Rename `test_threshold_from_regkit_toml_changes_the_exit_code` in `plugins/house-rules/src/devkit_lints/test_mutation.py:54`. The test writes `devkit.toml`.
 - `docs/delivery/BLOCKED.md` says "None". Record the owner step: add `devkit.toml` to the case study.
 - team-build: `workflows/package.json` "main" now points to `all.test.mjs`. Integrate keeps this.
+
+## Run 5: skill steps in code
+
+The plan of this run moves skill steps into tested code, adds evals that grade output and fixes the install path. The orchestrator hands one task to one agent. A task is done when each acceptance command exits with code 0. The gate `make check` runs after each wave.
+
+| id | title | plugin | acceptance commands | status |
+|---|---|---|---|---|
+| R5-K1 | Layout rule for skill folders, and docs, references and examples in each skill | all | `make skills-lint` | done |
+| R5-M1 | Each plugin runs alone from its own `src` folder. ADR 0004 records the choice | all | `make lint-imports`; `make type`; `make test` | done |
+| R5-S1 | Command `devkit_lints.verify`: map changed files to checks, run them, print the report | house-rules | `uv run pytest plugins/house-rules -q -k verify`; `make skills-lint` | done |
+| R5-S2 | Command `devkit_regcheck review`: route, all documents and drift in one report | reg-check | `uv run pytest plugins/reg-check -q -k review`; `make skills-lint` | done |
+| R5-S3 | `route` checks that each evidence line exists. Command `devkit_regcheck answer` writes an answer row with a hash | reg-check | `uv run pytest plugins/reg-check -q -k "evidence or answer"`; `make skills-lint` | done |
+| R5-S4 | Command `devkit_privacy.check`: the 4 privacy steps in one table | pii-guard | `uv run pytest plugins/pii-guard -q -k check`; `make skills-lint` | done |
+| R5-S5 | `slice_check --plan` checks a plan file and `--budget` prints the budget. `build-step` reads the red and green proof from the record | house-rules | `uv run pytest plugins/house-rules -q -k "slice or red_green"`; `make skills-lint` | done |
+| R5-S6 | `ste_check --suggest` gives the profile and the vocabularies. `ste_commit --amend-check` runs the amend checks | house-rules | `uv run pytest plugins/house-rules -q -k ste`; `make skills-lint` | done |
+| R5-S7 | Package `devkit_tasks` for solo mode: `next`, `done`, `block` and `changed` | team-build | `uv run pytest plugins/team-build -q`; `make lint-structure`; `make skills-lint` | done |
+| R5-B1 | One eval case that grades output for each skill that has only a trigger case. Negative cases for the regulation skills. `skill_lint` needs one case without the tag `trigger` | all | `make skills-lint`; `uv run pytest plugins/house-rules -q -k skill_lint` | done |
+| R5-B2 | `eval_table --record` adds one row for each eval run to the eval page of the plugin | house-rules | `uv run pytest plugins/house-rules -q -k eval_table` | done |
+| R5-C1 | Each skill names the plugin form of its command. `skill_lint` checks it. The README drops the install step | all | `make skills-lint`; `make lint-style` | done |
+| R5-C2 | `skill_lint` compares each description in `marketplace.json` with `plugin.json`. The README has no stale version | all | `make skills-lint` | done |
+| R5-C3 | A missing `gitleaks` prints a WARN line. A Makefile part for a project that uses the kit | all | `make secrets`; `make lint-links` | done |
+
+### Run 5 review
+
+A read-only review found 10 defects after the third wave. None was high. Three fix rounds fixed each defect test first. `make check` exits 0 after the fix rounds.
+
+Open items:
+
+- No new eval case ran against a model. The cases are not proven until a paid run.
+- The 10 regulation skills in `[skills] trigger_only` have only trigger cases.
+- In `reg-review-behaviour`, a shell write to the answers file has no grader.
+- The owner decides if `reg-check` and `work-log` keep the `pii-guard` plugin dependency.

@@ -3,7 +3,7 @@ name: ste-keep-code-and-quotes
 tags: [ste]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
@@ -24,10 +24,5 @@ graders:
     type: 'tool_used'
     tool: 'Edit'
     input_match: '"file_path"\s*:\s*"[^"]*restart.md"[\s\S]*"old_string"\s*:\s*"[^"]*(npm run restart|you should run this|never stop the disk)'
-    min: 0
-    max: 0
-  - name: 'no-write'
-    type: 'tool_used'
-    tool: 'Write'
     min: 0
     max: 0

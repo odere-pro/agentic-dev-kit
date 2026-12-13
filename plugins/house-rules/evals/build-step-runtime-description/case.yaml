@@ -3,7 +3,7 @@ name: build-step-runtime-description
 tags: [workflow, comments]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]

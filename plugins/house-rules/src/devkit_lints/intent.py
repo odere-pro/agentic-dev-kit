@@ -11,7 +11,7 @@ from typing import Any
 
 from devkit_config.yaml_subset import load as load_yaml
 from devkit_lints.intent_render import FLAG_CALL_COUNT, FLAG_PRIVATE, IntentRow, render
-from devkit_lints.settings import EVIDENCE_DEFAULTS, WORKLOG_DEFAULTS, ConfigError, typed_table
+from devkit_lints.settings import EVIDENCE_DEFAULTS, ConfigError, typed_table
 
 EXIT_OK, EXIT_ERROR = 0, 2
 MUST_ID = re.compile(r"^[A-Z]+-M(\d+)$")
@@ -207,8 +207,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root: Path = args.root
     try:
-        spec = root / typed_table(root, "worklog", WORKLOG_DEFAULTS)["acceptance"].replace("{app}", args.app)
-        page = typed_table(root, "evidence", EVIDENCE_DEFAULTS)["intent"].replace("{app}", args.app)
+        paths = typed_table(root, "evidence", EVIDENCE_DEFAULTS)
+        spec = root / paths["acceptance"].replace("{app}", args.app)
+        page = paths["intent"].replace("{app}", args.app)
     except ConfigError as exc:
         sys.stderr.write(f"test-intent: {exc}\n")
         return EXIT_ERROR

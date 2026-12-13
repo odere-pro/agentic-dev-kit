@@ -26,13 +26,24 @@ A rule that code checks does not drift. A prompt can only ask. The STE modules u
 | `ste_check.py`, `ste_prose.py`, `ste_rules.py`, `ste_source.py`, `ste_python.py`, `ste_same.py`, `ste_commit.py`, `ste_import.py` | Simplified Technical English checks of Markdown, source comments and commit messages. `--same-code OLD NEW` exits 0 when two versions differ in comments only |
 | `commit_lint.py` | The shape of commit messages: header, types, scope, subject words, line 2, trailers, PII and home paths, and the email of each commit in a range. Settings: `[commit]` |
 | `skill_lint.py` | Skills, agents and eval cases are consistent. Each `make <target>` that a skill names exists |
-| `slice_check.py`, `changed_files.py` | One slice stays small and holds one requirement. Settings: `[slice]`. A `slice-override: <reason>` line in the plan file passes a large slice |
+| `skill_evals.py` | Each skill has at least one behaviour eval case: a case without the tag `trigger` that has a grader which loads the skill, and no `max: 0` on that grader. `[skills] trigger_only` in `devkit.toml` lists the skills that are exempt. `skill_lint` runs it |
+| `eval_scaffolds.py` | No shell file in a plugin. The `context.scaffold_script` of each eval case is a `.py` file in the case folder, and its line 1 is the launcher line. The runner starts the script with `bash`. The launcher line then starts `python3 -I`. `skill_lint` runs it |
+| `skill_layout.py` | Each skill folder has a `README.md` with 5 fixed headings, a `references` folder and an `examples` folder. The `Code` table of the README names files that exist, and it lists each module that a command in `SKILL.md` names. `skill_lint` runs it |
+| `skill_forms.py` | A `SKILL.md` that names a `python -m devkit_*` or `uv run devkit-*` command of its own plugin also names the plugin form `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m`, and its `allowed-tools` permits it. A command of another plugin needs the words "if the plugin `<name>` is installed". `skill_lint` runs it |
+| `manifest_sync.py` | `version` and `description` in `marketplace.json` equal those in each `plugin.json`. `skill_lint` runs it |
+| `slice_check.py`, `changed_files.py` | One slice stays small and holds one requirement. Settings: `[slice]`. A `slice-override: <reason>` line in the plan file passes a large slice. `--budget` prints the settings and their source. `--plan <file>` checks a plan file |
+| `slice_plan.py` | PL-01 to PL-10: the shape of a slice plan file. The first line, the numbering, the 5 fields in order, the line estimate against `lines`, and the IDs against `ids`. A `slice-override: slice <N> <reason>` line passes slice N |
+| `verify.py` | Sorts the changed files into kinds, maps the kinds to the commands of `[verify]`, runs each command once and prints the report. `--list` runs nothing, `--all` runs the full gate. Exit 0, 1 or 2 |
+| `red_green_report.py` | Prints the `RED` and `GREEN` lines of one requirement from the record of `red_green.py`. Exit 1 when a test has no red then green pair. Standard library only |
+| `ste_suggest.py` | `ste_check --suggest <file>`: the profile from the path and the vocabularies from the repeated nouns, at most 3 |
+| `ste_amend.py` | `ste_commit --amend-check`: HEAD is on no remote branch and nothing is staged. Prints `amend: ok` or the reasons |
 | `evidence.py` | The evidence page of a slice: paths, counts, IDs and statuses, never source text. Settings: `[evidence]` |
-| `red_green.py` | A pytest plugin that keeps the last two different results of each test. Load it with `pytest -p devkit_lints.red_green` |
+| `red_green.py`, `red_green_record.py` | A pytest plugin that keeps the last two different results of each test. Load it with `pytest -p devkit_lints.red_green` |
 | `intent.py`, `intent_render.py` | The test intent page of one app: for each Must, its criteria, tests, entry points and asserts |
 | `mutation.py` | The mutation score gate of one app. Settings: `[mutation]`. Not in `make check` |
-| `eval_copy.py`, `eval_table.py` | A plugin copy for `claude plugin eval` without its dependencies, and a Markdown table of an eval result |
+| `eval_copy.py`, `eval_table.py` | A plugin copy for `claude plugin eval` without its dependencies, and a Markdown table of an eval result. `eval_table <result> --record <file> [--date D]` appends one row for each result (date, model, cases, passed, pass rate, cost) and creates the file with a title, an intro and the header when it is missing. A case counts as passed when each run of it passed |
+| `shared_copies.py` | SC-01 to SC-04: each copy of `devkit_config` and `devkit_privacy` equals the source in `pii-guard`, and each plugin that imports one holds a copy. `make lint-shared` runs it |
 | `settings.py` | Typed reads of `devkit.toml` tables. A wrong type names its key and exits 2 |
 
 - **Run:** `uv run pytest plugins/house-rules`: runs the tests of this folder.
-- **Tests:** `test_*.py` next to the modules. Each test has a requirement id.
+- **Tests:** `test_*.py` next to the modules. Each test has a requirement id. `test_devkit_mk.py` checks that `docs/devkit.mk` holds each `make` target that a skill names. `test_skill_plugin_forms.py` runs each plugin-form module with `--help` from a copy of its plugin. `test_eval_scaffold_runs.py` runs each eval scaffold with `bash` in an empty folder and a minimal environment. It compares the files and the git state with `eval_scaffold_trees.json`. A copied fixture file counts as `fixture`. Another file counts as its hash.

@@ -3,7 +3,7 @@ name: stdlib-hook
 tags: [workflow, stdlib]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 30
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]

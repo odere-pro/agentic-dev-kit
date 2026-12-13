@@ -167,3 +167,47 @@ def test_drift_in_the_router_skill_gives_exit_1(monkeypatch: pytest.MonkeyPatch,
     monkeypatch.setattr(skills, "SKILLS", tmp_path)
     monkeypatch.setattr(skills, "stale_regs", lambda: [])
     assert skills.main([]) == 1
+
+
+def _profile_with_bad_cite(repo: Path) -> None:
+    path = repo / APP / "spec/regulation-profile.yaml"
+    text = path.read_text().replace('models.yaml:1"', 'models.yaml:99"')
+    path.write_text(text)
+
+
+@pytest.mark.req("R5-S3")
+def test_route_prints_a_line_for_evidence_that_is_not_found(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    _profile_with_bad_cite(repo)
+    _run(repo)
+    assert "evidence not found: uses_model models.yaml:99" in capsys.readouterr().out
+
+
+@pytest.mark.req("R5-S3")
+def test_route_treats_a_field_with_missing_evidence_as_unknown(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    _profile_with_bad_cite(repo)
+    _run(repo)
+    out = capsys.readouterr().out
+    assert any(line.startswith("ai-act") and "unknown: uses_model" in line for line in out.splitlines())
+
+
+@pytest.mark.req("R5-S3")
+def test_route_exits_1_when_missing_evidence_selects_an_undeclared_document(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _profile_with_bad_cite(repo)
+    profile = repo / APP / "spec/regulation-profile.yaml"
+    profile.write_text(profile.read_text().replace("uses_model: {value: true", "uses_model: {value: false"))
+    path = repo / APP / "spec/regulations.yaml"
+    data = yaml.safe_load(path.read_text())
+    data["regulations"] = [r for r in data["regulations"] if r["id"] != "ai-act"]
+    path.write_text(yaml.safe_dump(data))
+    assert _run(repo) == 1
+    assert "ai-act" in capsys.readouterr().out.split("missing:", 1)[1]
+
+
+@pytest.mark.req("R5-S3")
+def test_route_prints_no_evidence_line_when_every_citation_is_real(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert _run(repo) == 0
+    assert "evidence not found" not in capsys.readouterr().out

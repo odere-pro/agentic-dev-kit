@@ -4,7 +4,7 @@ Stops personal data before it reaches the model: prompt, write, read and output 
 
 ## What it does
 
-Four hooks run on every prompt, write, read and tool result. They stop a personnummer, an email address, a phone number or a bank identifier outside synthetic data before the model sees it. The `check-privacy` skill reports counts and places, never values.
+Four hooks run on every prompt, write, read and tool result. They stop a personnummer, an email address, a phone number or a bank identifier outside synthetic data before the model sees it. The `check-privacy` skill runs one command, `python -m devkit_privacy.check`. It reports counts and places, never values.
 
 A bank identifier must pass a check, so a random code rarely counts:
 

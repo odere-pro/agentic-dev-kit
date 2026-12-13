@@ -3,7 +3,7 @@ name: ste-fix-docs
 tags: [ste]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]
@@ -29,11 +29,6 @@ graders:
     type: 'tool_used'
     tool: 'Edit'
     input_match: '"file_path"\s*:\s*"[^"]*draft.md"[\s\S]*"new_string"\s*:\s*"[^"]*(\bshould\b|doesn''t|e\.g\.)'
-    min: 0
-    max: 0
-  - name: 'no-write'
-    type: 'tool_used'
-    tool: 'Write'
     min: 0
     max: 0
   - name: 'has-report'

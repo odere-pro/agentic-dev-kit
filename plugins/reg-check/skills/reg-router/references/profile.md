@@ -1,6 +1,6 @@
 # Regulation profile fields
 
-Bottom line: the profile has 11 closed fields. Each field is `{value, evidence}`. Evidence is `file:line`. A field without evidence counts as `unknown`.
+Bottom line: the profile has 11 closed fields. Each field is `{value, evidence}`. Evidence is `file:line`. A field without evidence counts as `unknown`. Code checks that the cited file exists under the project root and has the cited line. If not, the router prints `evidence not found: <field> <file:line>` and the field counts as `unknown`.
 
 | Field | Values | Question |
 |---|---|---|

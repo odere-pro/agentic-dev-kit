@@ -7,9 +7,9 @@ from typing import Any
 import pytest
 import yaml
 
-from devkit_regcheck.__main__ import check_app
 from devkit_regcheck.config import Config
 from devkit_regcheck.core import Finding
+from devkit_regcheck.runner import check_app
 
 APP = "app"
 OFF_LIST = "https://" + "other.test" + "/v1"

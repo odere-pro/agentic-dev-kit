@@ -1,7 +1,7 @@
 ---
 name: owasp-llm
 description: "The OWASP Top 10 for LLM applications rules OWASP-01 to OWASP-06 for this repo. Use this skill first, before you read files or answer, when the user asks if a change or plan is fine, allowed, safe or a problem, or what must happen, and it touches model calls, tools or functions given to a model, output schemas, prompt files, injection test cases, or keys near prompts. Also use it before you finish such a change, and for any question about OWASP Top 10 for LLM applications. Cite its rule IDs in the answer. It reports PASS, FAIL, WARN or REVIEW per rule with file and line, and never claims compliance."
-allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*)
+allowed-tools: Read, Grep, Glob, Bash(make regcheck*), Bash(uv run python -m devkit_regcheck*), Bash(PYTHONPATH=* python3 -m devkit_regcheck*)
 ---
 
 # owasp-llm: OWASP Top 10 for LLM applications
@@ -16,11 +16,13 @@ Use `make regcheck REG=owasp-llm APP=<app>` if the Makefile has it. Else:
 uv run python -m devkit_regcheck --reg owasp-llm --app <app>    # or --app all
 ```
 
+Without `uv`, replace `uv run python -m` with `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m`.
+
 ## Steps
 
 1. Run the command. Every `FAIL` is a critical or high violation that code found. Fix it, or say why it is a false positive. A `WARN` is a medium or low finding: answer its `human:` line.
 2. Answer every `REVIEW` row from the files it names. Quote `file:line`. Write "unknown" when the files do not say.
-3. To close a `REVIEW` row, write the answer in the answers file (`[regcheck] answers`, default `<app>/docs/reg-review.md`) as `| ID | answer with file:line |`. The row then shows `ANSWERED`.
+3. To close a `REVIEW` row, run `uv run python -m devkit_regcheck answer --app <app> --rule <ID> --cite <file:line> --text "<answer>"`. It writes the row into the answers file (`[regcheck] answers`, default `<app>/docs/reg-review.md`). The row then shows `ANSWERED`. The `reg-review` skill gives the details.
 4. For a change in this task, read [references/rules.md](references/rules.md). It shows what a violation looks like. Check the diff against each rule.
 5. For a strict gate, add `--strict`. One open `REVIEW` row then gives exit 1.
 6. Report in the shape below. Never write "compliant" or "approved". Write "no violations found by these N checks".

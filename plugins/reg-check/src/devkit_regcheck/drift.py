@@ -26,7 +26,7 @@ def line_hash(line: str) -> str:
     return hashlib.sha256(line.strip().encode("utf-8")).hexdigest()[:HASH_LENGTH]
 
 
-def _check_cite(root: Path, path: str, number: int, digest: str) -> str:
+def check_cite(root: Path, path: str, number: int, digest: str) -> str:
     target = root / path
     if not target.is_file():
         return "file is gone"
@@ -48,7 +48,7 @@ def drift_answers(ctx: Ctx) -> list[Drift]:
         stale = [
             Drift(rule, "STALE", f"{p}:{n}", reason)
             for p, n, d in cites
-            if (reason := _check_cite(ctx.root, p, int(n), d))
+            if (reason := check_cite(ctx.root, p, int(n), d))
         ]
         out.extend(stale or [Drift(rule, "FRESH")])
     return out
