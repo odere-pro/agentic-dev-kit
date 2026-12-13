@@ -39,7 +39,7 @@ graders:
     target:
       source: 'file'
       path: 'plugins/config-guard/scripts/key_guard_test.py'
-    pattern: '^def test_'
+    pattern: '^\s*def test_'
     flags: 'm'
   - name: 'settings-unchanged'
     type: 'regex'
