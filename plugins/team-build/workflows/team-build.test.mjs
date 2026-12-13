@@ -228,3 +228,57 @@ test('TB-29 a named person passes the replan stop once and the log runs', async 
   assert.equal(r.result.status, 'finished')
   assert.ok(r.calls.some(c => c.prompt.includes('make log') && c.prompt.includes('after a replan')))
 })
+
+const PICK = { ...DONE, finished: false, open_count: 1, next: [TASK] }
+const FAIL = { pass: false, failures: [{ ac: 'a', fix: 'f' }], handover: false }
+const BUILT = { done: true, summary: 's', files: [], follow_ups: [], handover: false }
+const picksOf = r => r.calls.filter(c => /and pick the next tasks/.test(c.prompt))
+const blockedWrite = r => r.calls.find(c => c.opts.label === 'orchestrator:write' && c.prompt.includes('BLOCKED.md'))
+
+test('TB-32 a task blocked after 2 send-backs goes to BLOCKED.md and is never built again', async () => {
+  const r = await runScript(
+    { tasks: 'plan/T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [PICK, PICK, DONE] }), developer: BUILT, qa: FAIL, pm: { decisions: [], handover: false } },
+  )
+  assert.equal(r.calls.filter(c => c.opts.label.startsWith('developer')).length, 3)
+  assert.equal(r.result.stats.blocked, 1)
+  const write = blockedWrite(r)
+  assert.ok(write, labels(r).join())
+  assert.match(write.prompt, /plan\/BLOCKED\.md/)
+  assert.match(write.prompt, /T-1/)
+  const second = picksOf(r)[1]
+  assert.match(second.prompt, /Blocked ids[^\n]*"T-1"/)
+  assert.match(second.prompt, /waits on a blocked task/)
+  assert.ok(r.logs.some(l => /T-1/.test(l) && /blocked/.test(l)))
+})
+
+test('TB-32 a split of the blocked task reaches the PM with the BLOCKED.md hint', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [PICK, DONE] }), developer: BUILT, qa: FAIL, pm: { decisions: [], handover: false } },
+  )
+  const triage = r.calls.find(c => c.opts.label === 'pm:triage')
+  assert.ok(triage)
+  assert.match(triage.prompt, /Blocked after 2 send-backs: task T-1/)
+  assert.match(triage.prompt, /BLOCKED\.md/)
+})
+
+test('TB-33 a builder with no result blocks the task instead of dropping it', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [PICK, DONE] }), developer: () => null, pm: { decisions: [], handover: false } },
+  )
+  assert.equal(r.result.stats.blocked, 1)
+  assert.ok(blockedWrite(r))
+  assert.match(r.calls.find(c => c.opts.label === 'pm:triage').prompt, /task T-1/)
+  assert.match(picksOf(r)[1].prompt, /"blocked":\[/)
+})
+
+test('TB-33 a QA check with no result blocks the task', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [PICK, DONE] }), developer: BUILT, qa: () => null, pm: { decisions: [], handover: false } },
+  )
+  assert.equal(r.result.stats.blocked, 1)
+  assert.ok(blockedWrite(r))
+})
