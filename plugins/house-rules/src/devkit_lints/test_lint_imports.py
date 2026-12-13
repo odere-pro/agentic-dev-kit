@@ -89,6 +89,11 @@ def test_the_kit_packages_of_other_plugins_count_as_kit_code(tmp_path: Path) -> 
         "eval('1')\n",
         "exec('x = 1')\n",
         "__import__('os')\n",
+        "compile('x', 'f', 'exec')\n",
+        "import socketserver\n",
+        "import webbrowser\n",
+        "import runpy\n",
+        "from multiprocessing import Pool\n",
     ],
 )
 def test_network_unsafe_modules_and_dynamic_code_are_found(tmp_path: Path, body: str) -> None:
@@ -185,6 +190,24 @@ def test_modules_skips_tests_folders_and_files_outside_src_and_scripts(tmp_path:
     _write(tmp_path, "plugins/p/tests/test_x.py", "import pytest\n")
     _write(tmp_path, "plugins/p/workflows/tool.py", "import yaml\n")
     assert sorted(m.rel for m in modules(tmp_path)) == ["plugins/p/src/pkg_p/mod.py", "plugins/p/src/pkg_p/test_mod.py"]
+
+
+@pytest.mark.req("SO-05")
+def test_flat_src_modules_and_nested_scripts_are_scanned(tmp_path: Path) -> None:
+    _write(tmp_path, "plugins/p/src/flat.py", "import yaml\n")
+    _write(tmp_path, "plugins/p/src/test_flat.py", "import flat\n")
+    _write(tmp_path, "plugins/p/scripts/sub/deep.py", "import socket\n")
+    _write(tmp_path, "plugins/p/scripts/sub/deep_test.py", "from sub import deep\n")
+    names = {m.rel: m.name for m in modules(tmp_path) if not m.is_test}
+    assert names == {"plugins/p/src/flat.py": "flat", "plugins/p/scripts/sub/deep.py": "sub.deep"}
+    assert _codes(tmp_path) == [("plugins/p/scripts/sub/deep.py", "IM-03"), ("plugins/p/src/flat.py", "IM-01")]
+
+
+@pytest.mark.req("SO-05")
+def test_an_unreadable_module_is_a_finding_not_a_crash(tmp_path: Path) -> None:
+    _plugin(tmp_path)
+    (tmp_path / "plugins/p/src/pkg_p/gone.py").symlink_to(tmp_path / "missing.py")
+    assert ("plugins/p/src/pkg_p/gone.py", "IM-06") in _codes(tmp_path)
 
 
 @pytest.mark.req("SO-05")

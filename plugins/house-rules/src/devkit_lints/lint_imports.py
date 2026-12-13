@@ -25,9 +25,9 @@ from devkit_lints.settings import ConfigError, typed_table
 STDLIB = frozenset(sys.stdlib_module_names)
 UNSAFE = frozenset(
     {"socket", "ssl", "http", "ftplib", "smtplib", "poplib", "imaplib", "telnetlib", "xmlrpc", "ctypes", "pickle"}
-    | {"marshal", "shelve", "urllib.request"}
+    | {"marshal", "shelve", "urllib.request", "socketserver", "webbrowser", "runpy", "multiprocessing"}
 )
-DYNAMIC = frozenset({"eval", "exec", "__import__"})
+DYNAMIC = frozenset({"eval", "exec", "compile", "__import__"})
 HOOK_COMMAND = re.compile(r'python3 "\$\{CLAUDE_PLUGIN_ROOT\}/scripts/([a-z_][a-z0-9_]*)\.py"')
 MAX_TIMEOUT = 10
 DEFAULTS: dict[str, object] = {"imports_exempt": []}
@@ -52,6 +52,8 @@ def _parse(mods: list[Module]) -> tuple[dict[Path, ast.Module], list[Finding]]:
             trees[m.path] = ast.parse(m.path.read_text(encoding="utf-8"), filename=m.rel)
         except (SyntaxError, UnicodeDecodeError) as exc:
             found.append(Finding(m.rel, getattr(exc, "lineno", 0) or 0, "IM-06", "module does not parse"))
+        except OSError:
+            found.append(Finding(m.rel, 0, "IM-06", "module cannot be read"))
     return trees, found
 
 

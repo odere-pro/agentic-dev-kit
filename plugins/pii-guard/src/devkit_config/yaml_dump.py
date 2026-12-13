@@ -6,6 +6,7 @@ import math
 from devkit_config.yaml_scalar import YamlError, resolve
 
 UNSAFE_START = frozenset("-?:,[]{}#&*!|>'\"%@` ")
+YAML_BREAKS = {"\x85": "\\u0085", "\u2028": "\\u2028", "\u2029": "\\u2029"}
 
 
 def dump(data: object) -> str:
@@ -66,8 +67,15 @@ def _inline(value: object) -> str:
     if isinstance(value, float):
         return _float(value)
     if isinstance(value, str):
-        return value if _plain_safe(value) else json.dumps(value, ensure_ascii=False)
+        return value if _plain_safe(value) else _double_quoted(value)
     raise YamlError(f"cannot write {type(value).__name__} as YAML")
+
+
+def _double_quoted(value: str) -> str:
+    text = json.dumps(value, ensure_ascii=False)
+    for char, escape in YAML_BREAKS.items():
+        text = text.replace(char, escape)
+    return text
 
 
 def _float(value: float) -> str:
@@ -82,7 +90,7 @@ def _float(value: float) -> str:
 def _plain_safe(text: str) -> bool:
     if not text or text != text.strip() or text[0] in UNSAFE_START:
         return False
-    if any(ord(c) < 32 or c == "\x7f" for c in text):
+    if any(ord(c) < 32 or c == "\x7f" or c in YAML_BREAKS for c in text):
         return False
     if ": " in text or " #" in text or text.endswith(":"):
         return False

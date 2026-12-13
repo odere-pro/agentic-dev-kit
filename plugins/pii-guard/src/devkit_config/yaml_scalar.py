@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 MAX_DEPTH = 40
+MAX_NUMBER_CHARS = 400
 
 NULLS = frozenset({"", "~", "null", "Null", "NULL"})
 TRUES = frozenset({"true", "True", "TRUE", "yes", "Yes", "YES", "on", "On", "ON"})
@@ -51,6 +52,8 @@ def resolve(text: str) -> object:
         return None
     if text in TRUES or text in FALSES:
         return text in TRUES
+    if len(text) > MAX_NUMBER_CHARS and (INT_RE.fullmatch(text) or FLOAT_RE.fullmatch(text)):
+        raise YamlError(f"a number has more than {MAX_NUMBER_CHARS} characters; put it in quotes")
     if INT_RE.fullmatch(text):
         return int(text.replace("_", ""))
     if FLOAT_RE.fullmatch(text):
@@ -67,15 +70,15 @@ def resolve(text: str) -> object:
 def check_plain(text: str) -> None:
     if text[:1] in REFUSED_START:
         raise YamlError(f"anchors, aliases, tags and reserved marks are not supported: {text[:20]!r}")
-    if text[:1] in "-?:" and (len(text) == 1 or text[1] == " "):
+    if text.startswith(("-", "?", ":")) and (len(text) == 1 or text[1] == " "):
         raise YamlError(f"a plain value cannot start with {text[:1]!r} and a space")
     if ": " in text or text.endswith(":"):
         raise YamlError(f"a mapping value is not allowed here: {text[:40]!r}")
 
 
 def strip_comment(text: str) -> str:
-    cut = text.find(" #")
-    return (text[:cut] if cut >= 0 else text).rstrip()
+    cuts = [i for i in (text.find(" #"), text.find("\t#")) if i >= 0]
+    return (text[: min(cuts)] if cuts else text).rstrip()
 
 
 def _escape(text: str, i: int) -> tuple[str, int]:
@@ -154,9 +157,12 @@ def quoted(text: str, start: int) -> tuple[str, int]:
 
 
 class Flow:
-    def __init__(self, text: str) -> None:
+    def __init__(self, text: str, max_nodes: int = 200_000, used: int = 0) -> None:
         self.text = text
         self.i = 0
+        self.count = 0
+        self.max_nodes = max_nodes
+        self.used = used
 
     def parse(self) -> object:
         value = self._node(0)
@@ -172,13 +178,18 @@ class Flow:
     def _node(self, depth: int) -> object:
         if depth > MAX_DEPTH:
             raise YamlError(f"the value nests deeper than {MAX_DEPTH} levels")
+        self.count += 1
+        if self.used + self.count > self.max_nodes:
+            raise YamlError(f"the file has more than {self.max_nodes} values")
         self._space()
         char = self.text[self.i : self.i + 1]
+        if not char:
+            raise Unclosed("a flow value ends too early")
         if char == "[":
             return self._seq(depth)
         if char == "{":
             return self._map(depth)
-        if char in "\"'":
+        if char in ('"', "'"):
             value, self.i = quoted(self.text, self.i)
             return value
         return self._plain()

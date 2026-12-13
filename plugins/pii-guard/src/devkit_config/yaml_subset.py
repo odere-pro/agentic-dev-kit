@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from devkit_config.yaml_block import chomp
 from devkit_config.yaml_dump import dump
 from devkit_config.yaml_scalar import (
     MAX_DEPTH,
@@ -16,17 +17,25 @@ from devkit_config.yaml_scalar import (
     strip_comment,
 )
 
-__all__ = ["MAX_BYTES", "MAX_NODES", "YamlError", "dump", "load"]
+__all__ = ["MAX_BYTES", "MAX_GATHER_LINES", "MAX_NODES", "YamlError", "dump", "load"]
 
 MAX_BYTES = 2_000_000
 MAX_NODES = 200_000
+MAX_GATHER_LINES = 500
+QUOTES = ('"', "'")
 CHOMP = {"": "clip", "-": "strip", "+": "keep"}
 FLOW_OPEN = frozenset("[{,:")
 DOC_MARKS = frozenset({"---", "..."})
 
 
 def load(text: str, *, source: str = "<yaml>") -> Any:
-    if len(text.encode("utf-8")) > MAX_BYTES:
+    if len(text) > MAX_BYTES:
+        raise YamlError(f"{source}: the file is larger than {MAX_BYTES} bytes")
+    try:
+        size = len(text.encode("utf-8"))
+    except UnicodeEncodeError:
+        raise YamlError(f"{source}: the text is not valid Unicode") from None
+    if size > MAX_BYTES:
         raise YamlError(f"{source}: the file is larger than {MAX_BYTES} bytes")
     parser = _Block(text)
     try:
@@ -49,9 +58,9 @@ def _is_dash(content: str) -> bool:
 def find_key(content: str) -> tuple[object, str] | None:
     if content.startswith("? "):
         raise YamlError("complex keys are not supported")
-    if content[:1] in "\"'":
+    if content.startswith(QUOTES):
         return _quoted_key(content)
-    if content[:1] in "[{#":
+    if content.startswith(("[", "{", "#")):
         return None
     body = strip_comment(content)
     idx = body.find(": ")
@@ -92,43 +101,11 @@ def cut_flow_comment(line: str) -> str:
     return line.rstrip()
 
 
-def fold(lines: list[str]) -> str:
-    out = ""
-    pending = 0
-    prev_more = False
-    started = False
-    for line in lines:
-        if line == "":
-            pending += 1
-            continue
-        more = line[:1] in " \t"
-        if not started:
-            out += "\n" * pending
-        elif pending == 0:
-            out += "\n" if (more or prev_more) else " "
-        else:
-            out += "\n" * (pending + (1 if (more or prev_more) else 0))
-        out += line
-        prev_more, pending, started = more, 0, True
-    return out
-
-
-def chomp(body_lines: list[str], mode: str, folded: bool) -> str:
-    trailing = 0
-    while body_lines and body_lines[-1] == "":
-        body_lines = body_lines[:-1]
-        trailing += 1
-    body = fold(body_lines) if folded else "\n".join(body_lines)
-    if not body:
-        return "\n" * trailing if mode == "keep" else ""
-    if mode == "strip":
-        return body
-    return body + "\n" * (trailing + 1 if mode == "keep" else 1)
-
-
 class _Block:
     def __init__(self, text: str) -> None:
-        self.lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+        lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+        self.final_break = len(lines) > 1 and lines[-1] == ""
+        self.lines = lines[:-1] if self.final_break else lines
         self.pos = 0
         self.nodes = 0
         self.last = 0
@@ -230,25 +207,36 @@ class _Block:
         return None
 
     def _inline(self, rest: str, parent: int, depth: int) -> object:
-        head = rest[:1]
-        if head in "|>":
+        if rest.startswith(("|", ">")):
             return self._block_scalar(rest, parent)
-        if head in "\"'":
-            return self._gather(rest, self._closed_quote, str)
-        if head in "[{":
-            return self._gather(cut_flow_comment(rest), lambda text: Flow(text).parse(), cut_flow_comment)
+        if rest.startswith(QUOTES):
+            return self._gather(rest, self._closed_quote, str, rest[0])
+        if rest.startswith(("[", "{")):
+            return self._gather(cut_flow_comment(rest), self._flow, cut_flow_comment, "]}")
         return self._plain(rest, parent)
 
-    def _gather(self, first: str, parse: Callable[[str], object], clean: Callable[[str], str]) -> object:
-        text = first
+    def _flow(self, text: str) -> object:
+        flow = Flow(text, MAX_NODES, self.nodes)
+        value = flow.parse()
+        self.nodes += flow.count
+        return value
+
+    def _gather(self, first: str, parse: Callable[[str], object], clean: Callable[[str], str], ends: str) -> object:
+        parts = [first]
+        ready = True
         while True:
-            try:
-                return parse(text)
-            except Unclosed:
-                if self.pos >= len(self.lines):
-                    raise
-                text += "\n" + clean(self.lines[self.pos])
-                self.pos += 1
+            if ready:
+                try:
+                    return parse("\n".join(parts))
+                except Unclosed:
+                    pass
+            if self.pos >= len(self.lines):
+                return parse("\n".join(parts))
+            if len(parts) > MAX_GATHER_LINES:
+                raise YamlError(f"a quoted or flow value spans more than {MAX_GATHER_LINES} lines")
+            parts.append(clean(self.lines[self.pos]))
+            ready = any(end in parts[-1] for end in ends)
+            self.pos += 1
 
     def _closed_quote(self, text: str) -> object:
         value, end = quoted(text, 0)
@@ -291,4 +279,6 @@ class _Block:
         body = [line[block:] if line.strip() else "" for line in raw]
         if any(line.strip() and _indent(line) < block for line in raw):
             raise YamlError("a block scalar line is less indented than its first line")
-        return chomp(body, CHOMP[flags], folded=header.startswith(">"))
+        value = chomp(body, CHOMP[flags], folded=header.startswith(">"))
+        at_end = self.pos >= len(self.lines) and not self.final_break
+        return value[:-1] if at_end and value.endswith("\n") else value

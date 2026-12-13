@@ -29,12 +29,10 @@ def is_test_file(path: Path) -> bool:
 
 def _module_name(plugin_dir: Path, path: Path) -> str | None:
     rel = path.relative_to(plugin_dir).parts
-    if rel[0] == "scripts" and len(rel) == 2:
-        return path.stem
-    if rel[0] != "src" or len(rel) < 3:
+    if rel[0] not in {"scripts", "src"} or len(rel) < 2:
         return None
     parts = [*rel[1:-1], *([] if path.stem == "__init__" else [path.stem])]
-    return ".".join(parts)
+    return ".".join(parts) or None
 
 
 def modules(root: Path) -> list[Module]:
