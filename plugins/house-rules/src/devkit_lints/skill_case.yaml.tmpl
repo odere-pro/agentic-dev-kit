@@ -1,0 +1,13 @@
+schema_version: "1.0"
+name: $name-behaviour
+tags: [behaviour]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 14
+  allowed_tools: [$tools]
+  prompt: >-
+    $prompt
+graders:
+$graders

@@ -7,7 +7,8 @@ TEST_BUDGET ?= 30
 
 .PHONY: help setup fmt lint type test lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general lint-imports lint-shared coverage-files skills-lint pii-scan privacy-check secrets validate \
         skills-render check eval-plugin tag mutate mutation route ste-check ste-commits ste-suggest ste-amend-check eval-ste test-workflows eval eval-chain eval-pair \
-        type-hooks commit-lint verify-changed red-green slice-check slice-report evidence test-intent ai-inventory check-summary eval-record
+        type-hooks commit-lint verify-changed red-green slice-check slice-report evidence test-intent ai-inventory check-summary eval-record \
+        skill-new skill-standard
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -157,6 +158,13 @@ validate: ## claude plugin validate on the marketplace and on each plugin
 	@command -v claude >/dev/null || { echo "validate: claude CLI missing"; exit 1; }
 	claude plugin validate .
 	@for p in plugins/*/; do claude plugin validate "$$p" || exit 1; done
+
+skill-new: ## Make a skill at the skill standard, or add its missing parts: make skill-new SPEC=<spec.toml> [ARGS=--dry-run]
+	$(if $(SPEC),,$(error skill-new: give SPEC=<spec.toml>))
+	$(UV) python -m devkit_lints.skill_new --spec $(SPEC) $(ARGS)
+
+skill-standard: ## Report each skill that is not at the skill standard: make skill-standard [SKILL=<plugin:name>]
+	$(UV) python -m devkit_lints.skill_standard $(if $(SKILL),--skill $(SKILL),)
 
 skills-render: ## Rewrite the regulation skills from the rule registry
 	$(UV) python -m devkit_regcheck.skills --write
