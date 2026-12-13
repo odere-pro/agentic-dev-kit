@@ -14,6 +14,10 @@ PY = sys.executable
 LOCAL_HOST = "localhost"
 HOSTED_HOST = "router.example.net"
 ROGUE_HOST = "rogue-host.invalid"
+OLD_PYTHON = (
+    "import runpy, sys; sys.version_info = (3, 9, 6); sys.modules['tomllib'] = None; "
+    "runpy.run_path(sys.argv[1], run_name='__main__')"
+)
 
 
 def url(host: str, path: str = "/v1", scheme: str = "https") -> str:
@@ -48,6 +52,18 @@ def run_hook(
         cwd=str(root if via == "cwd" else state),
     )
     return done.stdout
+
+
+def run_on_old_python(script: str, event: object, root: Path) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(root)}
+    return subprocess.run(
+        [PY, "-c", OLD_PYTHON, str(SCRIPTS / script)],
+        input=json.dumps(event),
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+    )
 
 
 @pytest.fixture

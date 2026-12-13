@@ -24,4 +24,5 @@ Claude Code runs these hooks with the plugin folder as the only import path. So 
 | `hook_testkit.py`, `conftest.py` | Test helpers: a project root and a runner that sends JSON on stdin |
 
 - **Fail mode:** a hook fails closed on an error, but never two times in a row, so Claude does not stop for good.
+- **Old Python:** on Python older than 3.11, each guard blocks every call with `python-too-old`. The version check comes before the imports, because `hooklib.py` needs `tomllib`. Put Python 3.11+ first on `PATH`.
 - **Tests:** `*_test.py` files run each hook as Claude Code does.

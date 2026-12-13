@@ -11,6 +11,10 @@ import pytest
 
 pytestmark = pytest.mark.req("WL-01")
 HOOK = Path(__file__).resolve().parent / "activity.py"
+OLD_PYTHON = (
+    "import runpy, sys; sys.version_info = (3, 9, 6); sys.modules['tomllib'] = None; "
+    "runpy.run_path(sys.argv[1], run_name='__main__')"
+)
 
 
 def _run(project: Path, stdin: str = "{}") -> subprocess.CompletedProcess[str]:
@@ -41,4 +45,16 @@ def test_never_blocks_on_bad_input_or_a_second_stop(tmp_path: Path) -> None:
     (tmp_path / "devkit.toml").write_text('[project]\napps = ["app"]\n')
     assert _run(tmp_path, "not json").returncode == 0
     assert _run(tmp_path, '{"stop_hook_active": true}').returncode == 0
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.req("WL-13")
+def test_a_python_older_than_3_11_exits_zero_with_a_message(tmp_path: Path) -> None:
+    (tmp_path / "devkit.toml").write_text('[project]\napps = ["app"]\n')
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(tmp_path)}
+    p = subprocess.run(
+        [sys.executable, "-c", OLD_PYTHON, str(HOOK)], input="{}", capture_output=True, text=True, env=env, check=False
+    )
+    assert p.returncode == 0 and p.stdout == ""
+    assert p.stderr.startswith("activity: python-too-old:") and "Put Python 3.11+ first on PATH." in p.stderr
     assert not (tmp_path / "out").exists()
