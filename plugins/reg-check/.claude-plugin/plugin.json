@@ -1,6 +1,6 @@
 {
   "name": "reg-check",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Twelve regulation documents, each a skill with a code checker. General: GDPR, AI Act, NIS2, OWASP LLM. Medical domain only: MDR and device standards, EHDS, Swedish patient data, audit and secrecy rules. Rules have 4 severities. A router picks the documents. A person answers the review rules.",
   "license": "MIT",
   "dependencies": [

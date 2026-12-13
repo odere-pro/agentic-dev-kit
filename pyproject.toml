@@ -1,6 +1,6 @@
 [project]
 name = "agentic-dev-kit"
-version = "0.3.0"
+version = "0.4.0"
 description = "Python side of the agentic-dev-kit plugins: PII policy and scan, regulation checks, evals, house lints."
 requires-python = ">=3.11"
 dependencies = []

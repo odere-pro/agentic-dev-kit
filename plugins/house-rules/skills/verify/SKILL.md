@@ -16,6 +16,7 @@ Use the project commands from its `AGENTS.md` or `Makefile`. If a name is not th
 |---|---|
 | Python source | The test suite, the linter and the type checker |
 | Test files | The test lint for determinism and requirement IDs |
+| Plugin Python code or a `hooks.json` file | The import lint (`lint-imports`) and the coverage floor for each module (`coverage-files`), if the Makefile has them |
 | Markdown | The style or docs check |
 | Prompts, data, logs or model settings | The regulation or privacy check, and the evals |
 | Before a commit | The full gate |

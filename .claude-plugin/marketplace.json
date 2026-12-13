@@ -9,25 +9,25 @@
       "name": "pii-guard",
       "source": "./plugins/pii-guard",
       "description": "Stops personal data before it reaches the model: prompt, write, read and output guards, and a counts-only repo scan.",
-      "version": "0.4.2"
+      "version": "0.5.0"
     },
     {
       "name": "reg-check",
       "source": "./plugins/reg-check",
       "description": "Twelve regulation documents, each a skill with a code checker. Rules have 4 severities. A router picks the documents. Model chains and an AI inventory. A person answers the review rules.",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "name": "house-rules",
       "source": "./plugins/house-rules",
       "description": "Standing rules for work with AI: code before model, outcome tests, determinism. Skills ste, build-step, slice-plan and verify. Lints, a slice check, an evidence page, test intent and mutation enforce the mechanical part.",
-      "version": "0.5.0"
+      "version": "0.6.0"
     },
     {
       "name": "work-log",
       "source": "./plugins/work-log",
       "description": "Keeps an AI work log and hours from session activity, traced to requirement ids. A person approves test intent, and a hook guards the approval file.",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "name": "gateway-guard",
@@ -39,13 +39,13 @@
       "name": "eval-kit",
       "source": "./plugins/eval-kit",
       "description": "Runs an eval set against one model or one model chain and writes counts, intervals and every miss.",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "name": "team-build",
       "source": "./plugins/team-build",
       "description": "Two teams and a solo default: a delivery team of four agents and a role team of six agents work a task file until no task is open.",
-      "version": "0.4.0"
+      "version": "0.4.1"
     }
   ]
 }

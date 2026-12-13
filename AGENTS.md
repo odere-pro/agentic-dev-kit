@@ -21,7 +21,7 @@ This repo is a public Claude Code marketplace. It ships seven plugins for work w
 5. **No comments and no docstrings in Python.** A fact goes to the folder `AGENTS.md`, an ADR or the folder `TODO.md`. `make lint-code` enforces this.
 6. **Small code.** A module has 300 lines or less. A function has complexity 10 or less. `make lint-size` enforces this for modules that are not tests.
 7. **Simplified Technical English** in every Markdown file. `make lint-style` enforces this.
-8. **Hooks use the standard library only.** They import only from their own plugin. Each plugin keeps its own `hooklib.py`. `make type-hooks` checks them one plugin at a time. The shared edge `hook_io.py` has its source in `house-rules`. A plugin that uses it keeps a byte-equal copy ([ADR 0002](docs/adr/0002-one-hook-edge-copied-per-plugin.md)).
+8. **Plugin code uses the standard library only, and each module has a test.** A hook is a `python3` script that imports only from its own plugin, and plugin code does not open the network. `make lint-imports` and `make coverage-files` enforce this ([ADR 0003](docs/adr/0003-standard-library-only-plugin-code.md)). Each plugin keeps its own `hooklib.py`, and `make type-hooks` checks them one plugin at a time. The shared edge `hook_io.py` has its source in `house-rules`. A plugin that uses it keeps a byte-equal copy ([ADR 0002](docs/adr/0002-one-hook-edge-copied-per-plugin.md)).
 9. **Git.** Do not push or add a remote unless the owner asks. Commit only after `make check` is green. Add no AI attribution.
 10. **Secrets.** Never read `.env` files. Keys reach code only through environment variables.
 
@@ -29,6 +29,8 @@ This repo is a public Claude Code marketplace. It ships seven plugins for work w
 
 - `make setup`: install with uv.
 - `make test`: offline tests with a coverage gate and a time budget.
+- `make lint-imports`: standard library only, `python3` hooks and a test for each plugin module.
+- `make coverage-files`: 80% coverage or more for each plugin module, after `make test`.
 - `make check`: the gate before every commit.
 - `make skills-render`: rewrite the regulation skills from the rule registry.
 - `make slice-check`, `make evidence`, `make verify`: checks for one slice and one app.

@@ -59,6 +59,23 @@ The eval record of the skill is in [docs/ste-evals.md](docs/ste-evals.md). It gi
 
 Test modules count only when `[lints] size_tests = true`. `lint_code` bans comments and docstrings in Python code. A docstring is a comment: module, class, function and attribute docstrings are findings. Tool directives, a shebang, encoding lines and licence lines stay. The last line gives the count of comments, of docstrings and of docstring lines. `[lints] code_comments = "allow"` turns it off.
 
+## Import lint
+
+`lint_imports` keeps plugin code small and safe. Run `make lint-imports`. It reads each module under `plugins/*/src` and `plugins/*/scripts`. It skips test files and the folders `tests`, `fixtures` and `evals`.
+
+| Code | Finding |
+|---|---|
+| `IM-01` | A module imports a module that is not in the standard library and not in the kit |
+| `IM-02` | Hook code imports from another plugin. Hook code is each script in `hooks/hooks.json` and the modules that it imports |
+| `IM-03` | A module imports a network or unsafe module, or calls `eval`, `exec` or `__import__` |
+| `IM-04` | A hook command is not `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"`, the script is missing, or the timeout is not 1 to 10 seconds |
+| `IM-05` | A module has no test. A test counts when its file name or one of its imports names the module |
+| `IM-06` | A module does not parse |
+
+`[lints] imports_exempt` lists modules that `IM-01` skips. This repo lists the two pytest plugins `red_green.py` and `hook_testkit.py`, because a pytest plugin imports `pytest`.
+
+`coverage_files` reads the coverage data of the last `make test`. Run `make coverage-files`. It fails when a plugin module has less coverage than `COV_FILE_MIN`, 80% by default.
+
 ## Link lint
 
 `lint_links` checks that each Markdown file points at real things. Run `make lint-links`.
@@ -103,7 +120,7 @@ Run `make commit-lint RANGE=main..HEAD` for a range or `make commit-lint FILE=<f
 
 ## Needs
 
-None for the hooks. The fix and Stop hooks need ruff in the project `.venv`. The lints need the `agentic-dev-kit` Python package.
+None for the hooks. The fix and Stop hooks need ruff in the project `.venv`. The lints need the `agentic-dev-kit` Python package, which has no other dependency.
 
 ## Install
 

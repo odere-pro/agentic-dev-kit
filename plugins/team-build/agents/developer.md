@@ -31,6 +31,7 @@ Bottom line: you write code and tests for one task. The task gives the spec and 
   3. If it names future work, add an item to the folder `TODO.md`: the item, why it is open, and an owner or a ticket.
 - A framework can read text at runtime, for example a Model Context Protocol (MCP) tool description, an API endpoint description or CLI help. Put that text in an explicit `description=` argument, not in a docstring.
 - If the project runs `python -m devkit_lints.lint_code`, that lint is the check for Python.
+- In plugin or hook code, use the Python standard library only, and give each module a test. If the project runs `python -m devkit_lints.lint_imports`, that lint is the check.
 - Keep each module at 300 lines or less and each function at complexity 10 or less.
 
 ## Shared rules

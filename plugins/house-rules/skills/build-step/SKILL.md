@@ -24,6 +24,9 @@ Build one requirement. Test first. Make the smallest change. Prove the result wi
 - Never build a second requirement in the same step.
 - Keep each module at 300 lines or less and each function at complexity 10 or less.
 - Use fakes in tests. No network, no `sleep`, no unseeded randomness.
+- In plugin or hook code, use the Python standard library only. Do not add a package, a Node script or a shell hook. Read YAML with `devkit_config.yaml_subset` and check a schema with `devkit_config.strict`.
+- Give each new module a test that imports it, or a test file with the name of the module.
+- For plugin code, `python -m devkit_lints.lint_imports` is the check.
 
 ## Comments in code
 
