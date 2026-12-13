@@ -16,6 +16,7 @@ from devkit_lints.import_graph import (
     hook_closure,
     imports,
     modules,
+    resolve,
     script_mentions,
     tested_names,
 )
@@ -133,6 +134,18 @@ def _test_findings(plugin: str, mods: list[Module], trees: dict[Path, ast.Module
     ]
 
 
+def _exempt_findings(mods: list[Module], trees: dict[Path, ast.Module], exempt: frozenset[str]) -> list[Finding]:
+    by_name = {m.name: m for m in mods if not m.is_test}
+    return [
+        Finding(m.rel, item.line, "IM-07", f"imports the exempt module '{target.name}', which needs a test tool")
+        for m in mods
+        if not m.is_test and m.rel not in exempt and m.path in trees
+        for item in imports(trees[m.path])
+        for target in resolve(item.name, by_name)
+        if target.rel in exempt
+    ]
+
+
 def scan(root: Path, exempt: frozenset[str] = frozenset()) -> list[Finding]:
     mods = modules(root)
     trees, found = _parse(mods)
@@ -142,6 +155,7 @@ def scan(root: Path, exempt: frozenset[str] = frozenset()) -> list[Finding]:
             found += _module_findings(m, trees[m.path], kit, m.rel in exempt)
     for plugin in sorted({m.plugin for m in mods}):
         found += _hook_findings(root, plugin, mods, trees) + _test_findings(plugin, mods, trees)
+    found += _exempt_findings(mods, trees, exempt)
     return sorted(set(found), key=lambda f: (f.rel, f.line, f.code, f.detail))
 
 

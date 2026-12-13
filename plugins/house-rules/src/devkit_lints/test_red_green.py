@@ -10,8 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from devkit_lints import red_green
-from devkit_lints.red_green import FAILED, PASSED, Recorder, load, reading
+from devkit_lints import red_green, red_green_record
+from devkit_lints.red_green_record import FAILED, PASSED, Recorder, load, reading
 from devkit_lints.settings import ConfigError
 
 pytestmark = pytest.mark.req("HR-18")
@@ -115,10 +115,10 @@ def test_record_file_path_comes_from_devkit_toml(tmp_path: Path) -> None:
 
 
 def test_record_path_default_and_wrong_type(tmp_path: Path) -> None:
-    assert red_green.record_path(tmp_path) == tmp_path / "out" / "red-green.jsonl"
+    assert red_green_record.record_path(tmp_path) == tmp_path / "out" / "red-green.jsonl"
     (tmp_path / "devkit.toml").write_text("[evidence]\nred_green = 4\n")
     with pytest.raises(ConfigError, match="red_green"):
-        red_green.record_path(tmp_path)
+        red_green_record.record_path(tmp_path)
 
 
 def test_help_entry_prints_usage() -> None:
@@ -180,5 +180,5 @@ def test_configure_registers_the_plugin_or_stops_on_a_bad_setting(tmp_path: Path
 
 def test_the_entry_point_returns_zero_and_the_clock_is_utc() -> None:
     assert red_green.main([]) == 0
-    assert red_green.utc_now().tzinfo is UTC
+    assert red_green_record.utc_now().tzinfo is UTC
     assert red_green.result_of(_report("call", "failed")) == FAILED  # type: ignore[arg-type]

@@ -59,6 +59,17 @@ def test_test_files_fixtures_and_exempt_modules_may_use_test_tools(tmp_path: Pat
 
 
 @pytest.mark.req("SO-05")
+@pytest.mark.parametrize("line", ["from pkg_p import plug\n", "import pkg_p.plug\n", "from pkg_p.plug import run\n"])
+def test_a_module_that_imports_an_exempt_module_is_found(tmp_path: Path, line: str) -> None:
+    _plugin(tmp_path, body=line)
+    _write(tmp_path, "plugins/p/src/pkg_p/plug.py", "import pytest\n")
+    _write(tmp_path, "plugins/p/src/pkg_p/test_plug.py", "from pkg_p import plug\n")
+    found = lint_imports.scan(tmp_path, frozenset({"plugins/p/src/pkg_p/plug.py"}))
+    assert [(f.rel, f.code) for f in found] == [("plugins/p/src/pkg_p/mod.py", "IM-07")]
+    assert "pkg_p.plug" in found[0].detail
+
+
+@pytest.mark.req("SO-05")
 def test_the_kit_packages_of_other_plugins_count_as_kit_code(tmp_path: Path) -> None:
     _plugin(tmp_path, "a")
     _plugin(tmp_path, "b", body="from pkg_a import mod\n")

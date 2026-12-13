@@ -71,6 +71,7 @@ Test modules count only when `[lints] size_tests = true`. `lint_code` bans comme
 | `IM-04` | A hook command is not `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"`, the script is missing, or the timeout is not 1 to 10 seconds |
 | `IM-05` | A module has no test. A test counts when its file name or one of its imports names the module |
 | `IM-06` | A module does not parse |
+| `IM-07` | A module imports a module of `imports_exempt`. Only test code can use an exempt module |
 
 `[lints] imports_exempt` lists modules that `IM-01` skips. This repo lists the two pytest plugins `red_green.py` and `hook_testkit.py`, because a pytest plugin imports `pytest`.
 
