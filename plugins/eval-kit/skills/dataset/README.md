@@ -22,6 +22,7 @@ uv run python -m devkit_evals.labels check --app <app>
 ## Evals
 
 - `dataset-trigger`
+- `dataset-behaviour`
 
 ## References and examples
 

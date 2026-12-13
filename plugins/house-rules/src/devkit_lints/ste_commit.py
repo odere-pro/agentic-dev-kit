@@ -6,8 +6,9 @@ import subprocess
 import sys
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
+from pathlib import Path
 
-from devkit_lints import ste_check
+from devkit_lints import ste_amend, ste_check
 from devkit_lints.ste_check import Finding
 
 RULE = "SD-10.7"
@@ -213,12 +214,19 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="ste_commit", description="Check commit messages against Simplified Technical English."
     )
-    ap.add_argument("--range", required=True, dest="revision_range", help="a git range such as main..HEAD")
+    ap.add_argument("--range", default=None, dest="revision_range", help="a git range such as main..HEAD")
+    ap.add_argument("--amend-check", action="store_true", help="check that HEAD can be amended")
+    ap.add_argument("--root", type=Path, default=Path.cwd())
     ap.add_argument("--format", default="text", choices=("text", "json"), dest="output")
     try:
         args = ap.parse_args(argv)
     except SystemExit as err:
         return int(err.code or 0)
+    if args.amend_check == (args.revision_range is not None):
+        print("ste_commit: give one of --range and --amend-check", file=sys.stderr)
+        return ste_check.USAGE_ERROR
+    if args.amend_check:
+        return ste_amend.amend_check(ste_amend.git_runner(args.root))
     try:
         found = check_range(args.revision_range)
     except (subprocess.CalledProcessError, OSError) as err:

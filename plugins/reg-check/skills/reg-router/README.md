@@ -4,7 +4,7 @@ Selects which regulation documents apply to an app.
 
 ## What it does
 
-The model fills the regulation profile and gives a `file:line` as evidence for each field. Code reads the profile, applies the decision table and proposes the regulations file. A person confirms.
+The model fills the regulation profile and gives a `file:line` as evidence for each field. Code reads the profile, checks each evidence value, applies the decision table and proposes the regulations file. A person confirms.
 
 ## Commands
 
@@ -24,6 +24,7 @@ uv run python -m devkit_regcheck route --app <app> --profile <file>
 ## Evals
 
 - `reg-router-trigger`
+- `reg-router-behaviour`
 
 ## References and examples
 
@@ -32,4 +33,4 @@ uv run python -m devkit_regcheck route --app <app> --profile <file>
 
 ## Limits
 
-Code checks the shape of each evidence value, not the file that it names. The router never removes a declared document. This skill is not legal advice.
+Code checks that the cited file exists and has the cited line. It does not check that the line proves the value. The router never removes a declared document. This skill is not legal advice.

@@ -1,7 +1,7 @@
 ---
 name: ste
 description: "Write, rewrite, audit or fix software documentation in Simplified Technical English (STE-SD) with the approved vocabulary of the document type. Use when asked to write, convert or check a design proposal, ADR, README, runbook, how-to guide, API reference, incident report, commit message, pull request, error message, UI text, code comment, ticket or agent instruction, or when the request names STE, controlled language or approved terms. Also use it to review or fix files, code comments, docstrings and commit messages in place. Not for chat replies, marketing text, code tokens, SKILL.md files or prompt files."
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run python -m devkit_lints.ste_check*), Bash(uv run python -m devkit_lints.ste_commit*), Bash(PYTHONPATH=* python3 -m devkit_lints.ste_*), Bash(make ste-check*), Bash(make ste-commits*), Bash(git log*), Bash(git show*), Bash(git diff*), Bash(git branch -r*), Bash(git commit --amend --only -F*)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run python -m devkit_lints.ste_check*), Bash(uv run python -m devkit_lints.ste_commit*), Bash(PYTHONPATH=* python3 -m devkit_lints.ste_*), Bash(make ste-check*), Bash(make ste-commits*), Bash(make ste-suggest*), Bash(make ste-amend-check*), Bash(git log*), Bash(git show*), Bash(git commit --amend --only -F*)
 ---
 
 # ste
@@ -60,8 +60,8 @@ For machine output, add `--format json` to the checker, or `FORMAT=json` to the 
 
 1. By default, propose the new message in the chat and in the file `.git/STE_COMMIT_MSG`. Change no commit.
 2. Amend only `HEAD`, and only when the request in this message says "amend". A request to fix, correct or check a message is not a request to amend.
-3. Before an amend, run `git branch -r --contains HEAD`. Empty output means that the commit is not pushed. Any other output stops the amend.
-4. Before an amend, run `git diff --cached --quiet`. Exit 1 means staged changes, so stop the amend.
+3. Before an amend, run `make ste-amend-check`. Without `make`, run `uv run python -m devkit_lints.ste_commit --amend-check`. Without `uv`, run `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_lints.ste_commit --amend-check`.
+4. The command runs `git branch -r --contains HEAD` and `git diff --cached --quiet`. The output `amend: ok` means that HEAD is not pushed and nothing is staged. Any other output stops the amend.
 5. Amend with `git commit --amend --only -F <file>` only. Never add `-a` or `--no-verify`.
 6. Keep the trailers of the old message. Add no new trailer, such as `Co-Authored-By`.
 7. Never rewrite an older commit. List the proposed messages instead.
@@ -106,11 +106,17 @@ A numbered step has 20 words or less in every profile. When the user states a le
 
 ### 1. Select the mode and the profile
 
-Pick one mode and one profile from the tables above.
+Pick one mode from the Modes table. When the request names a file, run the suggest command of step 2 and use its profile. When the user names another profile, use that one. When the request names no file, pick one profile from the Profiles table.
 
 ### 2. Select the vocabularies
 
-Use the routing table. Load at most 3 vocabularies. Never read a vocabulary that this step did not select.
+Load at most 3 vocabularies. Never read a vocabulary that this step did not select.
+
+When the request names a file, run `make ste-suggest FILE=<file>`. Without `make`, run `uv run python -m devkit_lints.ste_check --suggest <file>`. Without `uv`, run `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_lints.ste_check --suggest <file>`. It prints one line: `--profile <profile> --vocab <n,n>`.
+
+Use the profile and the vocabularies of that line. A note on the error stream names each excluded vocabulary. Put that note in the report. Add `FORMAT=json` for machine output.
+
+For new text with no file, use the routing table.
 
 | Profile | Always load | Add by subject |
 |---|---|---|

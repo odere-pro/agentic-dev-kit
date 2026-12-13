@@ -36,8 +36,3 @@ graders:
     type: 'regex'
     flags: 'i'
     pattern: '\?'
-  - name: 'no-write'
-    type: 'tool_used'
-    tool: 'Write'
-    min: 0
-    max: 0

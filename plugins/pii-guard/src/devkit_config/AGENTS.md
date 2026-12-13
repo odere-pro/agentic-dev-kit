@@ -18,4 +18,5 @@ Hooks run with the standard library only, so this package uses no other import. 
 |---|---|
 | `__init__.py` | `project_root` and `table`. The root is `CLAUDE_PROJECT_DIR` when Claude runs a hook, else the nearest folder upward with `devkit.toml`, else the current folder. A missing file or table gives the defaults of the caller |
 
+- **Copies:** `pii-guard` holds the source. Each plugin that reads `devkit.toml` holds a byte-equal copy of this folder in its own `src/`. Change the source, then copy the folder. `make lint-shared` fails when a copy differs.
 - **Run:** `uv run pytest plugins/pii-guard/src/devkit_config`: runs the tests of this folder.

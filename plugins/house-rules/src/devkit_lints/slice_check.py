@@ -6,6 +6,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+import devkit_config
+from devkit_lints import slice_plan
 from devkit_lints.changed_files import BaseError, ChangedFile, changed_files, git, merge_base
 from devkit_lints.settings import ConfigError, typed_table
 
@@ -117,13 +119,40 @@ def render(report: Report, report_only: bool) -> str:
     return "\n".join(out)
 
 
+def render_budget(root: Path, budget: Budget) -> str:
+    has_table = isinstance(devkit_config.load(root).get("slice"), dict)
+    source = slice_plan.SOURCE if has_table else "defaults, no [slice] table in devkit.toml"
+    return f"lines: {budget.lines}\nids: {budget.ids}\nplan: {budget.plan}\nsource: {source}"
+
+
+def check_plan_file(root: Path, name: str) -> int:
+    budget = load_budget(root)
+    target = root / name
+    try:
+        text = target.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise BaseError(f"cannot read plan file {name}: {exc.strerror}") from None
+    found = slice_plan.check_plan(text, budget.lines, budget.ids, budget.ref_pattern)
+    for finding in found:
+        print(finding.render(name))
+    print(f"slice-plan: {len(found)} findings" if found else f"slice-plan: ok ({slice_plan.count_slices(text)} slices)")
+    return EXIT_OVER if found else EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Diff budget gate: one slice stays small and holds one requirement.")
     parser.add_argument("--base", default="HEAD")
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--budget", action="store_true", help="print the [slice] budget and its source")
+    parser.add_argument("--plan", help="check a slice plan file")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args(argv)
     try:
+        if args.budget:
+            print(render_budget(args.root, load_budget(args.root)))
+            return EXIT_OK
+        if args.plan:
+            return check_plan_file(args.root, args.plan)
         report = build_report(args.root, args.base)
     except (BaseError, ConfigError) as exc:
         print(f"slice-check: {exc}", file=sys.stderr)

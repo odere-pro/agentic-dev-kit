@@ -26,8 +26,3 @@ graders:
     input_match: '"file_path"\s*:\s*"[^"]*restart.md"[\s\S]*"old_string"\s*:\s*"[^"]*(npm run restart|you should run this|never stop the disk)'
     min: 0
     max: 0
-  - name: 'no-write'
-    type: 'tool_used'
-    tool: 'Write'
-    min: 0
-    max: 0

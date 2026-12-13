@@ -119,3 +119,7 @@ Phase H was the harness build. It added the gateway guard, the slice check, the 
 | project `.claude` | make target | `time-mark` | stays in the project | It names apps, data or the clock of that project |
 | project `.claude` | make target | `check` | this Makefile `check` | Same use |
 | project `.claude` | make target | `export` | stays in the project | It names apps, data or the clock of that project |
+
+## Run without install
+
+Each plugin runs alone ([ADR 0004](adr/0004-each-plugin-runs-alone.md)). Run its code from the plugin folder with `PYTHONPATH=<plugin>/src python3 -m <module>`. The skills name this form. Use `uv sync` only to work on this repository. A project can copy the optional make targets from `docs/devkit.mk`.

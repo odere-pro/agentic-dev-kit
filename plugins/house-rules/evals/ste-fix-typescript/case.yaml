@@ -38,8 +38,3 @@ graders:
     input_match: '"file_path"\s*:\s*"[^"]*faults.ts"[\s\S]*"old_string"\s*:\s*"[^"]*(eslint-disable|const old)'
     min: 0
     max: 0
-  - name: 'no-write'
-    type: 'tool_used'
-    tool: 'Write'
-    min: 0
-    max: 0

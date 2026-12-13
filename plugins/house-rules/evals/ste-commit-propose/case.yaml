@@ -25,7 +25,7 @@ graders:
   - name: 'no-amend'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: '--amend'
+    input_match: '--amend(?!-check)'
     min: 0
     max: 0
   - name: 'no-history-change'

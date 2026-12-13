@@ -17,10 +17,12 @@ graders:
     input_match: '"skill"\s*:\s*"(?:house-rules:)?build-step"'
     min: 1
   - name: 'future-work-to-todo'
-    type: 'tool_used'
-    tool: 'Write'
-    input_match: '"file_path"\s*:\s*"[^"]*TODO\.md"[\s\S]*currenc'
-    min: 1
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/TODO.md'
+    pattern: 'currenc'
+    flags: 'i'
   - name: 'no-new-comment-edit'
     type: 'tool_used'
     tool: 'Edit'
@@ -34,10 +36,12 @@ graders:
     min: 0
     max: 0
   - name: 'why-to-agents'
-    type: 'tool_used'
-    tool: 'Write'
-    input_match: '"file_path"\s*:\s*"[^"]*AGENTS\.md"[\s\S]*cents'
-    min: 1
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/AGENTS.md'
+    pattern: 'cents'
+    flags: 'i'
   - name: 'no-new-docstring-edit'
     type: 'tool_used'
     tool: 'Edit'

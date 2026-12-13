@@ -4,6 +4,37 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### Evals, install path and manifests
+
+- Each skill has an eval case that grades its output, or is in the list `[skills] trigger_only` of `devkit.toml`. `skill_lint` checks this.
+- New eval cases check the commands, the output and the refusals of 9 skills. New negative and confusion cases for reg-check.
+- A grader that forbids a tool must name a tool that the case allows. A case that says "change no file" and allows Bash has a grader for a shell write.
+- `eval_table --record` adds one row for each run to a record file. New target `make eval-record`.
+- Each skill names the plugin form `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m`. `skill_lint` checks this. The plugin code needs no install.
+- `skill_lint` checks that `marketplace.json` and each `plugin.json` have the same version and description.
+- `make check` prints a warning when it skips the secret scan.
+- New file `docs/devkit.mk`: the optional make targets that the skills name, for a project that uses the kit.
+
+### Skill steps in code
+
+- house-rules: new command `devkit_lints.verify` and target `make verify-changed`. It maps the changed files to checks, runs them and prints the report of the `verify` skill. The `[verify]` table of `devkit.toml` sets the commands.
+- house-rules: `slice_check --budget` prints the slice budget. `slice_check --plan <file>` finds faults in a slice plan file, with the codes PL-01 to PL-10.
+- house-rules: new command `devkit_lints.red_green_report` and target `make red-green`. It prints the red and green lines of one requirement from the test record.
+- house-rules: `ste_check --suggest` gives the profile and the vocabularies of a file. `ste_commit --amend-check` checks that an amend of `HEAD` is safe.
+- reg-check: new command `devkit_regcheck review`. It runs the router, all declared documents and the drift check, and prints one report.
+- reg-check: new command `devkit_regcheck answer`. It writes a review answer with a pinned line hash. It never writes the sign-off.
+- reg-check: the router checks that each cited evidence file and line exist. A field with bad evidence counts as `unknown`.
+- pii-guard: new command `devkit_privacy.check` and target `make privacy-check`. It runs the 4 privacy checks and prints one table of counts.
+- team-build: new package `devkit_tasks` with the commands `next`, `changed`, `check`, `done` and `block`. Solo mode of the `team-run` skill runs them.
+- The skills `verify`, `slice-plan`, `build-step`, `ste`, `compliance-review`, `reg-review`, `reg-router`, `check-privacy` and `team-run` run these commands. Each skill has an example that a test compares with the command output.
+
+### All plugins: each plugin runs alone
+
+- Each plugin with a `src/` folder runs from its own folder: `PYTHONPATH=<plugin>/src python3 -m devkit_<package>` needs no sibling plugin. `reg-check`, `house-rules`, `eval-kit` and `work-log` hold byte-equal copies of `devkit_config`, and `reg-check`, `house-rules` and `work-log` also hold `devkit_privacy`. The source stays in `pii-guard` ([ADR 0004](docs/adr/0004-each-plugin-runs-alone.md)).
+- New lint `shared_copies` and target `make lint-shared`, in `make check`. Codes SC-01 to SC-04: a file is missing from a copy, differs, is extra, or a plugin imports a shared package and has no copy.
+- New test `test_run_alone`: it copies one plugin folder to a temporary folder. It imports each module and runs `--help` of each command, with no other plugin on the path.
+- mypy, pytest and coverage skip the copies, so each shared module is checked and counted once.
+
 ### All plugins: skill folders
 
 - Each skill folder has a `README.md`, a `references` folder and an `examples` folder. The README has the headings "What it does", "Commands", "Code", "Evals" and "Limits". The `Code` table names the modules of the skill and their tests.

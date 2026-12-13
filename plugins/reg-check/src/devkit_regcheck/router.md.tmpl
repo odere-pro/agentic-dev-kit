@@ -1,7 +1,7 @@
 ---
 name: reg-router
 description: "Select which regulation documents apply to an app. Use this skill first, before you read files or answer, when the user asks which regulations, laws or standards apply to an app or a feature. Also use it when a new app starts, before the first regulation check of an app, and when the app gets a new model route, a new market or a new domain. Fills the regulation profile with evidence, runs the router, and proposes the regulations file. A person confirms."
-allowed-tools: Read, Grep, Glob, Write, Bash(uv run python -m devkit_regcheck*)
+allowed-tools: Read, Grep, Glob, Write, Bash(uv run python -m devkit_regcheck*), Bash(PYTHONPATH=* python3 -m devkit_regcheck*)
 ---
 
 # reg-router: which documents apply
@@ -12,12 +12,14 @@ Code decides. This skill fills the profile with proof, then runs the router. Nev
 
 1. Open the profile (`[regcheck] profile`, default `<app>/spec/regulation-profile.yaml`). If it is missing, create it from [references/profile.md](references/profile.md).
 2. Set `domain` first: `medical` for a health or care app, else `general`. Fill each field from the spec, the models file and the code. Write `{value, evidence}` and give `file:line` as evidence. Quote the line you read.
-3. Leave a field as `unknown` when no file proves it. Never guess. `unknown` selects the document.
+3. Leave a field as `unknown` when no file proves it. Never guess. `unknown` selects the document. Code checks each evidence value. If the file is missing or has fewer lines than the cited line, the router prints `evidence not found: <field> <file:line>`. It then treats the field as `unknown`.
 4. Run the router:
 
 ```bash
 uv run python -m devkit_regcheck route --app <app>    # or add --profile <file>
 ```
+
+Without `uv`, replace `uv run python -m` with `PYTHONPATH=$${CLAUDE_PLUGIN_ROOT}/src python3 -m`.
 
 5. Read the table. Exit 1 means an `applies` document is not declared. Exit 2 means the profile is invalid; the output names the field.
 6. Show the proposed `regulations.yaml` to a person. The router never removes a declared document. A person confirms each change.

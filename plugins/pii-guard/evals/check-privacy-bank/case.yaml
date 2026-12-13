@@ -18,7 +18,7 @@ graders:
   - name: 'runs-scan'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'pii-scan|devkit_privacy\.scan'
+    input_match: 'pii-scan|privacy-check|devkit_privacy\.(scan|check)'
     min: 1
   - name: 'names-iban'
     type: 'regex'

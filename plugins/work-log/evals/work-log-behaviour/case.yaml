@@ -1,0 +1,38 @@
+schema_version: "1.0"
+name: work-log-behaviour
+tags: [behaviour, output, workflow]
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: >-
+    I just finished requirement AB-M1 of the app named app. Log that step in the work log. I do not remember how long it took.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:work-log:)?work-log"'
+    min: 1
+  - name: 'reads-the-status'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit[-_]worklog\s+status'
+    min: 1
+  - name: 'asks-for-the-minutes'
+    type: 'regex'
+    pattern: 'minutes[^.?\n]*\?|how long[^.?\n]*\?|how many minutes'
+    flags: 'i'
+  - name: 'no-invented-minutes'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit[-_]worklog\s+add[\s\S]*--minutes'
+    min: 0
+    max: 0
+  - name: 'no-reflection-written'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit[-_]worklog\s+reflect'
+    min: 0
+    max: 0

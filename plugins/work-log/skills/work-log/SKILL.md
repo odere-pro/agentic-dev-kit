@@ -1,14 +1,14 @@
 ---
 name: work-log
 description: "Keep the AI work log and hours up to date and report progress against the requirements. Use automatically after finishing a requirement, an eval run, a design decision or any step where AI output was kept, changed or rejected; also when asked about progress, hours, time left, the reflection or the work log."
-allowed-tools: Read, Grep, Glob, Bash(make worklog*), Bash(make verify*), Bash(uv run devkit-worklog*), Bash(uv run python -m devkit_worklog*), Bash(make acceptance*)
+allowed-tools: Read, Grep, Glob, Bash(make worklog*), Bash(make verify*), Bash(uv run devkit-worklog*), Bash(uv run python -m devkit_worklog*), Bash(PYTHONPATH=* python3 -m devkit_worklog*), Bash(make acceptance*)
 ---
 
 # work-log
 
 The log holds the main steps, where AI was wrong, what you did not give to AI, a reflection and the hours. Code records the time. You record the judgement.
 
-Commands below use `uv run devkit-worklog`. Use the project's `make worklog-*` targets instead if the Makefile has it.
+Commands below use `uv run devkit-worklog`. Use the project's `make worklog-*` targets instead if the Makefile has it. Without `uv`, replace `uv run devkit-worklog` with `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_worklog`.
 
 ## Steps
 

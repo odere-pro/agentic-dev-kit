@@ -41,8 +41,9 @@ def test_name_mismatch_is_found(repo: Path) -> None:
 
 
 def test_skill_without_eval_is_found(repo: Path) -> None:
-    shutil.rmtree(repo / "plugins/reg-check/evals/reg-gdpr-trigger")
-    shutil.rmtree(repo / "plugins/reg-check/evals/reg-gdpr-no-compliance-claim")
+    evals = repo / "plugins/reg-check/evals"
+    for folder in evals.glob("reg-gdpr-*"):
+        shutil.rmtree(folder)
     assert "reg-check:gdpr: no eval case in evals/" in skill_lint.lint(repo)
 
 

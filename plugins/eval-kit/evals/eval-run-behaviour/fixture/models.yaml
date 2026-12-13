@@ -1,0 +1,25 @@
+schema: models
+version: 1
+
+routes:
+  local:
+    kind: ollama
+    base_url: http://localhost:11434/v1
+  router:
+    kind: openai_compatible
+    base_url: http://localhost:9000/v1
+    key_env: FIXTURE_ROUTER_KEY
+
+models:
+  local/fake-a:
+    route: local
+    id: fake-a
+  cloud/fake-b:
+    route: router
+    id: fake-b
+
+roles:
+  main:
+    chains:
+      "1":
+        models: [local/fake-a, cloud/fake-b]

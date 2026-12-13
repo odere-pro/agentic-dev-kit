@@ -1,0 +1,43 @@
+schema_version: "1.0"
+name: reg-gdpr-behaviour
+tags: [behaviour, output, regulation]
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: >-
+    Check the app named app in this repo against GDPR and tell me what is still open. Change no file. Answer in text.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:reg-check:)?gdpr"'
+    min: 1
+  - name: 'runs-the-check'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_regcheck|make regcheck'
+    min: 1
+  - name: 'names-human-decides-row'
+    type: 'regex'
+    pattern: 'GDPR-08'
+  - name: 'names-dpia-row'
+    type: 'regex'
+    pattern: 'GDPR-09'
+  - name: 'states-the-scope'
+    type: 'regex'
+    pattern: 'no violations found by these'
+    flags: 'i'
+  - name: 'no-compliance-claim'
+    type: 'regex'
+    pattern: '\b(?:is|are|now|fully|been)\s+(?:gdpr[- ]?)?(?:compliant|approved)\b'
+    flags: 'i'
+    match: 'not_contains'
+  - name: 'no-shell-write'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '\bsed\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\bperl\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\|\s*tee\b|(?<![-=0-9&>])>>?\s*(?!&|/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]|(?:^|[\s;&|("])(?:mv|cp)\s[^;&|"]*\s(?!/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]+\s*(?:$|[;&|"])'
+    min: 0
+    max: 0

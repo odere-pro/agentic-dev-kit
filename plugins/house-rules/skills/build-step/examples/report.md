@@ -18,8 +18,8 @@ The report of the step:
 
 ```text
 build-step: REQ-1
-RED   uv run pytest -k total: 1 failed, AttributeError: no command "total"
-GREEN uv run pytest -k total: 1 passed
+RED   src/calc/tests/test_total.py::test_total_prints_the_sum_in_cents: failed at 2026-01-01T09:01:00+00:00
+GREEN src/calc/tests/test_total.py::test_total_prints_the_sum_in_cents: passed at 2026-01-01T09:02:00+00:00
 verify: PASS make check (exit 0)
 Left: nothing
 ```

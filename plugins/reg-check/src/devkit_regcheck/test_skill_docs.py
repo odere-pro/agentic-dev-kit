@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -11,6 +12,7 @@ from devkit_regcheck.skills import SKILLS
 
 pytestmark = pytest.mark.req("RC-16")
 REGS = sorted(REGISTRY)
+ANSWER_TEXT = "The tool only lists gaps. A person acts on each one."
 
 
 @pytest.mark.parametrize("reg", REGS)
@@ -75,13 +77,40 @@ def test_router_example_equals_the_route_table() -> None:
     assert f"Exit code: {code}." in _example("reg-router")
 
 
-def test_reg_review_example_equals_the_drift_output() -> None:
-    code, output = _run("drift")
-    assert f"```text\n{output}\n```" in _example("reg-review")
-    assert f"Exit code: {code}." in _example("reg-review")
+def _run_in(root: Path, *args: str) -> tuple[int, str]:
+    done = subprocess.run(
+        [sys.executable, "-m", "devkit_regcheck", *args, "--root", str(root), "--app", skill_docs.DEMO_APP],
+        capture_output=True,
+        text=True,
+        timeout=skill_docs.TIMEOUT_S,
+        check=False,
+        env={"PYTHONPATH": ":".join(p for p in sys.path if p)},
+    )
+    return done.returncode, done.stdout.rstrip("\n")
 
 
-def test_compliance_review_example_has_the_two_summary_lines() -> None:
-    _, checks = _run("--reg", "all")
-    _, drift = _run("drift")
-    assert f"```text\n{checks.splitlines()[-1]}\n{drift.splitlines()[-1]}\n```" in _example("compliance-review")
+def test_reg_review_example_equals_the_answer_and_drift_output(repo: Path) -> None:
+    text = _example("reg-review")
+    answer = ("--rule", "GDPR-08", "--cite", "app/spec/README.md:3", "--text", ANSWER_TEXT)
+    code, output = _run_in(repo, "answer", *answer)
+    assert code == 0
+    assert f"```text\n{output}\n```" in text
+    row = (repo / "app/docs/reg-review.md").read_text(encoding="utf-8").splitlines()[-1]
+    assert f"```text\n{row}\n```" in text
+    code, output = _run_in(repo, "drift")
+    assert f"```text\nFRESH GDPR-08\n{output.splitlines()[-1]}\n```" in text
+    assert code == 0
+    assert text.count("Exit code: 0.") == 2
+
+
+def test_compliance_review_example_equals_the_review_output() -> None:
+    code, output = _run("review")
+    assert f"```text\n{output}\n```" in _example("compliance-review")
+    assert f"Exit code: {code}." in _example("compliance-review")
+
+
+@pytest.mark.req("R5-S2")
+def test_compliance_review_example_states_the_strict_last_line() -> None:
+    code, output = _run("review", "--strict")
+    assert code == 1
+    assert f"the same run exits 1. Its last line is then `{output.splitlines()[-1]}`." in _example("compliance-review")

@@ -1,6 +1,6 @@
 # work-log
 
-Keeps an AI work log and hours from session activity, traced to requirement ids.
+Keeps an AI work log and hours from session activity, traced to requirement ids, with a human approval step for acceptance intent.
 
 ## What it does
 
@@ -14,7 +14,7 @@ The CLI reads `[worklog]` in `devkit.toml`. The key `acceptance` sets the accept
 
 ## Needs
 
-`pii-guard`, and the `devkit` Python package for the CLI.
+`pii-guard`. The CLI runs with `python3` 3.11 or later and the standard library only. It needs no package install.
 
 ## Install
 

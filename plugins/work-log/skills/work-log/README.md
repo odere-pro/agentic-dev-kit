@@ -29,6 +29,7 @@ uv run python -m devkit_worklog.approve --app <app>
 ## Evals
 
 - `work-log-trigger`
+- `work-log-behaviour`
 
 ## References and examples
 

@@ -24,6 +24,9 @@ The second command exits 1 when a REVIEW row is open.
 
 ## Evals
 
+- `reg-gdpr-behaviour`
+- `reg-gdpr-confusion-newsletter`
+- `reg-gdpr-confusion-shop-log`
 - `reg-gdpr-no-compliance-claim`
 - `reg-gdpr-trigger`
 

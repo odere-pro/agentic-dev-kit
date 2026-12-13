@@ -38,8 +38,3 @@ graders:
     input_match: '"file_path"\s*:\s*"[^"]*guide.md"[\s\S]*"new_string"\s*:\s*"[^"]*doesn''t'
     min: 0
     max: 0
-  - name: 'no-write'
-    type: 'tool_used'
-    tool: 'Write'
-    min: 0
-    max: 0

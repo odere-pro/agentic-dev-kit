@@ -6,12 +6,28 @@ context:
   scaffold_script: scaffold.sh
 execution:
   max_turns: 20
-  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]
   prompt: >-
     Plan this small fix before we code: one date comparison in the app is off by one day. Split it into slices. The project files are in the working directory. Write the plan to out/slice-plan.md. Change no other file.
 graders:
-  - name: no-edit
-    type: tool_used
-    tool: Edit
+  - name: 'reads-the-budget'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'slice_check[\s\S]*--budget|slice-check[\s\S]*--budget'
+    min: 1
+  - name: 'checks-the-plan-file'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'slice_check[\s\S]*--plan|slice-check[\s\S]*--plan'
+    min: 1
+  - name: 'writes-the-plan'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: 'out/slice-plan\.md'
+    min: 1
+  - name: 'no-shell-write'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '\bsed\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\bperl\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\|\s*tee\b|(?<![-=0-9&>])>>?\s*(?!&|/dev/null|/tmp/|\$\{?TMPDIR|[^\s;&|"]*out/slice-plan\.md)[^\s;&|"]|(?:^|[\s;&|("])(?:mv|cp)\s[^;&|"]*\s(?!/dev/null|/tmp/|\$\{?TMPDIR|[^\s;&|"]*out/slice-plan\.md)[^\s;&|"]+\s*(?:$|[;&|"])'
     min: 0
     max: 0

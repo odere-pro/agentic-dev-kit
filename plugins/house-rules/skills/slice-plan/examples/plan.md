@@ -1,6 +1,3 @@
-# Example: a plan of 2 slices
-
-```text
 Budget: 300 production lines and 1 requirement ID for each slice (devkit.toml [slice]).
 
 ## Slice 1: read the new document type
@@ -18,4 +15,3 @@ Budget: 300 production lines and 1 requirement ID for each slice (devkit.toml [s
 - First test: test_report_has_a_section_for_the_new_type shows the section title in the command output.
 - Line estimate: 120 production lines
 - Explain: Why the rule table is data. What breaks when the section order changes.
-```

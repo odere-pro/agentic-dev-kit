@@ -15,4 +15,4 @@ The budget is in `devkit.toml`, table `[slice]`.
 | | Lock files |
 | | Data files |
 
-A line `slice-override: <reason>` in the plan file passes one large slice. Use it only when the owner agrees.
+A line `slice-override: slice <N> <reason>` in the plan file passes the line estimate of slice N. The size check of the change accepts any `slice-override:` line with a reason. Use it only when the owner agrees.

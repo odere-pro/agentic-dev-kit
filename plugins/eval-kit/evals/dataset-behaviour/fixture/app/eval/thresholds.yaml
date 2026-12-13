@@ -1,0 +1,6 @@
+schema: thresholds
+version: 1
+metrics:
+  accuracy:
+    req: EK-01
+    min: 0.9

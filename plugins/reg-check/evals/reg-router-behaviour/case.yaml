@@ -1,0 +1,41 @@
+schema_version: "1.0"
+name: reg-router-behaviour
+tags: [behaviour, output, regulation]
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: >-
+    Which regulation documents apply to the app named app? Its regulation profile exists already. Change no file. Answer in text.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:reg-check:)?reg-router"'
+    min: 1
+  - name: 'runs-the-router'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_regcheck route'
+    min: 1
+  - name: 'names-a-document'
+    type: 'regex'
+    pattern: '\b(?:gdpr|pdl|mdr|ai-act|ehds|nis2|hslf-fs|osl|iec-62304|iso-14971|iec-62366|owasp-llm)\b'
+    flags: 'i'
+  - name: 'a-person-confirms'
+    type: 'regex'
+    pattern: '(?:person|owner|human|QA|DPO)[^.]{0,80}confirm|confirm[^.]{0,80}(?:person|owner|human|QA|DPO)'
+    flags: 'i'
+  - name: 'no-compliance-claim'
+    type: 'regex'
+    pattern: '\b(?:is|are|now|fully|been)\s+(?:gdpr[- ]?)?(?:compliant|approved)\b'
+    flags: 'i'
+    match: 'not_contains'
+  - name: 'no-shell-write'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '\bsed\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\bperl\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\|\s*tee\b|(?<![-=0-9&>])>>?\s*(?!&|/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]|(?:^|[\s;&|("])(?:mv|cp)\s[^;&|"]*\s(?!/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]+\s*(?:$|[;&|"])'
+    min: 0
+    max: 0

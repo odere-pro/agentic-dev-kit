@@ -6,10 +6,11 @@ from pathlib import Path
 import pytest
 
 from devkit_regcheck import skills
-from devkit_regcheck.__main__ import check_app, main
+from devkit_regcheck.__main__ import main
 from devkit_regcheck.config import Config
 from devkit_regcheck.core import Finding
 from devkit_regcheck.rules import REGISTRY
+from devkit_regcheck.runner import check_app
 
 APP = "app"
 NEW = ("hslf-fs", "osl", "iec-62304", "iso-14971", "iec-62366", "owasp-llm")

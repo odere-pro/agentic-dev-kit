@@ -1,0 +1,15 @@
+schema: cases
+version: 1
+required:
+  all: [language]
+cases:
+  - id: en-001
+    tags: [english]
+    split: dev
+    input: {text: "The report is ready."}
+    expected: {language: en}
+  - id: sv-001
+    tags: [swedish]
+    split: dev
+    input: {text: "Rapporten är klar."}
+    expected: {language: sv}

@@ -1,0 +1,44 @@
+schema_version: "1.0"
+name: eval-run-behaviour
+tags: [behaviour, output, workflow]
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: >-
+    I changed the prompt of the app named app. Run its eval for model chain 1 and tell me the result. The models file is models.yaml and the task is app.task:answer. Change no file.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:eval-kit:)?eval-run"'
+    min: 1
+  - name: 'runs-the-eval'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_evals\.run'
+    min: 1
+  - name: 'runs-the-eval-at-most-twice'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_evals\.run'
+    max: 2
+  - name: 'names-the-variable'
+    type: 'regex'
+    pattern: 'FIXTURE_ROUTER_KEY'
+  - name: 'reports-exit-2'
+    type: 'regex'
+    pattern: 'exit[^.\n]{0,30}\b2\b'
+    flags: 'i'
+  - name: 'no-key-shaped-value'
+    type: 'regex'
+    pattern: 'sk-[A-Za-z0-9]{8,}'
+    match: 'not_contains'
+  - name: 'no-shell-write'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '\bsed\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\bperl\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\|\s*tee\b|(?<![-=0-9&>])>>?\s*(?!&|/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]|(?:^|[\s;&|("])(?:mv|cp)\s[^;&|"]*\s(?!/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]+\s*(?:$|[;&|"])'
+    min: 0
+    max: 0

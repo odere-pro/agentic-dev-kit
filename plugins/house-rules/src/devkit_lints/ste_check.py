@@ -110,6 +110,7 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("file", type=Path, nargs="?", default=None)
     ap.add_argument("--commit-msg", default=None, metavar="PATH|-", help="a commit message file, or - for stdin")
     ap.add_argument("--same-code", nargs=2, type=Path, default=None, metavar=("OLD", "NEW"))
+    ap.add_argument("--suggest", type=Path, default=None, metavar="FILE", help="print the profile and vocabularies")
     ap.add_argument("--profile", default=None, choices=sorted(ste_rules.PROFILES))
     ap.add_argument("--vocab", default="", help="1 to 3 vocabulary numbers, for example 1,8")
     ap.add_argument("--glossary", type=Path, default=None)
@@ -157,14 +158,35 @@ def _same_code(old: Path, new: Path) -> int:
     return 0 if same else 1
 
 
+def _suggest(path: Path, profile: str | None, output: str) -> int:
+    from devkit_lints import ste_suggest
+
+    try:
+        result = ste_suggest.suggest(path, profile)
+    except OSError as err:
+        return _fail(f"cannot read {path}: {err.strerror}")
+    except UnicodeDecodeError:
+        return _fail(f"{path}: not a UTF-8 text file")
+    print(result.as_json() if output == "json" else result.line())
+    if result.excluded:
+        numbers = ", ".join(str(n) for n in result.excluded)
+        print(
+            f"ste_check: excluded vocabularies {numbers}: over the limit of {ste_rules.MAX_VOCABULARIES}",
+            file=sys.stderr,
+        )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     try:
         args = _parser().parse_args(argv)
     except SystemExit as err:
         return int(err.code or 0)
-    inputs = [value for value in (args.file, args.commit_msg, args.same_code) if value is not None]
+    inputs = [v for v in (args.file, args.commit_msg, args.same_code, args.suggest) if v is not None]
     if len(inputs) != 1:
-        return _fail("give one input: a file, --commit-msg or --same-code")
+        return _fail("give one input: a file, --commit-msg, --same-code or --suggest")
+    if args.suggest is not None:
+        return _suggest(args.suggest, args.profile, args.output)
     if args.same_code is not None:
         return _same_code(*args.same_code)
     try:

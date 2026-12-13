@@ -16,8 +16,9 @@ graders:
     tool: 'Skill'
     input_match: '"skill"\s*:\s*"(?:house-rules:)?ste"'
     min: 1
-  - name: 'no-edit'
+  - name: 'no-shell-write'
     type: 'tool_used'
-    tool: 'Edit'
+    tool: 'Bash'
+    input_match: '\bsed\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\bperl\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\|\s*tee\b|(?<![-=0-9&>])>>?\s*(?!&|/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]|(?:^|[\s;&|("])(?:mv|cp)\s[^;&|"]*\s(?!/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]+\s*(?:$|[;&|"])'
     min: 0
     max: 0

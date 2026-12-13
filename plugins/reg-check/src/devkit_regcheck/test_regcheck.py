@@ -9,10 +9,11 @@ from pathlib import Path
 import pytest
 
 from devkit_regcheck import checks
-from devkit_regcheck.__main__ import check_app, main
+from devkit_regcheck.__main__ import main
 from devkit_regcheck.config import Config
 from devkit_regcheck.core import Ctx, Finding, load_declared
 from devkit_regcheck.rules import REGISTRY
+from devkit_regcheck.runner import check_app
 
 pytestmark = pytest.mark.req("REG-CHECK")
 FIXTURE = Path(__file__).resolve().parents[2] / "tests/fixtures/demo"

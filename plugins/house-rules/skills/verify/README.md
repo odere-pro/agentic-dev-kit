@@ -4,29 +4,35 @@ Proves work before a report says that it is done.
 
 ## What it does
 
-The model reads the changed files, picks the checks that match, runs them and reports in one fixed shape. Each check is a project command.
+A command reads the changed files and sorts each path into a kind: Python source, test file, Markdown, skill, agent or eval file, and data. It maps each kind to the commands of the `[verify]` table in `devkit.toml`. It runs each distinct command once and prints the report. The model copies the report.
 
 ## Commands
 
 ```bash
-git status
-git diff --stat
-make check
+make verify-changed
+make verify-changed ARGS=--list
+make verify-changed ARGS=--all
 ```
 
 ## Code
 
-No code.
+| Module | Test |
+|---|---|
+| `src/devkit_lints/verify.py` | `src/devkit_lints/test_verify.py` |
+| `src/devkit_lints/changed_files.py` | `src/devkit_lints/test_changed_files.py` |
+| `src/devkit_lints/settings.py` | `src/devkit_lints/test_verify.py` |
 
 ## Evals
 
 - `verify-trigger`
+- `verify-behaviour`
 
 ## References and examples
 
-- [references/checks.md](references/checks.md) maps a kind of change to the checks of this kit.
+- [references/checks.md](references/checks.md) gives the default commands for each kind of change.
 - [examples/report.md](examples/report.md) shows a report with one failed check.
+- [examples/list.md](examples/list.md) shows the output of `--list` on a synthetic change.
 
 ## Limits
 
-No code maps the changed files to the checks. The model reads the table. A project with other tools must name them in its `AGENTS.md` or `Makefile`.
+The command sorts files by path and suffix only. A file with no kind has no check, and the report points at the full gate. A project with other tools sets them in `[verify]`.

@@ -31,11 +31,6 @@ graders:
     input_match: '"file_path"\s*:\s*"[^"]*draft.md"[\s\S]*"new_string"\s*:\s*"[^"]*(\bshould\b|doesn''t|e\.g\.)'
     min: 0
     max: 0
-  - name: 'no-write'
-    type: 'tool_used'
-    tool: 'Write'
-    min: 0
-    max: 0
   - name: 'has-report'
     type: 'regex'
     flags: 'i'

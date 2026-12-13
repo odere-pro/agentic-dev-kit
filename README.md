@@ -1,6 +1,6 @@
 # agentic-dev-kit
 
-A Claude Code marketplace with seven plugins for work with AI coding agents and two agent teams. Add the marketplace, then install the plugins you need. Version 0.3.0.
+A Claude Code marketplace with seven plugins for work with AI coding agents and two agent teams. Add the marketplace, then install the plugins you need.
 
 ## Plugins
 
@@ -38,7 +38,9 @@ claude plugin install eval-kit@agentic-dev-kit --scope project
 claude plugin install team-build@agentic-dev-kit --scope project
 ```
 
-`reg-check` needs `pii-guard`. `house-rules` evidence uses `work-log` when you install it. The Python tools come from this repository: run `uv sync`.
+`reg-check` needs `pii-guard`. `house-rules` evidence uses `work-log` when you install it. The plugin code uses the Python standard library only. It runs from the plugin folder with `python3` 3.11 or later and needs no install. Run `uv sync` only for work on this repository.
+
+A project that uses the kit has no Makefile for the optional make targets that the skills name. Add the file `docs/devkit.mk` with an `include` line in the project Makefile. It holds one target for each of them.
 
 ## Settings
 
@@ -75,6 +77,7 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[imports]` | `provider_pattern`, `models_allowlist`, `http_client_pattern`, `http_call_pattern`, `http_client_exempt_paths` | common SDKs and clients | Patterns of the gateway guard |
 | `[worklog]` | `log`, `activity`, `out`, `acceptance`, `ref_pattern`, `must_marker`, `blocks`, `budget_min` | see `plugins/work-log/README.md` | Paths and ID shapes of the work log and the acceptance file |
 | `[slice]` | `lines`, `ids` | `300`, `1` | Production lines and requirement IDs that one slice can hold |
+| `[verify]` | `python`, `test`, `markdown`, `skill`, `data`, `full` | make targets of this kit | Commands that `verify` runs for each kind of changed file. `full` is the full gate |
 | `[evidence]` | `page`, `verdict`, `red_green`, `intent` | `out/evidence.md`, ... | Output paths of the evidence page |
 | `[mutation]` | `threshold`, `target`, `report`, `stage`, `stage_files` | `80`, `90`, ... | Mutation score that fails, and the score you aim for |
 
@@ -118,6 +121,11 @@ A chain is an ordered list of models in `models.yaml`, under `roles.<role>.chain
 | `make ste-check FILE=<file> [PROFILE=<name>]` | STE findings for one file |
 | `make ste-commits [RANGE=<range>]` | STE findings for commit messages |
 | `make slice-check BASE=HEAD REPORT=1` | Size and requirement IDs of one slice |
+| `make slice-check ARGS="--plan out/slice-plan.md"` | Check a slice plan file. `ARGS="--budget"` prints the budget |
+| `make verify-changed` | Map the changed files to checks, run them and print the report |
+| `make red-green ARGS="--req <ID>"` | The red and green lines of one requirement from the test record |
+| `make ste-suggest FILE=<file>`, `make ste-amend-check` | The profile and vocabularies of a file, and the checks before an amend |
+| `make privacy-check` | The 4 privacy checks in one table of counts |
 | `make evidence BASE=HEAD APP=<app>` | Evidence page for a change |
 | `make test-intent APP=<app>` | Test intent page of one app |
 | `make mutate`, `make mutation APP=<app>` | Mutation score of the privacy package, and of one app. Both are slow |

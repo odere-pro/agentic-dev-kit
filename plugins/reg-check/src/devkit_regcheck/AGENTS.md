@@ -17,12 +17,15 @@ Code finds what code can find. A person or Claude answers the rest from the cite
 | File | What it holds |
 |---|---|
 | `core.py` | Rule registry, findings and the runner. Statuses: PASS, FAIL, WARN, REVIEW, ANSWERED, SKIP and ERROR. ERROR exits 2 |
-| `__main__.py` | Command `python -m devkit_regcheck`, with `route` and `drift`. Apps come from `[project] apps`. Exit 1 when a rule fails, or with `--strict` when a review rule is open. A WARN does not change the exit code |
+| `__main__.py` | Command `python -m devkit_regcheck`, with `route`, `drift`, `review` and `answer`. Apps come from `[project] apps`. Exit 1 when a rule fails, or with `--strict` when a review rule is open. A WARN does not change the exit code |
+| `runner.py` | `check_app`: runs the declared documents of one app |
+| `review.py` | `review --app <app>`: runs the router, `--reg all` and drift, and prints the `compliance-review` report. Exit 0, 1 (a FAIL, a stale answer, or an open REVIEW with `--strict`) or 2 (ERROR or bad input) |
+| `answer.py` | `answer --app --rule --cite --text`: checks the rule, the cited `file:line` and the text length, then writes or replaces the row of the rule in the answers file with a pinned hash. It never writes the sign-off cell. Exit 2 on bad input |
 | `rules/` | One module for each document. Rule IDs do not change, because skills cite them |
 | `checks.py`, `checks_ast.py` | Code checks that several regulations share. Each gives findings for one rule id |
 | `config.py` | The `[regcheck]` table. Paths are relative to the project root. `{app}` is the app folder. An empty path makes the rule that needs it fail with the key name |
-| `profile.py` | The regulation profile: closed fields, each with a value and `file:line` evidence. A field without evidence is `unknown` |
-| `router.py`, `router.md.tmpl` | One decision table from profile fields to a mark for each document: `applies`, `limited`, `not now`, `if scope changes`. It never removes a declared document |
+| `profile.py` | The regulation profile: closed fields, each with a value and `file:line` evidence. A field without evidence is `unknown`. `check_evidence` also sets a field to `unknown` when the cited file or line does not exist under the project root |
+| `router.py`, `router.md.tmpl` | `route` prints `evidence not found: <field> <file:line>` for each bad citation. One decision table from profile fields to a mark for each document: `applies`, `limited`, `not now`, `if scope changes`. It never removes a declared document |
 | `drift.py` | RC-15: marks a review answer STALE when its cited `path:line` or `path:line#hash` is gone or changed |
 | `chains.py` | Model chains under `roles.<role>.chains` in the models file |
 | `loader.py` | Runs the models loader of the target in a child process, so this interpreter never imports target code |

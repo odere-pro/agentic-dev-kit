@@ -5,9 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from devkit_regcheck.__main__ import check_app, main, summary_line
+from devkit_regcheck.__main__ import main, summary_line
 from devkit_regcheck.config import Config
 from devkit_regcheck.core import Finding
+from devkit_regcheck.runner import check_app
 
 LOADERS = Path(__file__).resolve().parents[2] / "tests/fixtures/loader"
 APP = "app"

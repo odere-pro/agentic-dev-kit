@@ -6,7 +6,7 @@ timestamp: 2026-12-12T12:00:00Z
 
 # src
 
-**Bottom line:** `src/` holds one package, `devkit_evals`.
+**Bottom line:** `src/` holds two packages: `devkit_evals` and `devkit_config`. The last one is a copy that lets this plugin run from its own folder alone (ADR 0004). Edit the source in `pii-guard`, never the copy.
 
 ## Why
 
@@ -17,6 +17,7 @@ One folder per package keeps each change local. Each package folder holds its ow
 | Package | What it does | Imports |
 |---|---|---|
 | `devkit_evals` | Evals of one model or one model chain: cases, runner, metrics, cost and reports | `devkit_config` |
+| `devkit_config` | Byte-equal copy from `plugins/pii-guard/src`. Reads `devkit.toml`, the YAML subset and the closed schema | none |
 
 - **Tests:** each package keeps its `test_*.py` files next to its modules.
 

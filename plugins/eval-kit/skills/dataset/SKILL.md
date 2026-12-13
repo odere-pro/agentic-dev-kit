@@ -1,7 +1,7 @@
 ---
 name: dataset
 description: "Make the synthetic data and eval cases of an app with a seeded generator: same seed, same bytes. Use when asked to make, extend or fix synthetic data, test bundles or eval cases for an app that has an eval folder."
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run python -m devkit_evals.labels check*), Bash(uv run python -m pytest*)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run python -m devkit_evals.labels check*), Bash(PYTHONPATH=* python3 -m devkit_evals.labels*), Bash(uv run python -m pytest*)
 ---
 
 # dataset
@@ -15,7 +15,7 @@ Make cases that code can regenerate. The owner writes the labels and the thresho
 3. Write the generator. Take the seed as an argument. Use no clock and no unseeded random value.
 4. Write generated data only under `data/synthetic/`. Write test inputs only under `tests/fixtures/`.
 5. Add each new case to `cases.yaml` with `split: dev`. Copy the expected values from the spec.
-6. Check the labels: `uv run python -m devkit_evals.labels check --app <app>`. Fix each problem in the generator, not in the labels.
+6. Check the labels: `uv run python -m devkit_evals.labels check --app <app>`. Without `uv`, replace `uv run python -m` with `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m`. Fix each problem in the generator, not in the labels.
 7. Report the case count per tag and per split.
 
 ## Rules

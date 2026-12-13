@@ -4,11 +4,14 @@ Builds one requirement the test-first way.
 
 ## What it does
 
-The model finds the requirement, writes one failing outcome test, makes the smallest change and runs the `verify` skill. Lints check the comment rule, the folder rule and the import rule.
+The model finds the requirement, writes one failing outcome test, makes the smallest change and runs the `verify` skill. A pytest plugin records the last two results of each test. A command prints the `RED` and `GREEN` lines of the requirement from that record. Lints check the comment rule, the folder rule and the import rule.
 
 ## Commands
 
 ```bash
+uv run pytest -p devkit_lints.red_green <test>
+make red-green REQ=<ID> STAGE=red
+make red-green REQ=<ID>
 uv run python -m devkit_lints.lint_code
 uv run python -m devkit_lints.lint_structure
 uv run python -m devkit_lints.lint_imports
@@ -22,6 +25,8 @@ uv run python -m devkit_lints.lint_imports
 | `src/devkit_lints/lint_structure.py` | `src/devkit_lints/test_lint_structure.py` |
 | `src/devkit_lints/lint_imports.py` | `src/devkit_lints/test_lint_imports.py` |
 | `src/devkit_lints/red_green.py` | `src/devkit_lints/test_red_green.py` |
+| `src/devkit_lints/red_green_record.py` | `src/devkit_lints/test_red_green.py` |
+| `src/devkit_lints/red_green_report.py` | `src/devkit_lints/test_red_green_report.py` |
 
 ## Evals
 
@@ -34,7 +39,8 @@ uv run python -m devkit_lints.lint_imports
 
 - [references/outcome-test.md](references/outcome-test.md) says what an outcome test is.
 - [examples/report.md](examples/report.md) shows a test and the report of one step.
+- [examples/record.md](examples/record.md) shows the output of the red and green command.
 
 ## Limits
 
-The skill builds one requirement in one step. It needs a requirement ID. The model writes the 2 proof lines of the report.
+The skill builds one requirement in one step. It needs a requirement ID. The command takes the `RED` and `GREEN` lines from the record of a test run with the plugin. A test run without the plugin leaves no record. The model writes the other lines of the report.

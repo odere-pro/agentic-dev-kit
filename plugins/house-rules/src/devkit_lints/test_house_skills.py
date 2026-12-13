@@ -38,11 +38,12 @@ def test_build_step_names_the_test_first_flow() -> None:
 
 
 @pytest.mark.req("HR-10")
-def test_verify_maps_files_to_checks_and_fixes_the_report() -> None:
+def test_verify_runs_the_command_and_fixes_the_report() -> None:
     text = _read("skills/verify/SKILL.md")
     fm = frontmatter(PLUGIN / "skills/verify/SKILL.md")
     assert fm["name"] == "verify" and "Use " in str(fm["description"])
-    assert "## Which check" in text and "## Report shape" in text
+    assert "## Steps" in text and "## Report shape" in text
+    assert "make verify-changed" in text and "devkit_lints.verify" in text
     assert 'Never write "passed" without a run' in text
 
 

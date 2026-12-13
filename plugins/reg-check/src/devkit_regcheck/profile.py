@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any
@@ -65,6 +65,27 @@ class Profile:
             entry = self.fields.get(name, Entry())
             out[name] = entry.value if entry.evidence else UNKNOWN
         return out
+
+
+def _cite_found(root: Path, cite: str) -> bool:
+    path, _, number = cite.rpartition(":")
+    target = (root / path).resolve()
+    if not target.is_relative_to(root.resolve()) or not target.is_file():
+        return False
+    lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
+    return 1 <= int(number) <= len(lines)
+
+
+def check_evidence(profile: Profile, root: Path) -> tuple[Profile, list[str]]:
+    entries = dict(profile.fields)
+    notes: list[str] = []
+    for name in FIELD_NAMES:
+        entry = entries.get(name)
+        if entry is None or not entry.evidence or _cite_found(root, entry.evidence):
+            continue
+        notes.append(f"evidence not found: {name} {entry.evidence}")
+        entries[name] = replace(entry, evidence="")
+    return replace(profile, fields=MappingProxyType(entries)), notes
 
 
 class ProfileError(ValueError):
