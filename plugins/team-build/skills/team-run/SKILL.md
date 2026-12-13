@@ -44,8 +44,9 @@ The role team runs only on request. The owner must say "role team". Never start 
    - A task whose agent returns no result.
 
    A task that waits on a blocked task ends the run with "blocked on owner". Report each blocked task to the owner.
-8. Agents: `product-manager`, `engineering-manager`, `developer`, `document-author`, `qa`, `privacy-officer`. Each agent reads the profile first.
-9. If the session does not load plugin workflows, give the script path `plugins/team-build/workflows/team-build.js` to the Workflow tool.
+8. Pass `budget` only when the owner asks for a limit. Use `low` for 10 tasks or less, `medium` for 25 or less, and `large` for 40 or less. The run can end with "budget spent", "waiting for owner: replan limit N" or "waiting for owner: code keeps changing". Report the status and the `units_spent` value, then ask the owner.
+9. Agents: `product-manager`, `engineering-manager`, `developer`, `document-author`, `qa`, `privacy-officer`. Each agent reads the profile first.
+10. If the session does not load plugin workflows, give the script path `plugins/team-build/workflows/team-build.js` to the Workflow tool.
 
 ## Rules
 

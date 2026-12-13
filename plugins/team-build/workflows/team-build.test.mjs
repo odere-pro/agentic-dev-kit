@@ -383,3 +383,116 @@ test('TB-36 a phase is reviewed at most twice', async () => {
   assert.equal(r.calls.filter(c => c.opts.label === 'reviewer:review').length, 2)
   assert.ok(r.logs.some(l => /P1/.test(l) && /reviewed 2 times/.test(l)), r.logs.join('\n'))
 })
+
+function outsideEdits({ quietAfter = Infinity } = {}) {
+  let edits = 0
+  const print = () => [`HEAD ${H}`, 'FILE 1 T.md', 'FILE 3 P.md', ...(edits ? [`DIRTY ${edits} src/outside.py`] : [])].join('\n')
+  const build = () => { if (edits < quietAfter) edits++; return BUILT }
+  return { print, build }
+}
+const manyPicks = n => [...Array.from({ length: n }, (_, i) => pickOf(`T-${i + 1}`)), DONE]
+const KEEP = { decisions: [], agree: true, objections: [], handover: false }
+
+test('TB-37 with no replan limit, outside edits replan every round as before', async () => {
+  const e = outsideEdits()
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: e.print, picks: manyPicks(5) }), developer: e.build, qa: PASS, pm: KEEP, em: EM_OK },
+  )
+  assert.equal(r.result.status, 'finished')
+  assert.equal(r.result.stats.replans, 5)
+})
+
+test('TB-37 maxReplans stops the run for the owner when one more replan is needed', async () => {
+  const e = outsideEdits()
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED, maxReplans: 2 },
+    { orchestrator: orch({ print: e.print, picks: manyPicks(5) }), developer: e.build, qa: PASS, pm: KEEP, em: EM_OK },
+  )
+  assert.equal(r.result.status, 'waiting for owner: replan limit 2')
+  assert.equal(r.result.stats.replans, 2)
+})
+
+test('TB-37 replanStreak stops only on back-to-back replans', async () => {
+  const busy = outsideEdits()
+  const r1 = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED, replanStreak: 2 },
+    { orchestrator: orch({ print: busy.print, picks: manyPicks(5) }), developer: busy.build, qa: PASS, pm: KEEP, em: EM_OK },
+  )
+  assert.equal(r1.result.status, 'waiting for owner: code keeps changing')
+  assert.equal(r1.result.stats.replans, 2)
+  const once = outsideEdits({ quietAfter: 1 })
+  const r2 = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED, replanStreak: 2 },
+    { orchestrator: orch({ print: once.print, picks: manyPicks(5) }), developer: once.build, qa: PASS, pm: KEEP, em: EM_OK },
+  )
+  assert.equal(r2.result.status, 'finished')
+  assert.equal(r2.result.stats.replans, 1)
+})
+
+const WEIGHTS = { haiku: 1, sonnet: 3, opus: 5 }
+const unitsOf = calls => calls.reduce((s, c) => s + (WEIGHTS[c.opts.model] || 0), 0)
+const twoLanes = id => ({ ...pickOf(id), next: [{ ...TASK, id }, { ...TASK, id: `${id}d`, lane: 'docs' }] })
+const builds = r => r.calls.filter(c => /^(developer|document-author):/.test(c.opts.label)).length
+
+test('TB-38 with no budget the run reports units spent and trims nothing', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [twoLanes('T-1'), DONE] }), developer: BUILT, 'document-author': BUILT, qa: PASS, pm: KEEP, em: EM_OK },
+  )
+  assert.equal(builds(r), 2)
+  assert.equal(r.result.stats.units_spent, unitsOf(r.calls))
+  assert.equal(r.result.stats.budget, null)
+})
+
+test('TB-38 an unknown budget preset ends with an error before any agent call', async () => {
+  const r = await runScript({ tasks: 'T.md', profile: 'P.md', budget: 'huge' }, {})
+  assert.equal(r.result.status, 'error')
+  assert.match(r.result.message, /budget/)
+  assert.equal(r.calls.length, 0)
+})
+
+test('TB-38 a budget too small for one task ends the run with budget spent before a build', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED, budget: 10 },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [twoLanes('T-1'), DONE] }), developer: BUILT, 'document-author': BUILT, qa: PASS, pm: KEEP, em: EM_OK },
+  )
+  assert.equal(r.result.status, 'budget spent')
+  assert.equal(builds(r), 0)
+  assert.ok(r.logs.some(l => /budget/.test(l)))
+})
+
+test('TB-38 a tight budget builds fewer tasks in parallel before it stops', async () => {
+  const free = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [twoLanes('T-1'), DONE] }), developer: BUILT, 'document-author': BUILT, qa: PASS, pm: KEEP, em: EM_OK },
+  )
+  const beforeBuild = unitsOf(free.calls.slice(0, free.calls.findIndex(c => /^(developer|document-author):/.test(c.opts.label))))
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED, budget: beforeBuild + 60 },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [twoLanes('T-1'), twoLanes('T-2'), DONE] }), developer: BUILT, 'document-author': BUILT, qa: PASS, pm: KEEP, em: EM_OK },
+  )
+  assert.equal(builds(r), 1)
+  assert.ok(r.logs.some(l => /budget: picked 1 of 2/.test(l)), r.logs.join('\n'))
+  assert.equal(r.result.status, 'budget spent')
+  assert.ok(r.result.stats.units_spent <= r.result.stats.budget)
+})
+
+test('TB-37 a replan limit that is not a whole number above 0 ends with an error', async () => {
+  for (const bad of [0, -1, 2.5, 'two']) {
+    const r = await runScript({ tasks: 'T.md', profile: 'P.md', maxReplans: bad }, {})
+    assert.equal(r.result.status, 'error')
+    assert.equal(r.calls.length, 0)
+  }
+})
+
+test('TB-38 a budget preset also sets the replan limits', async () => {
+  const e = outsideEdits()
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED, budget: 'low' },
+    { orchestrator: orch({ print: e.print, picks: manyPicks(5) }), developer: e.build, qa: PASS, pm: KEEP, em: EM_OK },
+  )
+  assert.equal(r.result.stats.budget, 400)
+  assert.equal(r.result.stats.replans, 2)
+  assert.match(r.result.status, /^waiting for owner:/)
+})
