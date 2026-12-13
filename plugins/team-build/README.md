@@ -74,5 +74,23 @@ The code or the requirements can change after the last run or during a run. The 
 - An agent that returns no result blocks its task. The run does not drop the task.
 - A task in lane `qa` that fails its check gives fix tasks and waits on them. Its third failed check blocks it.
 - Code drops a follow-up that repeats an earlier one with other words. Each phase gets 2 reviews at most in one run.
+
+## Limits
+
+The role team has 3 optional limits. Without them, the run has no limit other than `maxRounds` (30).
+
+| Arg | Effect |
+|---|---|
+| `budget` | `low`, `medium`, `large` or a number of units. An agent call costs 1 (haiku), 3 (sonnet) or 5 (opus). The run builds fewer tasks at a time, then stops with "budget spent" |
+| `maxReplans` | The run stops for the owner before one more replan |
+| `replanStreak` | The run stops for the owner when the code changed before this number of rounds in a row |
+
+| Preset | Budget | `maxReplans` | `replanStreak` | Fits |
+|---|---|---|---|---|
+| `low` | 400 | 2 | 2 | 10 tasks or less |
+| `medium` | 1000 | 4 | 2 | 25 tasks or less |
+| `large` | 2000 | 6 | 3 | 40 tasks or less |
+
+The design card `docs/delivery/design/run4-team-build-blocked.md` gives the simulation behind these values. Each limit counts one run. A resumed run starts again from 0.
 - Code decides pass or fail from exit codes.
 - The owner decides only a failed push, a licence change, a red-line conflict or a large replan.

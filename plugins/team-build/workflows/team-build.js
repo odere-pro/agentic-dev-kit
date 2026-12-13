@@ -157,6 +157,22 @@ const A = args || {}
 const missingArgs = ['tasks', 'profile'].filter(k => !named(A[k]))
 if (missingArgs.length) return { status: 'error', message: `missing required arg: ${missingArgs.join(', ')}. Pass tasks (task file path) and profile (PROFILE.md path).` }
 
+const LIMIT_PRESETS = Object.freeze({
+  low: { budget: 400, maxReplans: 2, replanStreak: 2 },
+  medium: { budget: 1000, maxReplans: 4, replanStreak: 2 },
+  large: { budget: 2000, maxReplans: 6, replanStreak: 3 },
+})
+const isCount = v => Number.isInteger(v) && v > 0
+const preset = typeof A.budget === 'string' ? LIMIT_PRESETS[A.budget] : null
+if (typeof A.budget === 'string' && !preset) return { status: 'error', message: `unknown budget preset: ${A.budget}. Use low, medium, large or a number of units.` }
+if (A.budget !== undefined && !preset && !isCount(A.budget)) return { status: 'error', message: 'budget must be a preset name or a whole number of units above 0.' }
+const badLimit = ['maxReplans', 'replanStreak'].find(k => A[k] !== undefined && !isCount(A[k]))
+if (badLimit) return { status: 'error', message: `${badLimit} must be a whole number above 0.` }
+const BUDGET = preset ? preset.budget : (A.budget ?? null)
+const MAX_REPLANS = A.maxReplans ?? (preset ? preset.maxReplans : null)
+const REPLAN_STREAK = A.replanStreak ?? (preset ? preset.replanStreak : null)
+const WEIGHT = Object.freeze({ haiku: 1, sonnet: 3, opus: 5 })
+
 const TASKS = A.tasks
 const PROFILE = A.profile
 const MAX_ROUNDS = A.maxRounds || 30
@@ -172,7 +188,7 @@ const STATE = named(A.state) ? A.state : `${PLAN_DIR}.team-run/plan-state.txt`
 const CHANGES = `${PLAN_DIR}PLAN-CHANGES.md`
 const BLOCKED = `${PLAN_DIR}BLOCKED.md`
 const IGNORE = [STATE.includes('/') ? STATE.slice(0, STATE.lastIndexOf('/') + 1) : STATE, CHANGES, BLOCKED]
-const stats = { runs: 0, handovers: 0, sendbacks: 0, rounds: 0, blocked: 0, stale: 0, replans: 0, followups_added: 0, sync_rounds: 0, unresolved: 0 }
+const stats = { runs: 0, handovers: 0, sendbacks: 0, rounds: 0, blocked: 0, stale: 0, replans: 0, followups_added: 0, sync_rounds: 0, unresolved: 0, units_spent: 0, budget: BUDGET }
 const ROLE_MODEL = { orchestrator: 'sonnet', 'product-manager': 'opus', 'engineering-manager': 'opus', 'compliance-officer': 'opus', 'privacy-officer': 'opus', developer: 'sonnet', 'document-author': 'sonnet', qa: 'haiku', reviewer: 'opus', tester: 'sonnet' }
 const ROLE_TYPE = { 'compliance-officer': 'reg-check:compliance-officer', reviewer: 'house-rules:reviewer', tester: 'house-rules:tester' }
 const typeOf = role => ROLE_TYPE[role] || `team-build:${role}`
@@ -217,6 +233,7 @@ async function run(role, prompt, schema, label, ph) {
       r = await agent(p, { ...opts, agentType: 'general-purpose' })
     }
     stats.runs++
+    stats.units_spent += WEIGHT[opts.model] || 0
     if (!r) return null
     if (!r.handover) return r
     stats.handovers++
@@ -389,12 +406,39 @@ async function replan(why, changes, now) {
   return pending ? replanStop() : null
 }
 
+let replanRun = 0
+const cost = role => WEIGHT[ROLE_MODEL[role]] || 0
+const TRIAGE_COST = cost('product-manager') + SYNC_ROUNDS * (cost('engineering-manager') + cost('product-manager'))
+const REVIEW_COST = ['product-manager', 'engineering-manager', 'compliance-officer', 'privacy-officer', 'reviewer'].reduce((s, r) => s + cost(r), 0) + TRIAGE_COST
+const ROUND_COST = TRIAGE_COST + 4 * cost('orchestrator')
+function taskCost(t) {
+  const builder = BUILDER[t.lane]
+  if (!builder) return cost('qa')
+  return 3 * cost(builder) + 3 * cost('qa') + cost('tester') + 2 * cost('orchestrator')
+}
+function fitBudget(next, reviewing) {
+  if (!BUDGET) return next
+  let left = BUDGET - stats.units_spent - ROUND_COST - (reviewing ? REVIEW_COST : 0)
+  const kept = []
+  for (const t of next) {
+    if (taskCost(t) > left) break
+    left -= taskCost(t)
+    kept.push(t)
+  }
+  if (kept.length && kept.length < next.length) log(`budget: picked ${kept.length} of ${next.length} tasks (${stats.units_spent} of ${BUDGET} units spent)`)
+  if (!kept.length) log(`budget: ${stats.units_spent} of ${BUDGET} units spent; the next round does not fit`)
+  return kept
+}
+
 async function checkpoint(why, ph, given) {
   const now = given || await takePrint('print', ph, false)
   if (!now) return null
   const changes = externalCode(diffPrints(lastPrint, now, kinds, IGNORE), ownFiles)
   ownFiles = []
-  if (!needsReplan(changes)) { lastPrint = now; return null }
+  if (!needsReplan(changes)) { lastPrint = now; replanRun = 0; return null }
+  if (MAX_REPLANS && stats.replans >= MAX_REPLANS) { log(`replan limit ${MAX_REPLANS} reached: ${why}`); return { status: `waiting for owner: replan limit ${MAX_REPLANS}`, stats } }
+  if (REPLAN_STREAK && replanRun >= REPLAN_STREAK) { log(`${replanRun} replans in a row: the code keeps changing`); return { status: 'waiting for owner: code keeps changing', stats } }
+  replanRun++
   const stop = await replan(why, changes, now)
   lastPrint = await takePrint('print', 'Plan', true)
   return stop
@@ -451,9 +495,11 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
     ORCH, 'orchestrator', 'Build')
   accepted = []
   if (!o) { status = 'orchestrator failed'; break }
-  const next = (o.next || []).filter(t => !blockedIds.has(t.id))
-  if (next.length < (o.next || []).length) log(`dropped ${o.next.length - next.length} picks of blocked tasks`)
+  const picked = (o.next || []).filter(t => !blockedIds.has(t.id))
+  if (picked.length < (o.next || []).length) log(`dropped ${o.next.length - picked.length} picks of blocked tasks`)
   lastPrint = (await takePrint('print', 'Build', true)) || lastPrint
+  const next = fitBudget(picked, (o.closed_phases || []).length > 0)
+  if (picked.length && !next.length) { status = 'budget spent'; break }
   let reviewFollow = []
   const toReview = (o.closed_phases || []).filter(ph => (phaseReviews.get(ph) || 0) < MAX_PHASE_REVIEWS)
   ;(o.closed_phases || []).filter(ph => !toReview.includes(ph)).forEach(ph => log(`phase ${ph} was reviewed ${MAX_PHASE_REVIEWS} times; review skipped`))
