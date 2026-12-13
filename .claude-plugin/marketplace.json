@@ -24,12 +24,6 @@
       "version": "0.7.0"
     },
     {
-      "name": "work-log",
-      "source": "./plugins/work-log",
-      "description": "Keeps an AI work log and hours from session activity, traced to requirement ids, with a human approval step for acceptance intent.",
-      "version": "0.4.0"
-    },
-    {
       "name": "gateway-guard",
       "source": "./plugins/gateway-guard",
       "description": "Blocks a model call that skips the gateway, at write time and in Bash: provider imports, HTTP clients and hosts off the allowlist.",

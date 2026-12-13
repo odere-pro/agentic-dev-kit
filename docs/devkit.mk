@@ -2,12 +2,12 @@
 # Add this line to the project Makefile:   include path/to/devkit.mk
 # DEVKIT_PYTHON runs a plugin module. With the plugin code on the path, set for example:
 #   DEVKIT_PYTHON = env PYTHONPATH=<plugin>/src python3
-# One plugin folder holds the modules of its own targets: house-rules, reg-check, pii-guard and work-log.
+# One plugin folder holds the modules of its own targets: house-rules, reg-check and pii-guard.
 DEVKIT_PYTHON ?= uv run python
 RANGE ?= main..HEAD
 
 .PHONY: regcheck pii-scan privacy-check ste-check ste-commits ste-suggest ste-amend-check verify-changed red-green \
-        slice-check acceptance verify worklog worklog-status worklog-render
+        slice-check
 
 regcheck: ## Regulation check: make regcheck REG=<document|all> APP=<app>
 	$(DEVKIT_PYTHON) -m devkit_regcheck --reg $(REG) --app $(APP)
@@ -39,17 +39,3 @@ red-green: ## RED and GREEN lines of one requirement: make red-green REQ=<ID> [S
 
 slice-check: ## Slice size check: make slice-check BASE=HEAD REPORT=1, or ARGS=--budget, or ARGS="--plan <file>"
 	$(DEVKIT_PYTHON) -m devkit_lints.slice_check --base $(or $(BASE),HEAD) $(if $(REPORT),--report,) $(ARGS)
-
-acceptance: ## Acceptance rows and approvals: make acceptance APP=<app> STRICT=1
-	$(DEVKIT_PYTHON) -m devkit_worklog.acceptance --app $(APP) $(if $(STRICT),--strict,)
-
-verify: acceptance ## Requirement to test to status: make verify APP=<app> STRICT=1
-
-worklog: ## Work log: make worklog ARGS="status --app <app>"
-	$(DEVKIT_PYTHON) -m devkit_worklog $(ARGS)
-
-worklog-status: ## Work log state: make worklog-status APP=<app>
-	$(DEVKIT_PYTHON) -m devkit_worklog status --app $(APP)
-
-worklog-render: ## Write the work log page: make worklog-render APP=<app>
-	$(DEVKIT_PYTHON) -m devkit_worklog render --app $(APP)

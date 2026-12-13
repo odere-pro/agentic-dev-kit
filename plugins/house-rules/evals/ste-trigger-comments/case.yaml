@@ -3,7 +3,7 @@ name: ste-trigger-comments
 tags: [ste, holdout]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]

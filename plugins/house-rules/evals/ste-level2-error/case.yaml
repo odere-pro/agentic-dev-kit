@@ -3,7 +3,7 @@ name: ste-level2-error
 tags: [ste, holdout, level2]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 14
   allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]

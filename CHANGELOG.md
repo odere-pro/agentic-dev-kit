@@ -4,8 +4,17 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### Removed: work-log
+
+- The `work-log` plugin is removed from the marketplace and the repo. Git history keeps its code.
+- Its skill, its hooks, the make targets `worklog`, `acceptance`, `approve` and `verify`, and the `[worklog]` table of `devkit.toml` are gone.
+- house-rules: the key `[worklog] acceptance` is now `[evidence] acceptance`. The default is `{app}/spec/acceptance.yaml`. `test-intent` reads it.
+- house-rules: the evidence page no longer has the sections "Verify rows" and "Work log rows". `devkit_lints.evidence` has no `--app` option now.
+- team-build: the stop callback has the name `logAdd`. It runs the log command of the profile, as before.
+
 ### Evals, install path and manifests
 
+- Evals: each eval scaffold is a Python file `scaffold.py` now. The repo has no shell files. `skill_lint` checks this, and a test runs each scaffold.
 - Each skill has an eval case that grades its output, or is in the list `[skills] trigger_only` of `devkit.toml`. `skill_lint` checks this.
 - New eval cases check the commands, the output and the refusals of 9 skills. New negative and confusion cases for reg-check.
 - A grader that forbids a tool must name a tool that the case allows. A case that says "change no file" and allows Bash has a grader for a shell write.

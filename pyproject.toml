@@ -15,7 +15,6 @@ devkit-slice-check = "devkit_lints.slice_check:main"
 devkit-evidence = "devkit_lints.evidence:main"
 devkit-intent = "devkit_lints.intent:main"
 devkit-mutation = "devkit_lints.mutation:main"
-devkit-worklog = "devkit_worklog.__main__:main"
 devkit-tasks = "devkit_tasks.cli:main"
 
 [build-system]
@@ -29,7 +28,6 @@ packages = [
   "plugins/reg-check/src/devkit_regcheck",
   "plugins/house-rules/src/devkit_lints",
   "plugins/eval-kit/src/devkit_evals",
-  "plugins/work-log/src/devkit_worklog",
   "plugins/team-build/src/devkit_tasks",
 ]
 
@@ -52,6 +50,10 @@ dev = [
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+force-exclude = true
+
+[tool.ruff.format]
+exclude = ["plugins/*/evals/*/scaffold.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF", "C901", "BLE001"]
@@ -60,13 +62,14 @@ select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF", "C901", "BLE001"]
 max-complexity = 10
 
 [tool.ruff.lint.isort]
-known-first-party = ["devkit_config", "devkit_privacy", "devkit_regcheck", "devkit_lints", "devkit_evals", "devkit_worklog", "devkit_tasks", "hooklib", "hook_io", "hook_cases"]
+known-first-party = ["devkit_config", "devkit_privacy", "devkit_regcheck", "devkit_lints", "devkit_evals", "devkit_tasks", "hooklib", "hook_io", "hook_cases"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/test_*.py" = ["S101", "S105", "S106", "S603", "S607"]
 "**/*_test.py" = ["S101", "S603", "S607"]
 "plugins/**/scripts/**" = ["S603", "S607"]
 "plugins/**/src/**" = ["S603", "S607"]
+"plugins/*/evals/*/scaffold.py" = ["S603", "S607"]
 
 [tool.mypy]
 strict = true
@@ -78,26 +81,24 @@ mypy_path = [
   "plugins/reg-check/src",
   "plugins/house-rules/src",
   "plugins/eval-kit/src",
-  "plugins/work-log/src",
   "plugins/team-build/src",
 ]
-exclude = ["/evals/", "/fixtures/", "/mutants/", "^plugins/[^/]+/scripts/", "^plugins/(reg-check|house-rules|eval-kit|work-log)/src/devkit_(config|privacy)/"]
+exclude = ["/evals/", "/fixtures/", "/mutants/", "^plugins/[^/]+/scripts/", "^plugins/(reg-check|house-rules|eval-kit)/src/devkit_(config|privacy)/"]
 
 [[tool.mypy.overrides]]
-module = ["hooklib", "prompt_pii_guard", "pii_guard", "read_pii_guard", "output_pii_alert", "session_rules", "activity"]
+module = ["hooklib", "prompt_pii_guard", "pii_guard", "read_pii_guard", "output_pii_alert", "session_rules"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["plugins", "tests"]
 norecursedirs = [".*", "build", "dist", "venv", "node_modules", "__pycache__", "mutants", "evals"]
 python_files = ["test_*.py", "*_test.py"]
-addopts = "--strict-markers -m 'not claude' -p no:cacheprovider --import-mode=importlib --ignore=plugins/reg-check/src/devkit_config --ignore=plugins/reg-check/src/devkit_privacy --ignore=plugins/house-rules/src/devkit_config --ignore=plugins/house-rules/src/devkit_privacy --ignore=plugins/eval-kit/src/devkit_config --ignore=plugins/work-log/src/devkit_config --ignore=plugins/work-log/src/devkit_privacy"
+addopts = "--strict-markers -m 'not claude' -p no:cacheprovider --import-mode=importlib --ignore=plugins/reg-check/src/devkit_config --ignore=plugins/reg-check/src/devkit_privacy --ignore=plugins/house-rules/src/devkit_config --ignore=plugins/house-rules/src/devkit_privacy --ignore=plugins/eval-kit/src/devkit_config"
 pythonpath = [
   "plugins/pii-guard/src",
   "plugins/reg-check/src",
   "plugins/house-rules/src",
   "plugins/eval-kit/src",
-  "plugins/work-log/src",
   "plugins/team-build/src",
 ]
 markers = [
@@ -117,8 +118,6 @@ omit = [
   "plugins/house-rules/src/devkit_config/*",
   "plugins/house-rules/src/devkit_privacy/*",
   "plugins/eval-kit/src/devkit_config/*",
-  "plugins/work-log/src/devkit_config/*",
-  "plugins/work-log/src/devkit_privacy/*",
 ]
 patch = ["subprocess"]
 

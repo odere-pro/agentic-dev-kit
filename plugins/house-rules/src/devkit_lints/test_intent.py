@@ -160,9 +160,7 @@ def test_paths_come_from_devkit_toml(tmp_path: Path) -> None:
     root = tmp_path / "repo"
     build_app(root)
     (root / "app" / "spec" / "acceptance.yaml").rename(root / "accept.yaml")
-    (root / "devkit.toml").write_text(
-        '[worklog]\nacceptance = "accept.yaml"\n[evidence]\nintent = "pages/{app}-intent.md"\n'
-    )
+    (root / "devkit.toml").write_text('[evidence]\nacceptance = "accept.yaml"\nintent = "pages/{app}-intent.md"\n')
     assert intent.main(["--app", "app", "--root", str(root)]) == intent.EXIT_OK
     assert (root / "pages" / "app-intent.md").read_text(encoding="utf-8").count("\n## AB-M") == MUST_COUNT
 
@@ -175,6 +173,6 @@ def test_default_output_is_the_docs_page_of_the_app(tmp_path: Path) -> None:
 
 
 def test_wrong_config_type_exits_2_and_names_the_key(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    (tmp_path / "devkit.toml").write_text("[worklog]\nacceptance = 1\n")
+    (tmp_path / "devkit.toml").write_text("[evidence]\nacceptance = 1\n")
     assert intent.main(["--app", "app", "--root", str(tmp_path)]) == intent.EXIT_ERROR
-    assert "acceptance" in capsys.readouterr().err
+    assert "[evidence] acceptance" in capsys.readouterr().err

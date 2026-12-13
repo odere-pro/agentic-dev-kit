@@ -9,6 +9,7 @@ from pathlib import Path
 
 from devkit_config.yaml_subset import load as load_yaml
 from devkit_lints import resolve_root
+from devkit_lints.eval_scaffolds import check as check_scaffolds
 from devkit_lints.manifest_sync import check_manifests
 from devkit_lints.skill_evals import check as check_evals
 from devkit_lints.skill_forms import check_forms
@@ -167,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     root = resolve_root(args.root)
     problems = lint(root) + layout(root) + forms(root) + check_manifests(root) + check_evals(root, plugins(root))
+    problems += check_scaffolds(root, plugins(root))
     for p in problems:
         print(p)
     print(f"skill-lint: {len(problems)} problems in {len(plugins(root))} plugins")

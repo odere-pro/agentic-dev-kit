@@ -43,3 +43,7 @@ Option 1.
 - A copy adds about 2 000 lines for each plugin. The tests of a copy do not run, so the cost in run time is small.
 - Hook scripts still import only from their own plugin. This now holds for the shared packages as well.
 - A new plugin that imports a shared package fails `make lint-shared` until it holds a copy.
+
+## Note, 2026-12-13
+
+The `work-log` plugin was removed on 2026-12-13. Git history keeps its code. The text above stays as the record of the decision.

@@ -35,6 +35,8 @@ The run sends the prompts and the fixtures to OpenRouter. The fixtures are synth
 
 Each case is a folder in `plugins/house-rules/evals/`. A case has a prompt, a scaffold script, fixtures and graders.
 
+The scaffold script is `scaffold.py`. Its first line lets `bash` start it with `python3 -I`. The eval runner starts each scaffold with `bash`.
+
 ### Tuned set
 
 The skill text and the graders changed after each round because of these cases. Thus their pass rate is higher than the pass rate of a new request.

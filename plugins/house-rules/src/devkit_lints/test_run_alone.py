@@ -66,7 +66,7 @@ def _alone(plugin: str, tmp_path: Path) -> Path:
 
 
 def test_each_plugin_with_a_src_folder_is_found() -> None:
-    assert {"pii-guard", "reg-check", "house-rules", "eval-kit", "work-log"} <= set(WITH_SRC)
+    assert {"pii-guard", "reg-check", "house-rules", "eval-kit"} <= set(WITH_SRC)
 
 
 @pytest.mark.parametrize("plugin", WITH_SRC)

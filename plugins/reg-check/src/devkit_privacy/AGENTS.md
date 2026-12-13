@@ -26,6 +26,6 @@ PII must not reach the model. Each kind has a check, so a random code or digit r
 | `golden.py` | Writes the golden set `tests/fixtures/golden_pii.jsonl` with one seed. Each line has `text`, `kind` and `case`. A `none` line is a hard negative |
 | `names.txt` | First names for the name kind of the mask |
 
-- **Copies:** `pii-guard` holds the source. `reg-check`, `house-rules` and `work-log` hold a byte-equal copy of this folder in their own `src/`. Change the source, then copy the folder. `make lint-shared` fails when a copy differs.
+- **Copies:** `pii-guard` holds the source. `reg-check` and `house-rules` hold a byte-equal copy of this folder in their own `src/`. Change the source, then copy the folder. `make lint-shared` fails when a copy differs.
 - **Run:** `uv run pytest plugins/pii-guard/src/devkit_privacy`: runs the tests of this folder.
 - **Tests:** `test_*.py` next to the modules. Each file with PII-shaped text has `# pii-scan: synthetic` on line 1.

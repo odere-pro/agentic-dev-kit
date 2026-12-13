@@ -2,12 +2,11 @@
 
 ## Goal
 
-This repo is a public Claude Code marketplace. It ships seven plugins for work with AI coding agents and two agent teams:
+This repo is a public Claude Code marketplace. It ships six plugins for work with AI coding agents and two agent teams:
 
 - `pii-guard` stops personal data before it reaches the model.
 - `reg-check` checks code against declared regulations.
 - `house-rules` sets standing rules for work with AI and lints them. It also holds the slice check, the evidence page, test intent and mutation.
-- `work-log` keeps the AI work log and the approval of test intent.
 - `gateway-guard` blocks a model call that skips the gateway.
 - `eval-kit` runs evals on one model or one model chain.
 - `team-build` holds the delivery team, the role team and the solo default.
@@ -35,14 +34,14 @@ This repo is a public Claude Code marketplace. It ships seven plugins for work w
 - `make coverage-files`: 80% coverage or more for each plugin module, after `make test`.
 - `make check`: the gate before every commit.
 - `make skills-render`: rewrite the regulation skills from the rule registry.
-- `make slice-check`, `make evidence`, `make verify`: checks for one slice and one app.
+- `make slice-check`, `make evidence`, `make test-intent`: checks for one slice and one app.
 - `make tag`: tag each plugin at its manifest version.
 
 ## Map
 
 ```text
 .claude-plugin/   marketplace.json
-plugins/          pii-guard, reg-check, house-rules, work-log, gateway-guard, eval-kit, team-build
+plugins/          pii-guard, reg-check, house-rules, gateway-guard, eval-kit, team-build
                   (each: src or scripts, hooks, skills, evals)
 docs/adr/         architecture decisions
 devkit.toml       settings for this repo

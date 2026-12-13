@@ -26,9 +26,9 @@ function stopDecision(stop, approvals) {
   return { proceed: false, status: `waiting for owner: ${stop}`, approval: null }
 }
 
-async function passStop(stop, approvals, worklogAdd) {
+async function passStop(stop, approvals, logAdd) {
   const decision = stopDecision(stop, approvals)
-  if (decision.proceed) await worklogAdd(decision.approval)
+  if (decision.proceed) await logAdd(decision.approval)
   return decision
 }
 

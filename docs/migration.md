@@ -18,8 +18,8 @@ Phase H was the harness build. It added the gateway guard, the slice check, the 
 | regkit marketplace | skill | `ai-act` | `reg-check` `ai-act` | Rules now carry severity, why and fix |
 | regkit marketplace | skill | `ehds` | `reg-check` `ehds` | Rules now carry severity, why and fix |
 | regkit marketplace | skill | `nis2` | `reg-check` `nis2` | Rules now carry severity, why and fix |
-| regkit marketplace | skill | `work-log` | `work-log` `work-log` | Package `devkit_worklog`, settings in `[worklog]` |
-| regkit marketplace | hook | `activity` | `work-log` hook `activity` | Part of `work-log` |
+| regkit marketplace | skill | `work-log` | removed with the `work-log` plugin on 2026-12-13 | Git history keeps the code |
+| regkit marketplace | hook | `activity` | removed with the `work-log` plugin on 2026-12-13 | Git history keeps the code |
 | regkit marketplace | make target | `setup` | this Makefile `setup` | Same name |
 | regkit marketplace | make target | `fmt` | this Makefile `fmt` | Same name |
 | regkit marketplace | make target | `lint` | this Makefile `lint` | Same name |
@@ -53,7 +53,7 @@ Phase H was the harness build. It added the gateway guard, the slice check, the 
 | project `.claude` | hook | `command_guard.py` | `gateway-guard` hook `command_guard` | Host and key checks. The deny list of the project stays in the project |
 | project `.claude` | hook | `hooklib.py` | `pii-guard` `scripts/hooklib.py` |  |
 | project `.claude` | hook | `gateway_guard.py` | `gateway-guard` hook `gateway_guard` |  |
-| project `.claude` | hook | `approval_guard.py` | `work-log` hook `approval_guard` | Path comes from `[worklog] acceptance` |
+| project `.claude` | hook | `approval_guard.py` | removed with the `work-log` plugin on 2026-12-13 | Git history keeps the code |
 | project `.claude` | hook | `verdict_schema.py` | `house-rules` `reviewer` verdict, read by `evidence` | The evidence page reads the verdict file |
 | project `.claude` | hook test | `hooks_test.py` | moves with its hook | Stays with its hook |
 | project `.claude` | hook test | `harness_test.py` | moves with its hook | Moves with the hooks of run 2 |
@@ -61,7 +61,7 @@ Phase H was the harness build. It added the gateway guard, the slice check, the 
 | project `.claude` | hook test | `feature_folders_test.py` | moves with its hook | Moves with the hooks of run 2 |
 | project `.claude` | hook test | `command_guard_test.py` | moves with its hook | Stays with its hook |
 | project `.claude` | hook test | `gateway_guard_test.py` | `gateway-guard` `scripts/gateway_guard_test.py` |  |
-| project `.claude` | hook test | `approval_guard_test.py` | `work-log` `scripts/approval_guard_test.py` |  |
+| project `.claude` | hook test | `approval_guard_test.py` | removed with the `work-log` plugin on 2026-12-13 | Git history keeps the code |
 | project `.claude` | hook test | `verdict_schema_test.py` | moves with its hook | Moves with the verdict check |
 | project `.claude` | rule | `python.md` | stays in the project | The rule names paths of that project |
 | project `.claude` | rule | `subtly-wrong.md` | stays in the project | The rule names paths of that project |
@@ -107,11 +107,11 @@ Phase H was the harness build. It added the gateway guard, the slice check, the 
 | project `.claude` | make target | `eval-freeze` | stays in the project | It names apps, data or the clock of that project |
 | project `.claude` | make target | `skills-lint` | this Makefile `skills-lint` | Same use |
 | project `.claude` | make target | `eval-skills` | this Makefile `eval-plugin` | Same use |
-| project `.claude` | make target | `worklog-*` | this Makefile `worklog` | `make worklog ARGS="..."` |
+| project `.claude` | make target | `worklog-*` | removed with the `work-log` plugin on 2026-12-13 | Git history keeps the code |
 | project `.claude` | make target | `ai-inventory` | this Makefile `ai-inventory` | Tool in `reg-check` |
 | project `.claude` | make target | `slice-check` | this Makefile `slice-check` | Tool in `house-rules` |
-| project `.claude` | make target | `verify` | this Makefile `verify` | Tool in `work-log` (`acceptance`) |
-| project `.claude` | make target | `approve` | this Makefile `approve` | Tool in `work-log` |
+| project `.claude` | make target | `verify` | removed with the `work-log` plugin on 2026-12-13 | `make test-intent` reads the acceptance file |
+| project `.claude` | make target | `approve` | removed with the `work-log` plugin on 2026-12-13 | Git history keeps the code |
 | project `.claude` | make target | `evidence` | this Makefile `evidence` | Tool in `house-rules` |
 | project `.claude` | make target | `mutate` | this Makefile `mutate` and `mutation` | `mutation APP=<app>` scores one app |
 | project `.claude` | make target | `test-intent` | this Makefile `test-intent` | Tool in `house-rules` |

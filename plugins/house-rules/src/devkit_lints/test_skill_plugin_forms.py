@@ -41,7 +41,7 @@ CASES = _cases()
 
 
 def test_the_plugin_form_is_found_in_skills_of_several_plugins() -> None:
-    assert {"house-rules", "reg-check", "work-log", "eval-kit", "team-build", "pii-guard"} <= {p for p, _ in CASES}
+    assert {"house-rules", "reg-check", "eval-kit", "team-build", "pii-guard"} <= {p for p, _ in CASES}
 
 
 @pytest.mark.parametrize(("plugin", "module"), CASES)

@@ -3,7 +3,7 @@ name: slice-plan-large-feature
 tags: [skill, workflow]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 20
   allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]

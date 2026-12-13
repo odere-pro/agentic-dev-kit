@@ -27,6 +27,7 @@ A rule that code checks does not drift. A prompt can only ask. The STE modules u
 | `commit_lint.py` | The shape of commit messages: header, types, scope, subject words, line 2, trailers, PII and home paths, and the email of each commit in a range. Settings: `[commit]` |
 | `skill_lint.py` | Skills, agents and eval cases are consistent. Each `make <target>` that a skill names exists |
 | `skill_evals.py` | Each skill has at least one behaviour eval case: a case without the tag `trigger` that has a grader which loads the skill, and no `max: 0` on that grader. `[skills] trigger_only` in `devkit.toml` lists the skills that are exempt. `skill_lint` runs it |
+| `eval_scaffolds.py` | No shell file in a plugin. The `context.scaffold_script` of each eval case is a `.py` file in the case folder, and its line 1 is the launcher line. The runner starts the script with `bash`. The launcher line then starts `python3 -I`. `skill_lint` runs it |
 | `skill_layout.py` | Each skill folder has a `README.md` with 5 fixed headings, a `references` folder and an `examples` folder. The `Code` table of the README names files that exist, and it lists each module that a command in `SKILL.md` names. `skill_lint` runs it |
 | `skill_forms.py` | A `SKILL.md` that names a `python -m devkit_*` or `uv run devkit-*` command of its own plugin also names the plugin form `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m`, and its `allowed-tools` permits it. A command of another plugin needs the words "if the plugin `<name>` is installed". `skill_lint` runs it |
 | `manifest_sync.py` | `version` and `description` in `marketplace.json` equal those in each `plugin.json`. `skill_lint` runs it |
@@ -45,4 +46,4 @@ A rule that code checks does not drift. A prompt can only ask. The STE modules u
 | `settings.py` | Typed reads of `devkit.toml` tables. A wrong type names its key and exits 2 |
 
 - **Run:** `uv run pytest plugins/house-rules`: runs the tests of this folder.
-- **Tests:** `test_*.py` next to the modules. Each test has a requirement id. `test_devkit_mk.py` checks that `docs/devkit.mk` holds each `make` target that a skill names. `test_skill_plugin_forms.py` runs each plugin-form module with `--help` from a copy of its plugin.
+- **Tests:** `test_*.py` next to the modules. Each test has a requirement id. `test_devkit_mk.py` checks that `docs/devkit.mk` holds each `make` target that a skill names. `test_skill_plugin_forms.py` runs each plugin-form module with `--help` from a copy of its plugin. `test_eval_scaffold_runs.py` runs each eval scaffold with `bash` in an empty folder and a minimal environment. It compares the files and the git state with `eval_scaffold_trees.json`. A copied fixture file counts as `fixture`. Another file counts as its hash.

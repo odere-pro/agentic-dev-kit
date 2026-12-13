@@ -3,7 +3,7 @@ name: dataset-behaviour
 tags: [behaviour, output, workflow]
 runs: 3
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 24
   allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

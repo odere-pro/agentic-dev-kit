@@ -1,6 +1,6 @@
 # agentic-dev-kit
 
-A Claude Code marketplace with seven plugins for work with AI coding agents and two agent teams. Add the marketplace, then install the plugins you need.
+A Claude Code marketplace with six plugins for work with AI coding agents and two agent teams. Add the marketplace, then install the plugins you need.
 
 ## Plugins
 
@@ -9,7 +9,6 @@ A Claude Code marketplace with seven plugins for work with AI coding agents and 
 | `pii-guard` | Four hooks stop personal data before the model sees it. A scan reports counts and places, never values. Skill: `check-privacy`. |
 | `reg-check` | 12 regulation documents, each a skill with a code checker. A router picks the documents. Model chains and an AI inventory. Skills: `reg-router`, `compliance-review`, `reg-review`. Agent: `compliance-officer`. |
 | `house-rules` | Standing rules at session start, and lints for code, tests and Markdown. A slice check, an evidence page, test intent and mutation. Skills: `ste`, `build-step`, `slice-plan`, `verify`. Agents: `reviewer`, `tester`. |
-| `work-log` | An AI work log and hours from session activity, traced to requirement ids. A person approves test intent. A hook guards the approval file. Skill: `work-log`. |
 | `gateway-guard` | Two hooks block a model call that skips the gateway: provider imports, HTTP clients and hosts off the allowlist. |
 | `eval-kit` | Runs an eval set against one model or one model chain. Writes counts, intervals and every miss. Skills: `dataset`, `eval-run`. |
 | `team-build` | Two teams and a solo default. Skill: `team-run` works a task file until no task is open. |
@@ -32,13 +31,12 @@ claude plugin marketplace add odere-pro/agentic-dev-kit
 claude plugin install pii-guard@agentic-dev-kit --scope project
 claude plugin install reg-check@agentic-dev-kit --scope project
 claude plugin install house-rules@agentic-dev-kit --scope project
-claude plugin install work-log@agentic-dev-kit --scope project
 claude plugin install gateway-guard@agentic-dev-kit --scope project
 claude plugin install eval-kit@agentic-dev-kit --scope project
 claude plugin install team-build@agentic-dev-kit --scope project
 ```
 
-`reg-check` needs `pii-guard`. `house-rules` evidence uses `work-log` when you install it. The plugin code uses the Python standard library only. It runs from the plugin folder with `python3` 3.11 or later and needs no install. Run `uv sync` only for work on this repository.
+`reg-check` needs `pii-guard`. The plugin code uses the Python standard library only. It runs from the plugin folder with `python3` 3.11 or later and needs no install. Run `uv sync` only for work on this repository.
 
 A project that uses the kit has no Makefile for the optional make targets that the skills name. Add the file `docs/devkit.mk` with an `include` line in the project Makefile. It holds one target for each of them.
 
@@ -75,13 +73,13 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[regcheck]` | `lock_file`, `output_schema`, `hazards` | empty | Files and rows for the device-standard rules |
 | `[regcheck]` | `loader_paths`, `ai_inventory`, `gateway_call` | `[]`, `docs/ai-inventory.md`, `gateway.run` | Import paths of the models loader, the AI inventory file and the gateway call name |
 | `[imports]` | `provider_pattern`, `models_allowlist`, `http_client_pattern`, `http_call_pattern`, `http_client_exempt_paths` | common SDKs and clients | Patterns of the gateway guard |
-| `[worklog]` | `log`, `activity`, `out`, `acceptance`, `ref_pattern`, `must_marker`, `blocks`, `budget_min` | see `plugins/work-log/README.md` | Paths and ID shapes of the work log and the acceptance file |
 | `[slice]` | `lines`, `ids` | `300`, `1` | Production lines and requirement IDs that one slice can hold |
 | `[verify]` | `python`, `test`, `markdown`, `skill`, `data`, `full` | make targets of this kit | Commands that `verify` runs for each kind of changed file. `full` is the full gate |
 | `[evidence]` | `page`, `verdict`, `red_green`, `intent` | `out/evidence.md`, ... | Output paths of the evidence page |
+| `[evidence]` | `acceptance` | `{app}/spec/acceptance.yaml` | The acceptance file that `test-intent` reads. `{app}` is the app folder |
 | `[mutation]` | `threshold`, `target`, `report`, `stage`, `stage_files` | `80`, `90`, ... | Mutation score that fails, and the score you aim for |
 
-An unknown key in `[regcheck]` or `[worklog]` gives an error. The kit reads `devkit.toml` only.
+An unknown key in `[regcheck]` gives an error. The kit reads `devkit.toml` only.
 
 ## Severity model
 
@@ -126,12 +124,9 @@ A chain is an ordered list of models in `models.yaml`, under `roles.<role>.chain
 | `make red-green ARGS="--req <ID>"` | The red and green lines of one requirement from the test record |
 | `make ste-suggest FILE=<file>`, `make ste-amend-check` | The profile and vocabularies of a file, and the checks before an amend |
 | `make privacy-check` | The 4 privacy checks in one table of counts |
-| `make evidence BASE=HEAD APP=<app>` | Evidence page for a change |
+| `make evidence BASE=HEAD` | Evidence page for a change |
 | `make test-intent APP=<app>` | Test intent page of one app |
 | `make mutate`, `make mutation APP=<app>` | Mutation score of the privacy package, and of one app. Both are slow |
-| `make verify APP=<app>`, `make acceptance APP=<app> STRICT=1` | Requirement to test to status. `STRICT` fails on an unapproved Must |
-| `make approve APP=<app> ROLE=<role>` | A person approves test intent |
-| `make worklog ARGS="status --app <app>"` | Work log commands |
 | `make ai-inventory WRITE=1` | List the AI use of the repo |
 | `make eval`, `make eval-chain` | Run an eval on one model or one chain. These calls cost tokens. `eval-pair` is the old name |
 | `make eval-ste` | Run the evals of the `ste` skill through OpenRouter. These calls cost tokens. The record is in [ste-evals.md](plugins/house-rules/docs/ste-evals.md) |

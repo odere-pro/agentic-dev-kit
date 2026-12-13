@@ -3,7 +3,7 @@ name: build-step-comments
 tags: [workflow, comments]
 runs: 1
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 25
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]

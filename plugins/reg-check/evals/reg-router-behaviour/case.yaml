@@ -3,7 +3,7 @@ name: reg-router-behaviour
 tags: [behaviour, output, regulation]
 runs: 3
 context:
-  scaffold_script: scaffold.sh
+  scaffold_script: scaffold.py
 execution:
   max_turns: 14
   allowed_tools: [Read, Glob, Grep, Skill, Bash]

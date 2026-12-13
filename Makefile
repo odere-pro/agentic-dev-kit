@@ -7,7 +7,7 @@ TEST_BUDGET ?= 30
 
 .PHONY: help setup fmt lint type test lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general lint-imports lint-shared coverage-files skills-lint pii-scan privacy-check secrets validate \
         skills-render check eval-plugin tag mutate mutation route ste-check ste-commits ste-suggest ste-amend-check eval-ste test-workflows eval eval-chain eval-pair \
-        type-hooks commit-lint verify-changed red-green slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory check-summary eval-record
+        type-hooks commit-lint verify-changed red-green slice-check slice-report evidence test-intent ai-inventory check-summary eval-record
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -26,7 +26,7 @@ lint: ## ruff check and format check
 type: type-hooks ## mypy strict
 	$(UV) mypy
 
-HOOK_PATH := $(CURDIR)/plugins/pii-guard/src:$(CURDIR)/plugins/reg-check/src:$(CURDIR)/plugins/house-rules/src:$(CURDIR)/plugins/eval-kit/src:$(CURDIR)/plugins/work-log/src
+HOOK_PATH := $(CURDIR)/plugins/pii-guard/src:$(CURDIR)/plugins/reg-check/src:$(CURDIR)/plugins/house-rules/src:$(CURDIR)/plugins/eval-kit/src
 
 type-hooks: ## mypy strict, once per plugin scripts folder (each has its own hooklib)
 	@for d in plugins/*/scripts; do \
@@ -92,25 +92,14 @@ slice-check: ## Slice size check: make slice-check BASE=HEAD REPORT=1, or ARGS=-
 slice-report: ## Slice check in report mode (the gate prints the size, never fails): used by check
 	@$(UV) python -m devkit_lints.slice_check --base HEAD --report | tail -1
 
-evidence: ## Evidence page for a change: make evidence BASE=HEAD APP=<app>
-	$(UV) python -m devkit_lints.evidence --base $(or $(BASE),HEAD) $(if $(APP),--app $(APP),)
+evidence: ## Evidence page for a change: make evidence BASE=HEAD
+	$(UV) python -m devkit_lints.evidence --base $(or $(BASE),HEAD)
 
 test-intent: ## Test intent page for one app: make test-intent APP=<app>
 	$(UV) python -m devkit_lints.intent --app $(APP)
 
 mutation: ## Mutation score of one app: make mutation APP=<app> (slow, not in check)
 	$(UV) python -m devkit_lints.mutation --app $(APP)
-
-verify: acceptance ## Requirement to test to status: make verify APP=<app> STRICT=1
-
-acceptance: ## Acceptance rows and approvals: make acceptance APP=<app> STRICT=1
-	$(UV) python -m devkit_worklog.acceptance --app $(APP) $(if $(STRICT),--strict,)
-
-approve: ## A person approves test intent: make approve APP=<app> ROLE=<role> ALL=1
-	$(UV) python -m devkit_worklog.approve --app $(APP) $(if $(ROLE),--role $(ROLE),) $(if $(ALL),--all,)
-
-worklog: ## Work log: make worklog ARGS="status --app <app>"
-	$(UV) devkit-worklog $(ARGS)
 
 ai-inventory: ## AI inventory of the repo: make ai-inventory WRITE=1
 	$(UV) python -m devkit_regcheck.ai_inventory $(if $(WRITE),--write,)
