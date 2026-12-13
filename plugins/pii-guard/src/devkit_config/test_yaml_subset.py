@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from devkit_config.yaml_subset import MAX_BYTES, YamlError, dump, load
+from devkit_config.yaml_dump import dump
+from devkit_config.yaml_subset import MAX_BYTES, YamlError, load
 
 REPO = Path(__file__).resolve().parents[4]
 

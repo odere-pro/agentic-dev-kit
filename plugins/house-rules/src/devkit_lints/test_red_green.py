@@ -6,6 +6,7 @@ import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -127,3 +128,57 @@ def test_help_entry_prints_usage() -> None:
     )
     assert done.returncode == 0
     assert "-p devkit_lints.red_green" in done.stdout
+
+
+class FakeOutcome:
+    def __init__(self, report: object) -> None:
+        self.report = report
+
+    def get_result(self) -> object:
+        return self.report
+
+
+def _report(when: str, outcome: str, props: list[tuple[str, object]] | None = None) -> SimpleNamespace:
+    return SimpleNamespace(
+        when=when,
+        failed=outcome == "failed",
+        passed=outcome == "passed",
+        nodeid=TEST_ID,
+        user_properties=props if props is not None else [],
+    )
+
+
+def test_the_plugin_records_the_req_mark_and_the_result_in_process(tmp_path: Path) -> None:
+    recorder = Recorder(tmp_path / "rg.jsonl", StepClock())
+    plugin = red_green.RedGreenPlugin(recorder)
+    report = _report("call", "passed")
+    item = SimpleNamespace(iter_markers=lambda name: [SimpleNamespace(args=(REQ_ID,))])
+    wrapper = plugin.pytest_runtest_makereport(item)  # type: ignore[arg-type]
+    next(wrapper)
+    with pytest.raises(StopIteration):
+        wrapper.send(FakeOutcome(report))  # type: ignore[arg-type]
+    assert report.user_properties == [("req", REQ_ID)]
+    plugin.pytest_runtest_logreport(_report("setup", "passed"))  # type: ignore[arg-type]
+    plugin.pytest_runtest_logreport(report)  # type: ignore[arg-type]
+    plugin.pytest_sessionfinish(SimpleNamespace(config=SimpleNamespace(workerinput={})))  # type: ignore[arg-type]
+    assert not (tmp_path / "rg.jsonl").exists()
+    plugin.pytest_sessionfinish(SimpleNamespace(config=SimpleNamespace()))  # type: ignore[arg-type]
+    (record,) = load(tmp_path / "rg.jsonl").values()
+    assert (record.req, record.after) == (REQ_ID, PASSED)
+
+
+def test_configure_registers_the_plugin_or_stops_on_a_bad_setting(tmp_path: Path) -> None:
+    registered: list[str] = []
+    manager = SimpleNamespace(register=lambda plugin, name: registered.append(name))
+    config = SimpleNamespace(rootpath=tmp_path, pluginmanager=manager)
+    red_green.pytest_configure(config)  # type: ignore[arg-type]
+    assert registered == ["red-green-record"]
+    (tmp_path / "devkit.toml").write_text("[evidence]\nred_green = 4\n")
+    with pytest.raises(pytest.UsageError, match="red_green"):
+        red_green.pytest_configure(config)  # type: ignore[arg-type]
+
+
+def test_the_entry_point_returns_zero_and_the_clock_is_utc() -> None:
+    assert red_green.main([]) == 0
+    assert red_green.utc_now().tzinfo is UTC
+    assert red_green.result_of(_report("call", "failed")) == FAILED  # type: ignore[arg-type]
