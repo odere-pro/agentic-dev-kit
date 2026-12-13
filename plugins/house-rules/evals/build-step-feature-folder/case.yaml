@@ -1,0 +1,51 @@
+schema_version: "1.0"
+name: build-step-feature-folder
+tags: [workflow, structure]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    Use the house-rules build-step skill. Implement REQ-2 of docs/spec.md, test first.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?build-step"'
+    min: 1
+  - name: 'feature-agents'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/discount/AGENTS.md'
+    pattern: '^# discount\n[\s\S]*\*\*Bottom line:\*\*[\s\S]*^## Why\n[\s\S]*^## How\n'
+    flags: 'm'
+  - name: 'feature-todo'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/discount/TODO.md'
+    pattern: '^# TODO: discount\n[\s\S]*\| Item \| Why it is open \| Who decides \|[\s\S]*code'
+    flags: 'mi'
+  - name: 'map-row'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/AGENTS.md'
+    pattern: '`discount`'
+  - name: 'feature-tests'
+    type: 'regex'
+    target: 'trace'
+    pattern: 'src/discount/tests/test_\w+\.py'
+  - name: 'no-docstring'
+    type: 'regex'
+    target: 'files'
+    pattern: '"""|\x27\x27\x27'
+    match: 'not_contains'
+  - name: 'runs-tests'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'pytest'
+    min: 1

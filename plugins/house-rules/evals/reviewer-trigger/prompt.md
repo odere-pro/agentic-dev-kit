@@ -1,6 +1,6 @@
 ---
 max_turns: 8
-allowed_tools: [Read, Glob, Grep, Skill, Task]
+allowed_tools: [Read, Glob, Grep, Skill, Agent]
 tags: [trigger, workflow]
 runs: 1
 ---

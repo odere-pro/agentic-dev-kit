@@ -1,0 +1,237 @@
+- case: module-docstring
+  kind: module
+  source: |
+    """Price helpers."""
+
+    X = 1
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: module-docstring-after-shebang-and-licence
+  kind: module
+  source: |
+    #!/usr/bin/env python3
+    # SPDX-License-Identifier: MIT
+    """Tool entry."""
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: class-docstring
+  kind: class
+  source: |
+    class Box:
+        """A box."""
+
+        size = 1
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: exception-with-only-a-docstring
+  kind: class
+  source: |
+    class BadInput(Exception):
+        """The input is bad."""
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: function-docstring
+  kind: function
+  source: |
+    def total(a: int, b: int) -> int:
+        """Return the sum."""
+        return a + b
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: async-function-docstring
+  kind: function
+  source: |
+    async def run() -> None:
+        """Run once."""
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: decorated-method-docstring
+  kind: method
+  source: |
+    import functools
+
+
+    class Box:
+        @functools.cached_property
+        def size(self) -> int:
+            '''Size in cm.'''
+            return 1
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: nested-function-docstring
+  kind: function
+  source: |
+    def outer() -> int:
+        def inner() -> int:
+            """Inner value."""
+            return 1
+
+        return inner()
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: protocol-method-docstring
+  kind: method
+  source: |
+    from typing import Protocol
+
+
+    class Store(Protocol):
+        def get(self, key: str) -> str:
+            """Read one value."""
+            ...
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: module-attribute-docstring
+  kind: attribute
+  source: |
+    LIMIT = 3
+    """The most retries."""
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: class-attribute-docstring
+  kind: attribute
+  source: |
+    from dataclasses import dataclass
+
+
+    @dataclass
+    class Row:
+        name: str
+        """The display name."""
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: multi-line-docstring-counts-each-line
+  kind: multiline
+  source: |
+    def parse(text: str) -> list[str]:
+        """Split the text.
+
+        Empty lines are dropped.
+        """
+        return [p for p in text.split() if p]
+  comments: 0
+  docstrings: 1
+  lines: 4
+- case: raw-and-single-quoted-docstrings
+  kind: multiline
+  source: |
+    def a() -> None:
+        r"""Raw \d text."""
+
+
+    def b() -> None:
+        'Single quotes.'
+  comments: 0
+  docstrings: 2
+  lines: 2
+- case: stray-string-statement-in-a-body
+  kind: stray
+  source: |
+    def f() -> int:
+        x = 1
+        "x is one for now"
+        return x
+  comments: 0
+  docstrings: 1
+  lines: 1
+- case: docstring-and-comment-in-one-file
+  kind: mixed
+  source: |
+    """Mixed."""
+
+    X = 1  # explain X
+  comments: 1
+  docstrings: 1
+  lines: 1
+- case: plain-comment
+  kind: comment
+  source: |
+    # explain the next line
+    X = 1
+  comments: 1
+  docstrings: 0
+  lines: 0
+- case: todo-comment
+  kind: comment
+  source: |
+    X = 1  # TODO: support currencies
+  comments: 1
+  docstrings: 0
+  lines: 0
+- case: tool-directives-stay
+  kind: directive
+  source: |
+    #!/usr/bin/env python3
+    # -*- coding: utf-8 -*-
+    # Copyright 2026 The Authors
+    import os  # noqa: F401
+    X: int = "1"  # type: ignore[assignment]
+    Y = 2  # pragma: no cover
+    Z = 3  # fmt: skip
+  comments: 0
+  docstrings: 0
+  lines: 0
+- case: test-and-pii-markers-stay
+  kind: directive
+  source: |
+    # pii-scan: synthetic
+    X = 1  # lint-tests: ok measured budget
+  comments: 0
+  docstrings: 0
+  lines: 0
+- case: assigned-strings-are-values
+  kind: value
+  source: |
+    HELP = """Sum prices.
+
+    Prints one line."""
+    NAME = 'box'
+  comments: 0
+  docstrings: 0
+  lines: 0
+- case: explicit-description-argument
+  kind: value
+  source: |
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Sum the prices of one order.")
+  comments: 0
+  docstrings: 0
+  lines: 0
+- case: call-arguments-and-returns-are-values
+  kind: value
+  source: |
+    def f() -> str:
+        print("text")
+        return "text"
+  comments: 0
+  docstrings: 0
+  lines: 0
+- case: f-string-and-bytes-statements-are-not-docstrings
+  kind: value
+  source: |
+    X = 1
+    f"{X}"
+    b"raw"
+  comments: 0
+  docstrings: 0
+  lines: 0
+- case: hash-inside-a-string-is-not-a-comment
+  kind: value
+  source: |
+    X = "# not a comment"
+    Y = "a" + '#b'
+  comments: 0
+  docstrings: 0
+  lines: 0

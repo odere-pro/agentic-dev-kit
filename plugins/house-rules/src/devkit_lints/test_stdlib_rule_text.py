@@ -15,7 +15,7 @@ def _text(rel: str) -> str:
 
 def test_the_working_rule_has_the_stdlib_section_with_its_scope_reason_and_check() -> None:
     text = _text("house-rules/rules/working.md")
-    section = text.split("## 6. Plugin and hook code", 1)[1]
+    section = text.split("## 7. Plugin and hook code", 1)[1]
     for words in (
         "standard library only",
         "do not apply to the app code",

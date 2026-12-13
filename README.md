@@ -57,6 +57,9 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[commit]` | `forbid_trailers`, `identity_email` | `[]`, empty | Trailer keys that a message must not have (`*` for all), and the email of every commit in a range |
 | `[lints]` | `max_module_lines`, `max_complexity`, `size_tests` | `300`, `10`, `false` | Limits of `lint_size`, and whether test modules count |
 | `[lints]` | `code_comments` | `ban` | `ban` makes each comment and each docstring a `lint_code` finding. `allow` turns `lint_code` off |
+| `[structure]` | `roots` | `["src"]` | Glob patterns of the feature roots. Each folder directly under a root is a feature folder |
+| `[structure]` | `fixed` | `[]` | Folders that need an `AGENTS.md`, such as `"."`, `docs` or `scripts` |
+| `[structure]` | `tests` | `folder` | Where the tests of a feature sit: `folder` (`<feature>/tests/test_*.py`), `beside` (any `test_*.py` in the feature) or `off` |
 | `[lints]` | `link_checks` | `links`, `fences`, `commands`, `paths` | Checks that `lint_links` runs on each Markdown file |
 | `[privacy]` | `allowed_dirs` | `data/synthetic`, `tests/fixtures` | Folders where PII-shaped text is allowed |
 | `[privacy]` | `allowed_paths` | `[]` | Glob patterns of project paths where PII-shaped text is allowed, such as `uv.lock` or `tests/cassettes/*`. A `*` also matches `/` |

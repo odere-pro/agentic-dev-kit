@@ -22,13 +22,16 @@ __all__ = ["MAX_BYTES", "MAX_GATHER_LINES", "MAX_NODES", "YamlError", "dump", "l
 MAX_BYTES = 2_000_000
 MAX_NODES = 200_000
 MAX_GATHER_LINES = 500
+AMBIGUOUS_MODES = frozenset({"refuse", "text"})
 QUOTES = ('"', "'")
 CHOMP = {"": "clip", "-": "strip", "+": "keep"}
 FLOW_OPEN = frozenset("[{,:")
 DOC_MARKS = frozenset({"---", "..."})
 
 
-def load(text: str, *, source: str = "<yaml>") -> Any:
+def load(text: str, *, source: str = "<yaml>", ambiguous: str = "refuse") -> Any:
+    if ambiguous not in AMBIGUOUS_MODES:
+        raise ValueError(f"ambiguous must be one of {sorted(AMBIGUOUS_MODES)}")
     if len(text) > MAX_BYTES:
         raise YamlError(f"{source}: the file is larger than {MAX_BYTES} bytes")
     try:
@@ -37,7 +40,7 @@ def load(text: str, *, source: str = "<yaml>") -> Any:
         raise YamlError(f"{source}: the text is not valid Unicode") from None
     if size > MAX_BYTES:
         raise YamlError(f"{source}: the file is larger than {MAX_BYTES} bytes")
-    parser = _Block(text)
+    parser = _Block(text, as_text=ambiguous == "text")
     try:
         return parser.document()
     except YamlError as exc:
@@ -102,7 +105,8 @@ def cut_flow_comment(line: str) -> str:
 
 
 class _Block:
-    def __init__(self, text: str) -> None:
+    def __init__(self, text: str, *, as_text: bool = False) -> None:
+        self.as_text = as_text
         lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
         self.final_break = len(lines) > 1 and lines[-1] == ""
         self.lines = lines[:-1] if self.final_break else lines
@@ -216,7 +220,7 @@ class _Block:
         return self._plain(rest, parent)
 
     def _flow(self, text: str) -> object:
-        flow = Flow(text, MAX_NODES, self.nodes)
+        flow = Flow(text, MAX_NODES, self.nodes, as_text=self.as_text)
         value = flow.parse()
         self.nodes += flow.count
         return value
@@ -261,7 +265,7 @@ class _Block:
             blank = 0
             self.pos += 1
         check_plain(text)
-        return resolve(text)
+        return resolve(text, as_text=self.as_text)
 
     def _block_scalar(self, header: str, parent: int) -> str:
         flags = strip_comment(header)[1:].strip()

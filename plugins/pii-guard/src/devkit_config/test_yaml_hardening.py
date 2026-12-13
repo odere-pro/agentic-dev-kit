@@ -63,3 +63,12 @@ def test_dump_quotes_yaml_line_breaks(char: str) -> None:
     text = dump({"a": f"x{char}y"})
     assert '"' in text
     assert load(text) == {"a": f"x{char}y"}
+
+
+def test_ambiguous_plain_values_come_back_as_text_only_when_asked() -> None:
+    text = "timestamp: 2026-12-12T10:00:00Z\ntags: [a, 07]\nport: 0x1F\n"
+    with pytest.raises(YamlError, match="put it in quotes"):
+        load(text)
+    assert load(text, ambiguous="text") == {"timestamp": "2026-12-12T10:00:00Z", "tags": ["a", "07"], "port": "0x1F"}
+    with pytest.raises(ValueError, match="ambiguous must be"):
+        load(text, ambiguous="date")

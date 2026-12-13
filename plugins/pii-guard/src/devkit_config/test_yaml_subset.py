@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime
 import math
 import random
 from pathlib import Path
@@ -109,7 +110,7 @@ def test_deep_nesting_and_large_input_are_refused() -> None:
 def _repo_documents() -> list[tuple[str, str]]:
     found: list[tuple[str, str]] = []
     for path in sorted((REPO / "plugins").rglob("*")):
-        if not path.is_file() or {"out", ".venv", "__pycache__"} & set(path.parts):
+        if not path.is_file() or {"out", ".venv", "__pycache__"} & set(path.parts) or path.name.startswith("golden_"):
             continue
         text = path.read_text(encoding="utf-8") if path.suffix in {".yaml", ".yml", ".md"} else ""
         if path.suffix in {".yaml", ".yml"}:
@@ -125,7 +126,31 @@ def test_load_equals_safe_load_on_every_yaml_text_of_the_repo() -> None:
     docs = _repo_documents()
     assert len(docs) > 100
     for name, text in docs:
-        assert load(text, source=name) == yaml.safe_load(text), name
+        want = yaml.safe_load(text)
+        if _has_date(want):
+            with pytest.raises(YamlError, match="put it in quotes"):
+                load(text, source=name)
+            assert load(text, source=name, ambiguous="text") == _dates_as_text(want, text), name
+        else:
+            assert load(text, source=name) == want, name
+
+
+def _has_date(value: object) -> bool:
+    if isinstance(value, dict):
+        return any(_has_date(v) for v in value.values())
+    if isinstance(value, list):
+        return any(_has_date(v) for v in value)
+    return isinstance(value, datetime.date)
+
+
+def _dates_as_text(value: object, text: str) -> object:
+    if isinstance(value, dict):
+        return {k: _dates_as_text(v, text) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_dates_as_text(v, text) for v in value]
+    if isinstance(value, datetime.date):
+        return next(word for word in text.split() if word[:10] == value.isoformat()[:10])
+    return value
 
 
 def _random_value(rng: random.Random, depth: int) -> object:

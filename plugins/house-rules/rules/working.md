@@ -51,7 +51,15 @@ Use the most deterministic tool that can do the job. Ask in this order:
 - Change only the comments in the files of the task. Do not clean other files.
 - For Python, `python -m devkit_lints.lint_code` is the check. For other languages, the reviewer checks the diff.
 
-## 6. Plugin and hook code: standard library only, each module tested
+## 6. Feature folders
+
+- Put each feature in its own folder under a feature root, such as `src/<feature>/`, with its tests.
+- A new feature folder gets its `AGENTS.md` and its `TODO.md` in the same change. A fact goes to `AGENTS.md` and an open item goes to `TODO.md`, not into code.
+- `AGENTS.md` has front matter (`description`, `tags`, `timestamp`), `# <folder>`, a `**Bottom line:**` line, `## Why` and `## How`.
+- `TODO.md` has front matter, `# TODO: <folder>`, the line `**Bottom line:** N open items. Remove an item when it is done.` and the table `| Item | Why it is open | Who decides |`. N is the count of rows.
+- `python -m devkit_lints.lint_structure` is the check. `devkit.toml [structure]` names the feature roots.
+
+## 7. Plugin and hook code: standard library only, each module tested
 
 These rules apply to the code of a Claude Code plugin and to its hooks. They do not apply to the app code of a project.
 

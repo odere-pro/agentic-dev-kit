@@ -1,0 +1,354 @@
+docs:
+  src_agents: &src_agents |
+    ---
+    description: "Feature map."
+    tags: [agents, src]
+    timestamp: 2026-12-12T10:00:00Z
+    ---
+
+    # src
+
+    **Bottom line:** one package per feature.
+
+    ## Why
+
+    Small folders.
+
+    ## How
+
+    | Feature | What it does |
+    |---|---|
+    | `merge` | One finding per element |
+  merge_agents: &merge_agents |
+    ---
+    description: "Merge step."
+    tags: [agents, merge]
+    timestamp: 2026-12-12T10:00:00Z
+    ---
+
+    # merge
+
+    **Bottom line:** one finding per element.
+
+    ## Why
+
+    One rule settles each case.
+
+    ## How
+
+    Steps.
+  merge_todo_none: &merge_todo_none |
+    ---
+    description: "Open items of merge."
+    tags: [todo, merge]
+    timestamp: 2026-12-12T10:00:00Z
+    ---
+
+    # TODO: merge
+
+    **Bottom line:** 0 open items. Remove an item when it is done.
+
+    | Item | Why it is open | Who decides |
+    |---|---|---|
+  merge_todo_one: &merge_todo_one |
+    ---
+    description: "Open items of merge."
+    tags: [todo, merge]
+    timestamp: 2026-12-12T10:00:00Z
+    ---
+
+    # TODO: merge
+
+    **Bottom line:** 1 open item. Remove an item when it is done.
+
+    | Item | Why it is open | Who decides |
+    |---|---|---|
+    | Kill 3 mutants | `make mutation` shows 3 survivors | owner |
+cases:
+  - case: clean-feature
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/__init__.py: ""
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/TODO.md: *merge_todo_none
+      src/merge/tests/test_merge.py: ""
+    expected: []
+  - case: clean-feature-with-one-item
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/TODO.md: *merge_todo_one
+      src/merge/tests/test_merge.py: ""
+    expected: []
+  - case: clean-todo-without-a-table-at-zero
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/TODO.md: |
+        ---
+        description: "Open items of merge."
+        tags: [todo, merge]
+        timestamp: 2026-12-12T10:00:00Z
+        ---
+
+        # TODO: merge
+
+        **Bottom line:** 0 open items. Remove an item when it is done.
+      src/merge/tests/test_merge.py: ""
+    expected: []
+  - case: clean-tags-as-a-block-list
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: |
+        ---
+        description: "Merge step."
+        tags:
+          - agents
+          - merge
+        timestamp: 2026-12-12T10:00:00Z
+        ---
+
+        # merge
+
+        **Bottom line:** one finding per element.
+
+        ## Why
+
+        Text.
+
+        ## How
+
+        Text.
+      src/merge/TODO.md: *merge_todo_none
+      src/merge/tests/test_merge.py: ""
+    expected: []
+  - case: clean-cache-hidden-and-egg-folders-are-not-features
+    files:
+      src/AGENTS.md: *src_agents
+      src/__pycache__/x.pyc: ""
+      src/.mypy_cache/x.json: ""
+      src/app.egg-info/PKG-INFO: ""
+    expected: []
+  - case: clean-skipped-folder-is-not-read
+    config: |
+      [lints]
+      skip = ["fixtures"]
+    files:
+      src/AGENTS.md: *src_agents
+      fixtures/TODO.md: "not a todo"
+    expected: []
+  - case: clean-no-feature-root
+    files:
+      README.md: "text"
+    expected: []
+  - case: clean-tests-beside
+    config: |
+      [structure]
+      tests = "beside"
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/TODO.md: *merge_todo_none
+      src/merge/test_merge.py: ""
+    expected: []
+  - case: clean-tests-off
+    config: |
+      [structure]
+      tests = "off"
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/TODO.md: *merge_todo_none
+    expected: []
+  - case: fs01-feature-without-agents
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/TODO.md: *merge_todo_none
+      src/merge/tests/test_merge.py: ""
+    expected:
+      - "src/merge/AGENTS.md: FS-01 missing"
+  - case: fs01-root-without-map
+    files:
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/TODO.md: *merge_todo_none
+      src/merge/tests/test_merge.py: ""
+    expected:
+      - "src/AGENTS.md: FS-01 missing"
+  - case: fs01-fixed-folder-without-agents
+    config: |
+      [structure]
+      fixed = ["scripts"]
+    files:
+      src/AGENTS.md: *src_agents
+      scripts/run.py: ""
+    expected:
+      - "scripts/AGENTS.md: FS-01 missing"
+  - case: fs02-agents-without-front-matter-and-sections
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: |
+        # merge
+
+        Free text about the merge step.
+      src/merge/TODO.md: *merge_todo_none
+      src/merge/tests/test_merge.py: ""
+    expected:
+      - "src/merge/AGENTS.md: FS-02 no front matter"
+      - "src/merge/AGENTS.md: FS-02 no line that starts with **Bottom line:**"
+      - "src/merge/AGENTS.md: FS-02 no heading ## Why"
+      - "src/merge/AGENTS.md: FS-02 no heading ## How"
+  - case: fs02-agents-with-the-wrong-heading
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: |
+        ---
+        description: "Merge step."
+        tags: [agents, merge]
+        timestamp: 2026-12-12T10:00:00Z
+        ---
+
+        # Merge step
+
+        **Bottom line:** text.
+
+        ## Why
+
+        Text.
+
+        ## How
+
+        Text.
+      src/merge/TODO.md: *merge_todo_none
+      src/merge/tests/test_merge.py: ""
+    expected:
+      - "src/merge/AGENTS.md: FS-02 the first heading is not '# merge'"
+  - case: fs02-front-matter-without-timestamp
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: |
+        ---
+        description: "Merge step."
+        tags: [agents, merge]
+        ---
+
+        # merge
+
+        **Bottom line:** text.
+
+        ## Why
+
+        Text.
+
+        ## How
+
+        Text.
+      src/merge/TODO.md: *merge_todo_none
+      src/merge/tests/test_merge.py: ""
+    expected:
+      - "src/merge/AGENTS.md: FS-02 front matter has no timestamp"
+  - case: fs03-feature-without-todo
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/tests/test_merge.py: ""
+    expected:
+      - "src/merge/TODO.md: FS-03 missing"
+  - case: fs04-todo-with-a-free-text-list
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/TODO.md: |
+        # TODO
+
+        - fix the mutants
+      src/merge/tests/test_merge.py: ""
+    expected:
+      - "src/merge/TODO.md: FS-04 no front matter"
+      - "src/merge/TODO.md: FS-04 the first heading is not '# TODO: merge'"
+      - "src/merge/TODO.md: FS-04 no line '**Bottom line:** N open items. Remove an item when it is done.'"
+      - "src/merge/TODO.md: FS-04 no table head | Item | Why it is open | Who decides |"
+  - case: fs04-row-without-who-decides
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/TODO.md: |
+        ---
+        description: "Open items of merge."
+        tags: [todo, merge]
+        timestamp: 2026-12-12T10:00:00Z
+        ---
+
+        # TODO: merge
+
+        **Bottom line:** 1 open item. Remove an item when it is done.
+
+        | Item | Why it is open | Who decides |
+        |---|---|---|
+        | Kill 3 mutants | Survivors |  |
+      src/merge/tests/test_merge.py: ""
+    expected:
+      - "src/merge/TODO.md: FS-04 table row 1 has no value under Who decides"
+  - case: fs05-count-does-not-match-the-rows
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/TODO.md: |
+        ---
+        description: "Open items of merge."
+        tags: [todo, merge]
+        timestamp: 2026-12-12T10:00:00Z
+        ---
+
+        # TODO: merge
+
+        **Bottom line:** 2 open items. Remove an item when it is done.
+
+        | Item | Why it is open | Who decides |
+        |---|---|---|
+        | Kill 3 mutants | Survivors | owner |
+      src/merge/tests/test_merge.py: ""
+    expected:
+      - "src/merge/TODO.md: FS-05 the bottom line says 2 open items, the table has 1"
+  - case: fs06-todo-outside-a-feature-without-agents
+    files:
+      src/AGENTS.md: *src_agents
+      docs/TODO.md: "x"
+    expected:
+      - "docs/TODO.md: FS-06 no AGENTS.md in the same folder"
+  - case: fs06-repo-root-todo-without-agents
+    files:
+      src/AGENTS.md: *src_agents
+      TODO.md: "x"
+    expected:
+      - "TODO.md: FS-06 no AGENTS.md in the same folder"
+  - case: fs07-feature-without-tests
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/TODO.md: *merge_todo_none
+      src/merge/findings.py: ""
+    expected:
+      - "src/merge: FS-07 no test_*.py file in src/merge/tests"
+  - case: fs07-test-beside-in-folder-mode
+    files:
+      src/AGENTS.md: *src_agents
+      src/merge/AGENTS.md: *merge_agents
+      src/merge/TODO.md: *merge_todo_none
+      src/merge/test_merge.py: ""
+    expected:
+      - "src/merge: FS-07 no test_*.py file in src/merge/tests"
+  - case: glob-roots-find-each-plugin
+    config: |
+      [structure]
+      roots = ["plugins/*/src"]
+      tests = "beside"
+    files:
+      plugins/one/src/AGENTS.md: *src_agents
+      plugins/one/src/merge/AGENTS.md: *merge_agents
+      plugins/one/src/merge/TODO.md: *merge_todo_none
+      plugins/one/src/merge/test_merge.py: ""
+      plugins/two/src/merge/test_merge.py: ""
+    expected:
+      - "plugins/two/src/AGENTS.md: FS-01 missing"
+      - "plugins/two/src/merge/AGENTS.md: FS-01 missing"
+      - "plugins/two/src/merge/TODO.md: FS-03 missing"

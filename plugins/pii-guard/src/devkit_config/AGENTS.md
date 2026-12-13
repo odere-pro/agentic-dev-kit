@@ -1,0 +1,21 @@
+---
+description: "Reads devkit.toml from the project root with the standard library only."
+tags: [agents, devkit_config]
+timestamp: 2026-12-12T12:00:00Z
+---
+
+# devkit_config
+
+**Bottom line:** `devkit_config` finds the project root and reads one table of `devkit.toml` over the defaults of the caller.
+
+## Why
+
+Hooks run with the standard library only, so this package uses no other import. Each plugin and each lint reads its settings through it.
+
+## How
+
+| File | What it holds |
+|---|---|
+| `__init__.py` | `project_root` and `table`. The root is `CLAUDE_PROJECT_DIR` when Claude runs a hook, else the nearest folder upward with `devkit.toml`, else the current folder. A missing file or table gives the defaults of the caller |
+
+- **Run:** `uv run pytest plugins/pii-guard/src/devkit_config`: runs the tests of this folder.

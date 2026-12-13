@@ -47,7 +47,7 @@ class Unclosed(YamlError):
     pass
 
 
-def resolve(text: str) -> object:
+def resolve(text: str, *, as_text: bool = False) -> object:
     if text in NULLS:
         return None
     if text in TRUES or text in FALSES:
@@ -62,7 +62,7 @@ def resolve(text: str) -> object:
         return float("-inf") if text.startswith("-") else float("inf")
     if NAN_RE.fullmatch(text):
         return float("nan")
-    if AMBIGUOUS_RE.fullmatch(text):
+    if AMBIGUOUS_RE.fullmatch(text) and not as_text:
         raise YamlError(f"the plain value {text!r} is ambiguous; put it in quotes")
     return text
 
@@ -157,8 +157,9 @@ def quoted(text: str, start: int) -> tuple[str, int]:
 
 
 class Flow:
-    def __init__(self, text: str, max_nodes: int = 200_000, used: int = 0) -> None:
+    def __init__(self, text: str, max_nodes: int = 200_000, used: int = 0, *, as_text: bool = False) -> None:
         self.text = text
+        self.as_text = as_text
         self.i = 0
         self.count = 0
         self.max_nodes = max_nodes
@@ -203,7 +204,7 @@ class Flow:
             raise YamlError("an empty entry in a flow value")
         if text[:1] in REFUSED_START or text[:1] in "[{#":
             raise YamlError(f"unsupported flow entry: {text[:20]!r}")
-        return resolve(text)
+        return resolve(text, as_text=self.as_text)
 
     def _at_colon(self) -> bool:
         return self.text[self.i] == ":" and self.text[self.i + 1 : self.i + 2] in ("", " ", "\n", ",", "]", "}")
