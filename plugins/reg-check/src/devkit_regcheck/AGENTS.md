@@ -28,6 +28,7 @@ Code finds what code can find. A person or Claude answers the rest from the cite
 | `loader.py` | Runs the models loader of the target in a child process, so this interpreter never imports target code |
 | `ai_inventory.py` | Renders the `[regcheck] ai_inventory` page from code. Exit 1 on an owner gap, an unknown model or role, or a provider import outside `gateway_factory` |
 | `skills.py`, `skill.md.tmpl` | Renders the regulation skills and `reg-router` from the registry, so the skill tables and the code do not drift |
+| `skill_docs.py`, `readme.md.tmpl`, `example.md.tmpl` | Renders the `README.md` and `examples/demo.md` of each regulation skill. The example is the output of the checker on `tests/fixtures/demo`. `skills.py` reports a file that is out of date |
 
 - **Run:** `uv run pytest plugins/reg-check`: runs the tests of this folder.
 - **Tests:** `test_*.py` next to the modules. `conftest.py` gives a writable copy of the demo project.

@@ -26,6 +26,7 @@ A rule that code checks does not drift. A prompt can only ask. The STE modules u
 | `ste_check.py`, `ste_prose.py`, `ste_rules.py`, `ste_source.py`, `ste_python.py`, `ste_same.py`, `ste_commit.py`, `ste_import.py` | Simplified Technical English checks of Markdown, source comments and commit messages. `--same-code OLD NEW` exits 0 when two versions differ in comments only |
 | `commit_lint.py` | The shape of commit messages: header, types, scope, subject words, line 2, trailers, PII and home paths, and the email of each commit in a range. Settings: `[commit]` |
 | `skill_lint.py` | Skills, agents and eval cases are consistent. Each `make <target>` that a skill names exists |
+| `skill_layout.py` | Each skill folder has a `README.md` with 5 fixed headings, a `references` folder and an `examples` folder. The `Code` table of the README names files that exist, and it lists each module that a command in `SKILL.md` names. `skill_lint` runs it |
 | `slice_check.py`, `changed_files.py` | One slice stays small and holds one requirement. Settings: `[slice]`. A `slice-override: <reason>` line in the plan file passes a large slice |
 | `evidence.py` | The evidence page of a slice: paths, counts, IDs and statuses, never source text. Settings: `[evidence]` |
 | `red_green.py` | A pytest plugin that keeps the last two different results of each test. Load it with `pytest -p devkit_lints.red_green` |

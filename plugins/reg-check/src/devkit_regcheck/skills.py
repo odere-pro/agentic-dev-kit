@@ -154,7 +154,9 @@ def stale_regs() -> list[str]:
 def stale() -> list[str]:
     path = SKILLS / ROUTER / "SKILL.md"
     drift = path.read_text(encoding="utf-8") != render_router() if path.is_file() else True
-    return [*stale_regs(), *([ROUTER] if drift else [])]
+    from devkit_regcheck import skill_docs
+
+    return [*stale_regs(), *([ROUTER] if drift else []), *skill_docs.stale()]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -168,6 +170,9 @@ def main(argv: list[str] | None = None) -> int:
             (SKILLS / reg / "SKILL.md").write_text(render(reg), encoding="utf-8")
         (SKILLS / ROUTER).mkdir(exist_ok=True)
         (SKILLS / ROUTER / "SKILL.md").write_text(render_router(), encoding="utf-8")
+        from devkit_regcheck import skill_docs
+
+        skill_docs.write()
     drift = stale()
     print(f"reg skills: {len(drift)} out of date{': ' + ', '.join(drift) if drift else ''}")
     return 1 if drift else 0
