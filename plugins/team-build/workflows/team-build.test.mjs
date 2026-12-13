@@ -259,7 +259,7 @@ test('TB-32 a split of the blocked task reaches the PM with the BLOCKED.md hint'
   )
   const triage = r.calls.find(c => c.opts.label === 'pm:triage')
   assert.ok(triage)
-  assert.match(triage.prompt, /Blocked after 2 send-backs: task T-1/)
+  assert.match(triage.prompt, /Blocked after 3 failed QA checks: task T-1/)
   assert.match(triage.prompt, /BLOCKED\.md/)
 })
 
@@ -281,4 +281,105 @@ test('TB-33 a QA check with no result blocks the task', async () => {
   )
   assert.equal(r.result.stats.blocked, 1)
   assert.ok(blockedWrite(r))
+})
+
+const QTASK = { ...TASK, id: 'Q-1', lane: 'qa', title: 'check' }
+const QPICK = { ...DONE, finished: false, open_count: 1, next: [QTASK] }
+
+test('TB-34 a qa-lane task is blocked after its third failed check and never checked again', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [QPICK, QPICK, QPICK, QPICK, DONE] }), qa: FAIL, pm: { decisions: [], handover: false } },
+  )
+  assert.equal(r.calls.filter(c => c.opts.label.startsWith('qa:Q-1')).length, 3)
+  assert.equal(r.result.stats.blocked, 1)
+  assert.match(blockedWrite(r).prompt, /Q-1 check: blocked after 3 failed QA checks/)
+  assert.ok(r.logs.some(l => /dropped 1 picks of blocked tasks/.test(l)))
+})
+
+test('TB-34 one failed check of a qa-lane task gives follow-ups and does not block it', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [QPICK, DONE] }), qa: FAIL, pm: { decisions: [], handover: false } },
+  )
+  assert.equal(r.result.stats.blocked, 0)
+  assert.equal(blockedWrite(r), undefined)
+  assert.match(r.calls.find(c => c.opts.label === 'pm:triage').prompt, /Fix: a/)
+  assert.match(picksOf(r)[1].prompt, /qa task whose check failed waits on its fix tasks/)
+})
+
+const itemsIn = p => JSON.parse(p.slice(p.indexOf('Items: ') + 7))
+const addAll = (p, opts) => (opts.label === 'pm:triage'
+  ? { decisions: itemsIn(p).map(x => ({ item: x.title, action: 'add', reason: 'r', lane: 'code', ac: x.ac })), handover: false }
+  : { decisions: [], ok: true, issues: [], follow_ups: [], handover: false })
+const EM_OK = { agree: true, objections: [], ok: true, issues: [], follow_ups: [], handover: false }
+const followUp = title => ({ title, lane: 'code', reason: 'r', ac: ['the parser rejects bad input'] })
+const builtWith = titles => { let i = 0; return () => ({ ...BUILT, follow_ups: [followUp(titles[Math.min(i++, titles.length - 1)])] }) }
+const PASS = { pass: true, failures: [], handover: false }
+const pickOf = (id, closed = []) => ({ finished: false, open_count: 1, handover: false, closed_phases: closed, next: [{ ...TASK, id }] })
+const triageItems = r => r.calls.filter(c => c.opts.label === 'pm:triage').flatMap(c => itemsIn(c.prompt).map(x => x.title))
+
+test('TB-35 a reworded copy of a decided follow-up is dropped before triage', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    {
+      orchestrator: orch({ print: () => printText('1', '1'), picks: [pickOf('T-1'), pickOf('T-2'), DONE] }),
+      developer: builtWith(['Add an input check to the total parser', 'Add input checks to total parser']),
+      qa: PASS, pm: addAll, em: EM_OK,
+    },
+  )
+  assert.deepEqual(triageItems(r), ['Add an input check to the total parser'])
+  assert.ok(r.logs.some(l => /dropped 1 repeated follow-ups/.test(l)), r.logs.join('\n'))
+})
+
+test('TB-35 two different follow-ups both reach triage', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    {
+      orchestrator: orch({ print: () => printText('1', '1'), picks: [pickOf('T-1'), pickOf('T-2'), DONE] }),
+      developer: builtWith(['Add an input check to the total parser', 'Write the export guide page']),
+      qa: PASS, pm: addAll, em: EM_OK,
+    },
+  )
+  assert.equal(triageItems(r).length, 2)
+})
+
+test('TB-35 reworded copies in one batch reach triage once', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    {
+      orchestrator: orch({ print: () => printText('1', '1'), picks: [{ ...pickOf('T-1'), next: [TASK, { ...TASK, id: 'T-2', lane: 'docs' }] }, DONE] }),
+      developer: builtWith(['Add an input check to the total parser']),
+      'document-author': builtWith(['Add input checks to total parser']),
+      qa: PASS, pm: addAll, em: EM_OK,
+    },
+  )
+  assert.equal(triageItems(r).length, 1)
+})
+
+test('TB-35 blocked follow-ups of two tasks both reach triage', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    {
+      orchestrator: orch({ print: () => printText('1', '1'), picks: [pickOf('T-1'), pickOf('T-2'), DONE] }),
+      developer: BUILT, qa: FAIL, pm: addAll, em: EM_OK,
+    },
+  )
+  const titles = triageItems(r)
+  assert.ok(titles.some(t => /task T-1/.test(t)) && titles.some(t => /task T-2/.test(t)), titles.join())
+})
+
+test('TB-36 a phase is reviewed at most twice', async () => {
+  let n = 0
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    {
+      orchestrator: orch({ print: () => printText('1', '1'), picks: [pickOf('T-1'), pickOf('T-2', ['P1']), pickOf('T-3', ['P1']), pickOf('T-4', ['P1']), DONE] }),
+      developer: BUILT, qa: PASS, pm: addAll, em: EM_OK,
+      reviewer: () => ({ ok: false, issues: [], follow_ups: [followUp(`Fix defect number ${++n} of ${'abcdefgh'[n]} kind`)], handover: false }),
+      compliance: EM_OK, privacy: EM_OK,
+    },
+  )
+  assert.equal(r.calls.filter(c => c.opts.label === 'reviewer:review').length, 2)
+  assert.ok(r.logs.some(l => /P1/.test(l) && /reviewed 2 times/.test(l)), r.logs.join('\n'))
 })
