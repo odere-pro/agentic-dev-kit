@@ -73,5 +73,6 @@ The code or the requirements can change after the last run or during a run. The 
 - In the role team, the script writes a blocked task to `BLOCKED.md` next to the task file and never sends it to a builder again. A task that waits on it ends the run with "blocked on owner". The PM triages the blocked task: split it, add a changed task with a new id, or cut it.
 - An agent that returns no result blocks its task. The run does not drop the task.
 - A task in lane `qa` that fails its check gives fix tasks and waits on them. Its third failed check blocks it.
+- Code drops a follow-up that repeats an earlier one with other words. Each phase gets 2 reviews at most in one run.
 - Code decides pass or fail from exit codes.
 - The owner decides only a failed push, a licence change, a red-line conflict or a large replan.
