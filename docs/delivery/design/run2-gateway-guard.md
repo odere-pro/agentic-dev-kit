@@ -17,6 +17,7 @@ Bottom line: a new hooks-only plugin blocks a model call outside the gateway at 
 | GG-09 | `gateway_guard` blocks kinds `provider-import` (outside `gateway_factory`), `url-host-off-allowlist`, `http-client-outside-gateway` (outside the factory folder and the exempt paths) |
 | GG-10 | Test files, Markdown, files outside the root and other tools pass. Each edit of a MultiEdit is scanned. The message holds kinds and the path, never the written text |
 | GG-11 | `command_guard` blocks kinds `host-off-allowlist` and `provider-key-set`. A `sed` address such as `/\[tool.pytest/p`, a file name and a dotted module name are not hosts |
+| GG-12 | On Python older than 3.11, `gateway_guard` and `command_guard` check the version before an import that needs 3.11. They block with the reason `python-too-old` and tell the owner to put Python 3.11+ first on `PATH` |
 
 Reason for the route rules: a hook cannot parse full YAML with the standard library. reg-check GDPR-11 checks each chain route against `allowed_hosts`.
 

@@ -27,13 +27,13 @@
       "name": "work-log",
       "source": "./plugins/work-log",
       "description": "Keeps an AI work log and hours from session activity, traced to requirement ids. A person approves test intent, and a hook guards the approval file.",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "name": "gateway-guard",
       "source": "./plugins/gateway-guard",
       "description": "Blocks a model call that skips the gateway, at write time and in Bash: provider imports, HTTP clients and hosts off the allowlist.",
-      "version": "0.3.1"
+      "version": "0.3.2"
     },
     {
       "name": "eval-kit",

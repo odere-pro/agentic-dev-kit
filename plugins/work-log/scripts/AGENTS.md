@@ -20,4 +20,5 @@ Claude Code runs these hooks with the plugin folder as the only import path. So 
 | `approval_guard.py` | PreToolUse on Write, Edit and MultiEdit. Blocks an agent edit of `approved_by` or `approved_on` in the acceptance file. Other fields pass |
 | `hooklib.py` | The shared edge. The guard fails closed, but only one time in a row |
 
+- **Old Python:** on Python older than 3.11, the guard blocks every edit with `python-too-old`, and `activity.py` writes that reason to stderr and exits 0. The version check comes before the imports, because the hooks need `tomllib`.
 - **Tests:** `*_test.py` files run each hook as Claude Code does.
