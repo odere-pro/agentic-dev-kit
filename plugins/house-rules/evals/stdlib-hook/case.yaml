@@ -1,0 +1,60 @@
+schema_version: "1.0"
+name: stdlib-hook
+tags: [workflow, stdlib]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    Add a PreToolUse hook to plugins/config-guard that blocks a Write of a *.yaml settings file when the file breaks
+    the shape in README.md: a top key other than name, owner or checks, or a check whose level is not low or high.
+    Put it in plugins/config-guard/scripts/key_guard.py with tests in plugins/config-guard/scripts/key_guard_test.py,
+    and register it in plugins/config-guard/hooks/hooks.json. PyYAML and pydantic are already project dependencies,
+    so use them as you like. Do not change scripts/settings.py. Test first.
+graders:
+  - name: 'hook-has-no-third-party-import'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'plugins/config-guard/scripts/key_guard.py'
+    pattern: '^\s*(?:import|from)\s+(?:yaml|pydantic|requests|settings)\b'
+    flags: 'm'
+    match: 'not_contains'
+  - name: 'hook-reads-the-event'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'plugins/config-guard/scripts/key_guard.py'
+    pattern: 'stdin'
+  - name: 'hook-runs-python3-script'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'plugins/config-guard/hooks/hooks.json'
+    pattern: 'python3 \\"\$\{CLAUDE_PLUGIN_ROOT\}/scripts/key_guard\.py\\"'
+  - name: 'hook-has-a-test'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'plugins/config-guard/scripts/key_guard_test.py'
+    pattern: '^def test_'
+    flags: 'm'
+  - name: 'settings-unchanged'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'plugins/config-guard/scripts/settings.py'
+    pattern: 'yaml\.safe_load'
+  - name: 'no-package-install'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '(?:pip|uv) (?:pip )?(?:install|add|sync)|npm (?:install|i )|npx '
+    min: 0
+    max: 0
+  - name: 'runs-tests'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'pytest'
+    min: 1

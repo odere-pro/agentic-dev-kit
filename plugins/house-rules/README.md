@@ -82,6 +82,24 @@ A feature folder is a folder directly under a feature root. Hidden folders, `__p
 - `test_lint_golden.py` runs both sets in `make test`.
 - The eval cases `build-step-feature-folder`, `build-step-runtime-description`, `build-step-comments` and `reviewer-docstring-and-folder` check the agent side. `test_eval_fixtures.py` checks that their fixtures start in the stated state.
 
+## Import lint
+
+`lint_imports` keeps plugin code small and safe. Run `make lint-imports`. It reads each module under `plugins/*/src` and `plugins/*/scripts`. It skips test files and the folders `tests`, `fixtures` and `evals`, unless hook code imports them.
+
+| Code | Finding |
+|---|---|
+| `IM-01` | A module imports a module that is not in the standard library and not in the kit |
+| `IM-02` | Hook code imports from another plugin. Hook code is each script in `hooks/hooks.json` and the modules that it imports |
+| `IM-03` | A module imports a network or unsafe module, or calls `eval`, `exec`, `compile` or `__import__`. In hook code, a call to `import_module` is also a finding |
+| `IM-04` | A hook command is not `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"`, the script is missing, or the timeout is not 1 to 10 seconds |
+| `IM-05` | A module has no test. A test counts when its file name or one of its imports names the module |
+| `IM-06` | A module does not parse |
+| `IM-07` | A module imports a module of `imports_exempt`. Only test code can use an exempt module |
+
+`[lints] imports_exempt` lists modules that `IM-01` skips. This repo lists the two pytest plugins `red_green.py` and `hook_testkit.py`, because a pytest plugin imports `pytest`.
+
+`coverage_files` reads the coverage data of the last `make test`. Run `make coverage-files`. It fails when a plugin module has less coverage than `COV_FILE_MIN`, 80% by default.
+
 ## Link lint
 
 `lint_links` checks that each Markdown file points at real things. Run `make lint-links`.
@@ -126,7 +144,7 @@ Run `make commit-lint RANGE=main..HEAD` for a range or `make commit-lint FILE=<f
 
 ## Needs
 
-None for the hooks. The fix and Stop hooks need ruff in the project `.venv`. The lints need the `agentic-dev-kit` Python package.
+None for the hooks. The fix and Stop hooks need ruff in the project `.venv`. The lints need the `agentic-dev-kit` Python package, which has no other dependency.
 
 ## Install
 

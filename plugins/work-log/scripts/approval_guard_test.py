@@ -12,6 +12,10 @@ import pytest
 HERE = Path(__file__).resolve().parent
 PLANTED_PERSON = "planted-person-xyz"
 TARGET = "app/spec/acceptance.yaml"
+OLD_PYTHON = (
+    "import runpy, sys; sys.version_info = (3, 9, 6); sys.modules['tomllib'] = None; "
+    "runpy.run_path(sys.argv[1], run_name='__main__')"
+)
 BASE = (
     "requirements:\n"
     "  - id: AB-M1\n"
@@ -187,3 +191,21 @@ def test_hooks_json_wires_stop_and_the_guard() -> None:
     assert stop == 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/activity.py"'
     assert pre["matcher"] == "Write|Edit|MultiEdit"
     assert pre["hooks"][0]["command"] == 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/approval_guard.py"'
+
+
+@pytest.mark.req("WL-13")
+def test_a_python_older_than_3_11_blocks_with_a_clear_reason(tmp_path: Path) -> None:
+    event = {"tool_name": "Write", "tool_input": {"file_path": TARGET, "content": BASE}}
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(tmp_path)}
+    done = subprocess.run(
+        [sys.executable, "-c", OLD_PYTHON, str(HERE / "approval_guard.py")],
+        input=json.dumps(event),
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert done.returncode == 0 and done.stderr == ""
+    out = json.loads(done.stdout)
+    assert out["decision"] == "block" and out["reason"].startswith("approval_guard: python-too-old:")
+    assert "Put Python 3.11+ first on PATH." in out["reason"]

@@ -1,6 +1,13 @@
 from __future__ import annotations
 
+import json
 import sys
+
+if sys.version_info < (3, 11):  # noqa: UP036
+    TOO_OLD = "gateway_guard: python-too-old: python3 is older than 3.11. Put Python 3.11+ first on PATH."
+    print(json.dumps({"decision": "block", "reason": TOO_OLD}))
+    sys.exit(0)
+
 from pathlib import Path
 from typing import Any
 

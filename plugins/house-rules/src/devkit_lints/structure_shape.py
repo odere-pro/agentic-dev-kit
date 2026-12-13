@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-import yaml
+from devkit_config.yaml_subset import YamlError, load
 
 FRONT_KEYS = ("description", "tags", "timestamp")
 SECTIONS = ("## Why", "## How")
@@ -18,8 +18,8 @@ def front_matter(lines: list[str]) -> tuple[dict[str, object] | None, list[str]]
     for end in range(1, len(lines)):
         if lines[end].strip() == "---":
             try:
-                data = yaml.safe_load("\n".join(lines[1:end]))
-            except yaml.YAMLError:
+                data = load("\n".join(lines[1:end]), source="front matter", ambiguous="text")
+            except YamlError:
                 return None, lines[end + 1 :]
             return (data if isinstance(data, dict) else {}), lines[end + 1 :]
     return None, lines

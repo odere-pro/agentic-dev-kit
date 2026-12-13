@@ -1,6 +1,6 @@
 # ADR 0001: Three plugins, one Python package, one project file
 
-**Status:** accepted, 2026-12-02.
+**Status:** accepted, 2026-12-02. [ADR 0003](0003-standard-library-only-plugin-code.md) replaces the dependency part: all plugin code now uses the standard library only.
 
 ## Context
 

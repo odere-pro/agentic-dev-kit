@@ -29,6 +29,7 @@ Bottom line: you build one task. Write the test first and see it fail.
 - A framework can read text at runtime, for example a Model Context Protocol (MCP) tool description, an API endpoint description or CLI help. Put that text in an explicit `description=` argument, not in a docstring.
 - If the project runs `python -m devkit_lints.lint_code`, that lint is the check for Python.
 - A new feature folder gets its `AGENTS.md` and its `TODO.md` in the same change. A fact or an open item goes there, not into code. If the project runs `python -m devkit_lints.lint_structure`, that lint is the check.
+- In plugin or hook code, use the Python standard library only, and give each module a test. If the project runs `python -m devkit_lints.lint_imports`, that lint is the check.
 
 ## Card and answer
 

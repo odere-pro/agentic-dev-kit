@@ -18,7 +18,7 @@ GENERAL = ("gdpr", "ai-act", "nis2", "owasp-llm")
 
 def _marks(**values: object) -> dict[str, Route]:
     fields = {name: {"value": value, "evidence": EVIDENCE} for name, value in values.items()}
-    profile = Profile.model_validate({"schema": "regulation-profile", "version": 1, "fields": fields})
+    profile = Profile.from_mapping({"schema": "regulation-profile", "version": 1, "fields": fields})
     return {r.label: r for r in route_profile(profile)}
 
 

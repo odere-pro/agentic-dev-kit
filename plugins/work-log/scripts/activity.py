@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # noqa: UP036
+    sys.stderr.write("activity: python-too-old: python3 is older than 3.11. Put Python 3.11+ first on PATH.\n")
+    sys.exit(0)
+
 import json
 import os
 import subprocess
-import sys
 import tomllib
 from datetime import UTC, datetime
 from pathlib import Path

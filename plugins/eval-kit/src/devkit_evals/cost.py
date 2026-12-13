@@ -6,8 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
-
+from devkit_config.yaml_subset import load as load_yaml
 from devkit_evals.calls import CALLS_FILE, SAMPLE_CALLS_FILE, CallRow, read_calls
 from devkit_evals.metrics import percentile
 
@@ -41,7 +40,7 @@ class ModelCost:
 
 
 def load_prices(models_file: Path) -> dict[str, Price]:
-    doc = yaml.safe_load(models_file.read_text(encoding="utf-8")) or {}
+    doc = load_yaml(models_file.read_text(encoding="utf-8"), source=models_file.name) or {}
     models = doc.get("models", {}) if isinstance(doc, Mapping) else {}
     prices = {}
     for label, entry in sorted(models.items()):
@@ -100,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         rows = read_calls(calls_path)
         prices = load_prices(args.root / MODELS_FILE)
-    except (OSError, ValueError, yaml.YAMLError) as exc:
+    except (OSError, ValueError) as exc:
         print(f"cost: {args.app}: cannot read inputs ({type(exc).__name__}: {exc})", file=sys.stderr)
         return 2
     if not rows:

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import devkit_config
-from devkit_lints import red_green
+from devkit_lints import red_green_record as red_green
 from devkit_lints.changed_files import BaseError, ChangedFile, changed_files, merge_base
 from devkit_lints.settings import EVIDENCE_DEFAULTS, WORKLOG_DEFAULTS, ConfigError, typed_table
 from devkit_lints.slice_check import has_override, kind, load_budget, requirement_ids

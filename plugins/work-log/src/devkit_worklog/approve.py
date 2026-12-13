@@ -7,9 +7,9 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 import devkit_config
+from devkit_config.yaml_subset import YamlError, dump
+from devkit_config.yaml_subset import load as load_yaml
 from devkit_worklog.config import Config
 
 EXIT_OK, EXIT_NO_PERSON, EXIT_ERROR = 0, 3, 2
@@ -74,7 +74,7 @@ def decide(
 
 
 def write(path: Path, entries: list[Entry]) -> None:
-    body = yaml.safe_dump({"requirements": entries}, sort_keys=False, allow_unicode=True, width=1000)
+    body = dump({"requirements": entries})
     path.write_text(HEADER + body, encoding="utf-8")
 
 
@@ -106,8 +106,8 @@ def main(
         print(f"approve: no file {path.relative_to(root)}", file=sys.stderr)
         return EXIT_ERROR
     try:
-        entries = list(yaml.safe_load(path.read_text(encoding="utf-8"))["requirements"])
-    except (yaml.YAMLError, KeyError, TypeError) as exc:
+        entries = list(load_yaml(path.read_text(encoding="utf-8"), source=path.name)["requirements"])
+    except (YamlError, KeyError, TypeError) as exc:
         print(f"approve: bad file {path.relative_to(root)} ({type(exc).__name__})", file=sys.stderr)
         return EXIT_ERROR
     if not args.all and not any(is_pending(e) for e in entries):

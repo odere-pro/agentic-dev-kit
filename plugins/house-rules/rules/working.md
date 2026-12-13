@@ -58,3 +58,15 @@ Use the most deterministic tool that can do the job. Ask in this order:
 - `AGENTS.md` has front matter (`description`, `tags`, `timestamp`), `# <folder>`, a `**Bottom line:**` line, `## Why` and `## How`.
 - `TODO.md` has front matter, `# TODO: <folder>`, the line `**Bottom line:** N open items. Remove an item when it is done.` and the table `| Item | Why it is open | Who decides |`. N is the count of rows.
 - `python -m devkit_lints.lint_structure` is the check. `devkit.toml [structure]` names the feature roots.
+
+## 7. Plugin and hook code: standard library only, each module tested
+
+These rules apply to the code of a Claude Code plugin and to its hooks. They do not apply to the app code of a project.
+
+- Use the Python standard library only. Do not add a third-party package, a Node script or a shell script to a plugin.
+- Each hook runs as `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"` with a timeout of 10 seconds or less. A hook imports only from its own plugin.
+- Plugin code does not open the network. It does not use `socket`, `http`, `urllib.request`, `pickle`, `ctypes`, `eval` or `exec`.
+- For YAML, use `devkit_config.yaml_subset`. For a closed schema, use `devkit_config.strict`.
+- Each module has a test, and each module has at least 80% coverage.
+- The reason is a small blast radius: no supply chain, no install step and a short start time. `python3` runs each hook and each check.
+- `python -m devkit_lints.lint_imports` and `make coverage-files` are the checks.

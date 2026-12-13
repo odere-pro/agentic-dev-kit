@@ -8,7 +8,16 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from hook_testkit import HOSTED_HOST, LOCAL_HOST, ROGUE_HOST, default_models, reason_of, run_hook, url
+from hook_testkit import (
+    HOSTED_HOST,
+    LOCAL_HOST,
+    ROGUE_HOST,
+    default_models,
+    reason_of,
+    run_hook,
+    run_on_old_python,
+    url,
+)
 
 PLANTED_VALUE = "planted-value-123"
 KEY_VAR = "ANTHROPIC" + "_API_KEY"
@@ -150,3 +159,20 @@ def test_a_clean_call_after_an_error_is_judged_on_its_own(make_root: MakeRoot, s
     assert _run("make check", root, state) == ""
     assert "host-off-allowlist" in reason_of(_run(f"python x.py {url(ROGUE_HOST)}", root, state))
     assert json.loads(_run(None, root, state, raw="[1]"))["decision"] == "block"
+
+
+@pytest.mark.req("GG-12")
+@pytest.mark.parametrize(
+    ("script", "event"),
+    [
+        ("command_guard.py", {"tool_name": "Bash", "tool_input": {"command": "ls"}}),
+        ("gateway_guard.py", {"tool_name": "Write", "tool_input": {"file_path": "app/x.py", "content": ""}}),
+    ],
+)
+def test_a_python_older_than_3_11_blocks_with_a_clear_reason(script: str, event: object, tmp_path: Path) -> None:
+    done = run_on_old_python(script, event, tmp_path)
+    assert done.returncode == 0 and done.stderr == ""
+    out = json.loads(done.stdout)
+    assert out["decision"] == "block"
+    assert out["reason"].startswith(f"{script[:-3]}: python-too-old:")
+    assert "Put Python 3.11+ first on PATH." in out["reason"]

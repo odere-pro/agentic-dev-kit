@@ -18,6 +18,7 @@ Bottom line: copy `work-log` from the regkit marketplace without a change in beh
 | WL-10 | `scripts/hooklib.py` is this plugin's own copy. The root is `APPROVAL_GUARD_ROOT`, else `CLAUDE_PROJECT_DIR`, else the current folder. A hook error blocks one time only |
 | WL-11 | `hooks/hooks.json`: `Stop` runs `activity.py` as before. `PreToolUse` with matcher `Write\|Edit\|MultiEdit` runs `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/approval_guard.py"` |
 | WL-12 | Skill `work-log` names `devkit-worklog`, `acceptance` and `approve`. It states that no agent fills `approved_by`. Its eval case stays |
+| WL-13 | On Python older than 3.11, `approval_guard.py` blocks with the reason `python-too-old`. `activity.py` writes the same reason to stderr and exits 0. Each checks the version before an import that needs 3.11 |
 
 ## Interfaces
 
