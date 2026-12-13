@@ -121,6 +121,34 @@ def _hook_plugin(root: Path, guard: str) -> None:
 
 
 @pytest.mark.req("SO-05")
+@pytest.mark.parametrize(
+    ("rel", "name"),
+    [("plugins/p/scripts/helpers_test.py", "helpers_test"), ("plugins/p/scripts/tests/support.py", "tests.support")],
+)
+def test_a_test_or_support_module_that_a_hook_imports_is_checked(tmp_path: Path, rel: str, name: str) -> None:
+    _hook_plugin(tmp_path, f"import hooklib\nimport {name}\n")
+    _hooks(tmp_path, "p", {"type": "command", "command": HOOK, "timeout": 10})
+    _write(tmp_path, rel, "import json\n")
+    assert _codes(tmp_path) == []
+    _write(tmp_path, rel, "import socket\nimport yaml\n")
+    assert _codes(tmp_path) == [(rel, "IM-03"), (rel, "IM-01")]
+
+
+@pytest.mark.req("SO-05")
+@pytest.mark.parametrize(
+    "body",
+    ["import importlib\nimportlib.import_module('x')\n", "from importlib import import_module\nimport_module('x')\n"],
+)
+def test_hook_code_may_not_load_a_module_by_name(tmp_path: Path, body: str) -> None:
+    _hook_plugin(tmp_path, "import hooklib\n")
+    _hooks(tmp_path, "p", {"type": "command", "command": HOOK, "timeout": 10})
+    _write(tmp_path, "plugins/p/scripts/hooklib.py", body)
+    assert _codes(tmp_path) == [("plugins/p/scripts/hooklib.py", "IM-03")]
+    _plugin(tmp_path, body=body)
+    assert ("plugins/p/src/pkg_p/mod.py", "IM-03") not in _codes(tmp_path)
+
+
+@pytest.mark.req("SO-05")
 def test_hook_code_may_import_its_own_plugin_only(tmp_path: Path) -> None:
     _plugin(tmp_path, "other")
     _hook_plugin(tmp_path, "import hooklib\n")

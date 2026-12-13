@@ -4,7 +4,9 @@ import ast
 from dataclasses import dataclass
 from pathlib import Path
 
-SKIP_PARTS = frozenset({"tests", "fixtures", "evals", "out", ".venv", "__pycache__", "node_modules", "mutants"})
+SUPPORT_PARTS = frozenset({"tests", "fixtures", "evals"})
+IGNORE_PARTS = frozenset({"out", ".venv", "__pycache__", "node_modules", "mutants"})
+SKIP_PARTS = SUPPORT_PARTS | IGNORE_PARTS
 
 
 @dataclass(frozen=True)
@@ -14,6 +16,7 @@ class Module:
     rel: str
     name: str
     is_test: bool
+    is_support: bool = False
 
 
 @dataclass(frozen=True)
@@ -40,12 +43,13 @@ def modules(root: Path) -> list[Module]:
     for plugin_dir in sorted(p for p in (root / "plugins").glob("*") if p.is_dir()):
         for path in sorted(plugin_dir.rglob("*.py")):
             rel_parts = path.relative_to(plugin_dir).parts
-            if SKIP_PARTS & set(rel_parts[:-1]):
+            if IGNORE_PARTS & set(rel_parts[:-1]):
                 continue
+            support = bool(SUPPORT_PARTS & set(rel_parts[:-1]))
             name = _module_name(plugin_dir, path)
             if name is not None:
                 rel = path.relative_to(root).as_posix()
-                found.append(Module(plugin_dir.name, path, rel, name, is_test_file(path)))
+                found.append(Module(plugin_dir.name, path, rel, name, support or is_test_file(path), support))
     return found
 
 
@@ -71,6 +75,18 @@ def calls(tree: ast.Module, names: frozenset[str]) -> list[Imported]:
         for node in ast.walk(tree)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in names
     ]
+
+
+def loads_by_name(tree: ast.Module) -> list[Imported]:
+    found: list[Imported] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        name = func.id if isinstance(func, ast.Name) else func.attr if isinstance(func, ast.Attribute) else ""
+        if name == "import_module":
+            found.append(Imported(name, node.lineno))
+    return found
 
 
 def resolve(name: str, by_name: dict[str, Module]) -> list[Module]:

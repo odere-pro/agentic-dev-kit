@@ -84,13 +84,13 @@ A feature folder is a folder directly under a feature root. Hidden folders, `__p
 
 ## Import lint
 
-`lint_imports` keeps plugin code small and safe. Run `make lint-imports`. It reads each module under `plugins/*/src` and `plugins/*/scripts`. It skips test files and the folders `tests`, `fixtures` and `evals`.
+`lint_imports` keeps plugin code small and safe. Run `make lint-imports`. It reads each module under `plugins/*/src` and `plugins/*/scripts`. It skips test files and the folders `tests`, `fixtures` and `evals`, unless hook code imports them.
 
 | Code | Finding |
 |---|---|
 | `IM-01` | A module imports a module that is not in the standard library and not in the kit |
 | `IM-02` | Hook code imports from another plugin. Hook code is each script in `hooks/hooks.json` and the modules that it imports |
-| `IM-03` | A module imports a network or unsafe module, or calls `eval`, `exec` or `__import__` |
+| `IM-03` | A module imports a network or unsafe module, or calls `eval`, `exec`, `compile` or `__import__`. In hook code, a call to `import_module` is also a finding |
 | `IM-04` | A hook command is not `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"`, the script is missing, or the timeout is not 1 to 10 seconds |
 | `IM-05` | A module has no test. A test counts when its file name or one of its imports names the module |
 | `IM-06` | A module does not parse |

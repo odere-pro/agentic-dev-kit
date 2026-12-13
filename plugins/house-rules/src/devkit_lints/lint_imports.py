@@ -15,6 +15,7 @@ from devkit_lints.import_graph import (
     has_test,
     hook_closure,
     imports,
+    loads_by_name,
     modules,
     resolve,
     script_mentions,
@@ -98,7 +99,9 @@ def _hook_entries(plugin_dir: Path, rel: str, by_script: dict[str, Module]) -> t
     return entries, found
 
 
-def _hook_findings(root: Path, plugin: str, mods: list[Module], trees: dict[Path, ast.Module]) -> list[Finding]:
+def _hook_findings(
+    root: Path, plugin: str, mods: list[Module], trees: dict[Path, ast.Module], kit: frozenset[str]
+) -> list[Finding]:
     plugin_dir = root / "plugins" / plugin
     if not (plugin_dir / "hooks/hooks.json").is_file():
         return []
@@ -106,7 +109,7 @@ def _hook_findings(root: Path, plugin: str, mods: list[Module], trees: dict[Path
     by_script = {m.name: m for m in own if m.path.parent.name == "scripts"}
     rel = (plugin_dir / "hooks/hooks.json").relative_to(root).as_posix()
     entries, found = _hook_entries(plugin_dir, rel, by_script)
-    by_name = {m.name: m for m in mods if not m.is_test}
+    by_name = {m.name: m for m in mods if m.plugin == plugin}
     others = {m.name.split(".")[0] for m in mods if m.plugin != plugin} - {m.name.split(".")[0] for m in own}
     for m in hook_closure(entries, by_name, trees):
         found += [
@@ -114,6 +117,11 @@ def _hook_findings(root: Path, plugin: str, mods: list[Module], trees: dict[Path
             for item in imports(trees[m.path])
             if item.name.split(".")[0] in others
         ]
+        found += [
+            Finding(m.rel, c.line, "IM-03", "hook code loads a module by name") for c in loads_by_name(trees[m.path])
+        ]
+        if m.is_test:
+            found += _module_findings(m, trees[m.path], kit, False)
     return found
 
 
@@ -125,7 +133,7 @@ def _is_trivial(tree: ast.Module) -> bool:
 
 
 def _test_findings(plugin: str, mods: list[Module], trees: dict[Path, ast.Module]) -> list[Finding]:
-    tests = [m for m in mods if m.plugin == plugin and m.is_test]
+    tests = [m for m in mods if m.plugin == plugin and m.is_test and not m.is_support]
     known = {m.name for m in mods}
     names, mentions = tested_names(tests, trees, known), script_mentions(tests)
     return [
@@ -156,7 +164,7 @@ def scan(root: Path, exempt: frozenset[str] = frozenset()) -> list[Finding]:
         if not m.is_test and m.path in trees:
             found += _module_findings(m, trees[m.path], kit, m.rel in exempt)
     for plugin in sorted({m.plugin for m in mods}):
-        found += _hook_findings(root, plugin, mods, trees) + _test_findings(plugin, mods, trees)
+        found += _hook_findings(root, plugin, mods, trees, kit) + _test_findings(plugin, mods, trees)
     found += _exempt_findings(mods, trees, exempt)
     return sorted(set(found), key=lambda f: (f.rel, f.line, f.code, f.detail))
 
