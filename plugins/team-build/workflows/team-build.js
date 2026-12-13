@@ -166,7 +166,8 @@ const SYNC_ROUNDS = 2
 const PLAN_DIR = TASKS.includes('/') ? TASKS.slice(0, TASKS.lastIndexOf('/') + 1) : ''
 const STATE = named(A.state) ? A.state : `${PLAN_DIR}.team-run/plan-state.txt`
 const CHANGES = `${PLAN_DIR}PLAN-CHANGES.md`
-const IGNORE = [STATE.includes('/') ? STATE.slice(0, STATE.lastIndexOf('/') + 1) : STATE, CHANGES]
+const BLOCKED = `${PLAN_DIR}BLOCKED.md`
+const IGNORE = [STATE.includes('/') ? STATE.slice(0, STATE.lastIndexOf('/') + 1) : STATE, CHANGES, BLOCKED]
 const stats = { runs: 0, handovers: 0, sendbacks: 0, rounds: 0, blocked: 0, stale: 0, replans: 0, followups_added: 0, sync_rounds: 0, unresolved: 0 }
 const ROLE_MODEL = { orchestrator: 'sonnet', 'product-manager': 'opus', 'engineering-manager': 'opus', 'compliance-officer': 'opus', 'privacy-officer': 'opus', developer: 'sonnet', 'document-author': 'sonnet', qa: 'haiku', reviewer: 'opus', tester: 'sonnet' }
 const ROLE_TYPE = { 'compliance-officer': 'reg-check:compliance-officer', reviewer: 'house-rules:reviewer', tester: 'house-rules:tester' }
@@ -227,6 +228,7 @@ let lastPrint = null
 let pending = ''
 let ownFiles = []
 const doneIds = new Set()
+const blockedIds = new Set()
 async function takePrint(label, ph, save) {
   const files = [...kinds.requirements, ...kinds.design]
   const r = await shell(printCommand({ files, state: STATE, base: lastPrint ? lastPrint.head : '', version, pending, save }), label, ph)
@@ -237,11 +239,14 @@ async function takePrint(label, ph, save) {
 
 const acList = t => '- ' + (t.ac || []).join('\n- ')
 const BUILDER = { code: 'developer', docs: 'document-author' }
+const noResult = who => [{ ac: 'agent result', command: '', tail: '', fix: `the ${who} returned no result; read the log, then run the task again` }]
+const blockedLines = b => [`- ${b.id} ${b.title}: blocked after ${b.sendbacks} send-backs (lane ${b.lane}, plan v${version}).`, ...(b.blocked || []).map(f => `  - ${f.ac}: ${f.fix}`)]
 
 async function runTask(t) {
   const builder = BUILDER[t.lane] || null
   const res = { id: t.id, title: t.title, lane: t.lane, phase: t.phase, done: false, sendbacks: 0, follow_ups: [], summary: '', files: [] }
   let fails = null
+  let lost = false
   for (let round = 0; round < 3; round++) {
     if (round > 0 && sourcesMoved(lastPrint, await takePrint(`print:${t.id}`, 'Build', false))) {
       res.stale = true; stats.stale++; log(`${t.id}: a source changed before fix round ${round}; the task waits for a replan`); break
@@ -251,13 +256,13 @@ async function runTask(t) {
         ? `Build task ${t.id}: ${t.title}.\nSpec: ${t.spec}\nAcceptance criteria:\n${acList(t)}`
         : `Fix round ${round} for task ${t.id}: ${t.title}. QA sent it back. Fix each failure, then run the checks again.\nFailures: ${JSON.stringify(fails)}\nAcceptance criteria:\n${acList(t)}`
       const b = await run(builder, bp, BUILD, `${builder}:${t.id}`, 'Build')
-      if (!b) break
+      if (!b) { fails = noResult(builder); lost = true; break }
       res.summary = b.summary
       res.files.push(...(b.files || []))
       res.follow_ups.push(...(b.follow_ups || []))
     }
     const q = await run('qa', `Check task ${t.id}: ${t.title} (lane ${t.lane}).\nAcceptance criteria:\n${acList(t)}`, QA, `qa:${t.id}`, 'Build')
-    if (!q) break
+    if (!q) { fails = noResult('qa'); lost = true; break }
     if (q.pass) {
       res.done = true
       if (q.needs_tester) {
@@ -270,7 +275,7 @@ async function runTask(t) {
     if (!builder) { res.follow_ups.push(...fails.map(f => ({ title: `Fix: ${f.ac}`, lane: 'code', reason: f.fix, ac: [f.ac] }))); break }
     if (round < 2) { res.sendbacks++; stats.sendbacks++; log(`qa:${t.id} sent the task back to ${builder} (${fails.length} failures)`) }
   }
-  if (!res.done && builder && !res.stale) { res.blocked = fails; stats.blocked++ }
+  if (!res.done && !res.stale && (builder || lost)) { res.blocked = fails; stats.blocked++ }
   return res
 }
 
@@ -401,12 +406,15 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
   const o = await run('orchestrator',
     `Update ${TASKS} and pick the next tasks.\n` +
     `Results of the last round: ${JSON.stringify(results.map(r => ({ id: r.id, done: r.done, blocked: r.blocked || null, stale: r.stale || null })))}\n` +
+    `Blocked ids (the script wrote them to ${BLOCKED}; never pick one): ${JSON.stringify([...blockedIds])}\n` +
     `Accepted follow-ups (add each as a new task): ${JSON.stringify(accepted)}\n` +
-    'Steps: remove each done task; keep a blocked task and write its failures under it; keep a stale task open, because its source changed and the plan was updated; add the accepted follow-ups; pick at most one ready task per lane of the profile. A task is ready when each task it waits on is gone from the file. open_count counts every open task. Set finished: true only when the task file holds no open task. ' +
+    'Steps: remove each done task; remove each blocked task, because it is in ' + BLOCKED + '; keep a stale task open, because its source changed and the plan was updated; add the accepted follow-ups with a new id each, never a blocked id; pick at most one ready task per lane of the profile. A task is ready when each task it waits on is done. A task that waits on a blocked task is not ready: name it in blocked_on_owner. open_count counts every open task. Set finished: true only when the task file holds no open task. ' +
     'Return closed_phases: each phase that had tasks before this update and has none now. If a ready task waits on an owner step, say so in blocked_on_owner.',
     ORCH, 'orchestrator', 'Build')
   accepted = []
   if (!o) { status = 'orchestrator failed'; break }
+  const next = (o.next || []).filter(t => !blockedIds.has(t.id))
+  if (next.length < (o.next || []).length) log(`dropped ${o.next.length - next.length} picks of blocked tasks`)
   lastPrint = (await takePrint('print', 'Build', true)) || lastPrint
   let reviewFollow = []
   if (o.closed_phases && o.closed_phases.length) {
@@ -421,8 +429,8 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
     ])
     reviewFollow = reviews.flatMap(r => (r ? r.follow_ups : []))
   }
-  const isFinished = o.finished || (o.open_count === 0 && !o.next.length)
-  if (isFinished || !o.next.length) {
+  const isFinished = o.finished || (o.open_count === 0 && !next.length)
+  if (isFinished || !next.length) {
     const d = reviewFollow.length ? await triage(reviewFollow, 'follow-ups from the phase reviews') : []
     accepted = d.filter(x => x.action === 'add' || x.action === 'split')
     stats.followups_added += accepted.length
@@ -430,12 +438,14 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
     status = isFinished ? 'finished' : o.blocked_on_owner ? `blocked on owner: ${o.blocked_on_owner}` : 'stalled: no ready task'
     break
   }
-  results = (await parallel(o.next.map(t => () => runTask(t)))).filter(Boolean)
+  results = (await parallel(next.map(t => () => runTask(t)))).filter(Boolean)
   results.filter(r => r.done).forEach(r => doneIds.add(r.id))
   ownFiles = results.flatMap(r => r.files)
   let follow = results.flatMap(r => r.follow_ups).concat(reviewFollow)
   const blocked = results.filter(r => r.blocked)
-  if (blocked.length) follow = follow.concat(blocked.map(b => ({ title: `Blocked after 2 send-backs: task ${b.id} ${b.title}`, lane: b.lane, reason: 'cut or split it by the cut order of the profile', ac: [] })))
+  blocked.forEach(b => { blockedIds.add(b.id); log(`${b.id}: blocked; moved to ${BLOCKED}`) })
+  if (blocked.length) await shell(writeCommand(BLOCKED, blocked.flatMap(blockedLines), true), 'write', 'Build')
+  if (blocked.length) follow = follow.concat(blocked.map(b => ({ title: `Blocked after 2 send-backs: task ${b.id} ${b.title}`, lane: b.lane, reason: `It is in ${BLOCKED} and out of the task file. Split it into smaller tasks or add a changed task, each with a new id, or cut it by the cut order of the profile`, ac: [] })))
   const decisions = await triage(follow, 'follow-ups from the builders, QA and the reviews')
   accepted = decisions.filter(d => d.action === 'add' || d.action === 'split')
   stats.followups_added += accepted.length

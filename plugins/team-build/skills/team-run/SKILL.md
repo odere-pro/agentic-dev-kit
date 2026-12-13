@@ -38,8 +38,9 @@ The role team runs only on request. The owner must say "role team". Never start 
 4. The run ends with "waiting for owner: <stop>" at each of its stops. Report that status and ask the owner. The stops are "after the plan", "before the close" and "after a replan".
 5. The run looks for a change at its start and before each build round. A change is an edit of the task file, a product or design source of the profile, or code that the team did not write. Then it pauses, the product manager (PM) and the engineering manager (EM) replan the affected tasks, and the plan version goes up. `PLAN-CHANGES.md` next to the task file holds one entry for each version. Each agent prompt names the version.
 6. A large replan ends with "waiting for owner: after a replan". To go on, run again with `resumed: true` and the approval `{ "stop": "after a replan", "person": "<name>" }`. One approval passes one replan stop.
-7. Agents: `product-manager`, `engineering-manager`, `developer`, `document-author`, `qa`, `privacy-officer`. Each agent reads the profile first.
-8. If the session does not load plugin workflows, give the script path `plugins/team-build/workflows/team-build.js` to the Workflow tool.
+7. A task that fails QA after 2 send-backs, or whose agent returns no result, goes to `BLOCKED.md` next to the task file. The run never builds it again. A task that waits on it ends the run with "blocked on owner". Report each blocked task to the owner.
+8. Agents: `product-manager`, `engineering-manager`, `developer`, `document-author`, `qa`, `privacy-officer`. Each agent reads the profile first.
+9. If the session does not load plugin workflows, give the script path `plugins/team-build/workflows/team-build.js` to the Workflow tool.
 
 ## Rules
 
