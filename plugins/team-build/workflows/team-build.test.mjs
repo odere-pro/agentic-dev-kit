@@ -259,7 +259,7 @@ test('TB-32 a split of the blocked task reaches the PM with the BLOCKED.md hint'
   )
   const triage = r.calls.find(c => c.opts.label === 'pm:triage')
   assert.ok(triage)
-  assert.match(triage.prompt, /Blocked after 2 send-backs: task T-1/)
+  assert.match(triage.prompt, /Blocked after 3 failed QA checks: task T-1/)
   assert.match(triage.prompt, /BLOCKED\.md/)
 })
 
@@ -281,4 +281,29 @@ test('TB-33 a QA check with no result blocks the task', async () => {
   )
   assert.equal(r.result.stats.blocked, 1)
   assert.ok(blockedWrite(r))
+})
+
+const QTASK = { ...TASK, id: 'Q-1', lane: 'qa', title: 'check' }
+const QPICK = { ...DONE, finished: false, open_count: 1, next: [QTASK] }
+
+test('TB-34 a qa-lane task is blocked after its third failed check and never checked again', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [QPICK, QPICK, QPICK, QPICK, DONE] }), qa: FAIL, pm: { decisions: [], handover: false } },
+  )
+  assert.equal(r.calls.filter(c => c.opts.label.startsWith('qa:Q-1')).length, 3)
+  assert.equal(r.result.stats.blocked, 1)
+  assert.match(blockedWrite(r).prompt, /Q-1 check: blocked after 3 failed QA checks/)
+  assert.ok(r.logs.some(l => /dropped 1 picks of blocked tasks/.test(l)))
+})
+
+test('TB-34 one failed check of a qa-lane task gives follow-ups and does not block it', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [QPICK, DONE] }), qa: FAIL, pm: { decisions: [], handover: false } },
+  )
+  assert.equal(r.result.stats.blocked, 0)
+  assert.equal(blockedWrite(r), undefined)
+  assert.match(r.calls.find(c => c.opts.label === 'pm:triage').prompt, /Fix: a/)
+  assert.match(picksOf(r)[1].prompt, /qa task whose check failed waits on its fix tasks/)
 })

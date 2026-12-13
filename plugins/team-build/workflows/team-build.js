@@ -163,6 +163,7 @@ const MAX_ROUNDS = A.maxRounds || 30
 const APPROVALS = A.approvals || []
 const SKIP_PLAN = !!A.resumed || !!A.skipPlan
 const SYNC_ROUNDS = 2
+const QA_LANE_CHECKS = 3
 const PLAN_DIR = TASKS.includes('/') ? TASKS.slice(0, TASKS.lastIndexOf('/') + 1) : ''
 const STATE = named(A.state) ? A.state : `${PLAN_DIR}.team-run/plan-state.txt`
 const CHANGES = `${PLAN_DIR}PLAN-CHANGES.md`
@@ -229,6 +230,7 @@ let pending = ''
 let ownFiles = []
 const doneIds = new Set()
 const blockedIds = new Set()
+const qaFails = new Map()
 async function takePrint(label, ph, save) {
   const files = [...kinds.requirements, ...kinds.design]
   const r = await shell(printCommand({ files, state: STATE, base: lastPrint ? lastPrint.head : '', version, pending, save }), label, ph)
@@ -240,13 +242,14 @@ async function takePrint(label, ph, save) {
 const acList = t => '- ' + (t.ac || []).join('\n- ')
 const BUILDER = { code: 'developer', docs: 'document-author' }
 const noResult = who => [{ ac: 'agent result', command: '', tail: '', fix: `the ${who} returned no result; read the log, then run the task again` }]
-const blockedLines = b => [`- ${b.id} ${b.title}: blocked after ${b.sendbacks} send-backs (lane ${b.lane}, plan v${version}).`, ...(b.blocked || []).map(f => `  - ${f.ac}: ${f.fix}`)]
+const blockedLines = b => [`- ${b.id} ${b.title}: blocked after ${b.failedChecks} failed QA checks (lane ${b.lane}, plan v${version}).`, ...(b.blocked || []).map(f => `  - ${f.ac}: ${f.fix}`)]
 
 async function runTask(t) {
   const builder = BUILDER[t.lane] || null
-  const res = { id: t.id, title: t.title, lane: t.lane, phase: t.phase, done: false, sendbacks: 0, follow_ups: [], summary: '', files: [] }
+  const res = { id: t.id, title: t.title, lane: t.lane, phase: t.phase, done: false, sendbacks: 0, failedChecks: 0, follow_ups: [], summary: '', files: [] }
   let fails = null
   let lost = false
+  let spent = false
   for (let round = 0; round < 3; round++) {
     if (round > 0 && sourcesMoved(lastPrint, await takePrint(`print:${t.id}`, 'Build', false))) {
       res.stale = true; stats.stale++; log(`${t.id}: a source changed before fix round ${round}; the task waits for a replan`); break
@@ -272,10 +275,18 @@ async function runTask(t) {
       break
     }
     fails = q.failures
-    if (!builder) { res.follow_ups.push(...fails.map(f => ({ title: `Fix: ${f.ac}`, lane: 'code', reason: f.fix, ac: [f.ac] }))); break }
+    res.failedChecks++
+    if (!builder) {
+      const n = (qaFails.get(t.id) || 0) + 1
+      qaFails.set(t.id, n)
+      res.failedChecks = n
+      spent = n >= QA_LANE_CHECKS
+      res.follow_ups.push(...fails.map(f => ({ title: `Fix: ${f.ac}`, lane: 'code', reason: f.fix, ac: [f.ac] })))
+      break
+    }
     if (round < 2) { res.sendbacks++; stats.sendbacks++; log(`qa:${t.id} sent the task back to ${builder} (${fails.length} failures)`) }
   }
-  if (!res.done && !res.stale && (builder || lost)) { res.blocked = fails; stats.blocked++ }
+  if (!res.done && !res.stale && (builder || lost || spent)) { res.blocked = fails; stats.blocked++ }
   return res
 }
 
@@ -408,7 +419,7 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
     `Results of the last round: ${JSON.stringify(results.map(r => ({ id: r.id, done: r.done, blocked: r.blocked || null, stale: r.stale || null })))}\n` +
     `Blocked ids (the script wrote them to ${BLOCKED}; never pick one): ${JSON.stringify([...blockedIds])}\n` +
     `Accepted follow-ups (add each as a new task): ${JSON.stringify(accepted)}\n` +
-    'Steps: remove each done task; remove each blocked task, because it is in ' + BLOCKED + '; keep a stale task open, because its source changed and the plan was updated; add the accepted follow-ups with a new id each, never a blocked id; pick at most one ready task per lane of the profile. A task is ready when each task it waits on is done. A task that waits on a blocked task is not ready: name it in blocked_on_owner. open_count counts every open task. Set finished: true only when the task file holds no open task. ' +
+    'Steps: remove each done task; remove each blocked task, because it is in ' + BLOCKED + '; keep a stale task open, because its source changed and the plan was updated; a qa task whose check failed waits on its fix tasks, so keep it open and do not pick it until they are done; add the accepted follow-ups with a new id each, never a blocked id; pick at most one ready task per lane of the profile. A task is ready when each task it waits on is done. A task that waits on a blocked task is not ready: name it in blocked_on_owner. open_count counts every open task. Set finished: true only when the task file holds no open task. ' +
     'Return closed_phases: each phase that had tasks before this update and has none now. If a ready task waits on an owner step, say so in blocked_on_owner.',
     ORCH, 'orchestrator', 'Build')
   accepted = []
@@ -445,7 +456,7 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
   const blocked = results.filter(r => r.blocked)
   blocked.forEach(b => { blockedIds.add(b.id); log(`${b.id}: blocked; moved to ${BLOCKED}`) })
   if (blocked.length) await shell(writeCommand(BLOCKED, blocked.flatMap(blockedLines), true), 'write', 'Build')
-  if (blocked.length) follow = follow.concat(blocked.map(b => ({ title: `Blocked after 2 send-backs: task ${b.id} ${b.title}`, lane: b.lane, reason: `It is in ${BLOCKED} and out of the task file. Split it into smaller tasks or add a changed task, each with a new id, or cut it by the cut order of the profile`, ac: [] })))
+  if (blocked.length) follow = follow.concat(blocked.map(b => ({ title: `Blocked after ${b.failedChecks} failed QA checks: task ${b.id} ${b.title}`, lane: b.lane, reason: `It is in ${BLOCKED} and out of the task file. Split it into smaller tasks or add a changed task, each with a new id, or cut it by the cut order of the profile`, ac: [] })))
   const decisions = await triage(follow, 'follow-ups from the builders, QA and the reviews')
   accepted = decisions.filter(d => d.action === 'add' || d.action === 'split')
   stats.followups_added += accepted.length

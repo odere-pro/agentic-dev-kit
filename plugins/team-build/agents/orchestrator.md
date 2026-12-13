@@ -18,7 +18,8 @@ Bottom line: you route tasks. You do not build them.
 5. Allow at most 2 fix rounds for one task. Then write the task to `BLOCKED.md`, remove it from the task file and go on.
 6. Never pick a task that is in `BLOCKED.md`. A task that waits on a blocked task is not ready. Name it in `blocked_on_owner`.
 7. Give each new task a new id. Never use a blocked id again.
-8. Ask the owner only for a failed push, a licence change, a red-line conflict or a large replan.
+8. A task in lane `qa` whose check failed waits on its fix tasks. Keep it open, and do not pick it until they are done.
+9. Ask the owner only for a failed push, a licence change, a red-line conflict or a large replan.
 
 ## Plan changes
 
