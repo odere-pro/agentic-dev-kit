@@ -6,8 +6,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 
-import yaml
-
+from devkit_config.yaml_subset import load as load_yaml
 from devkit_regcheck.config import Config
 
 Status = Literal["PASS", "FAIL", "WARN", "REVIEW", "ANSWERED", "SKIP", "ERROR"]
@@ -106,7 +105,7 @@ def load_declared(cfg: Config, app: str) -> dict[str, object] | None:
     path = cfg.path("regulations", app)
     if path is None or not path.is_file():
         return None
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data = load_yaml(path.read_text(encoding="utf-8"), source=str(path))
     return data if isinstance(data, dict) else None
 
 

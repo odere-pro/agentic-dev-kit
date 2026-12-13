@@ -7,9 +7,9 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
-import yaml
-
+from devkit_config.yaml_subset import load as load_yaml
 from devkit_lints.intent_render import FLAG_CALL_COUNT, FLAG_PRIVATE, IntentRow, render
 from devkit_lints.settings import EVIDENCE_DEFAULTS, WORKLOG_DEFAULTS, ConfigError, typed_table
 
@@ -192,7 +192,7 @@ def collect_rows(root: Path, app: str) -> list[IntentRow]:
 
 
 def load_musts(path: Path) -> list[dict[str, str]]:
-    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    raw: Any = load_yaml(path.read_text(encoding="utf-8"), source=str(path)) or {}
     musts = [r for r in raw.get("requirements", []) if MUST_ID.match(str(r.get("id", "")))]
     return sorted(musts, key=lambda r: int(MUST_ID.match(r["id"]).group(1)))  # type: ignore[union-attr]
 

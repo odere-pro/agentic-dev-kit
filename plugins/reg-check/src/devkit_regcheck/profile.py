@@ -1,64 +1,68 @@
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal
+from types import MappingProxyType
+from typing import Any
 
-import yaml
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
+from devkit_config.strict import Fields, SchemaError
+from devkit_config.yaml_subset import YamlError
+from devkit_config.yaml_subset import load as load_yaml
 
 UNKNOWN = "unknown"
-Route = Literal["local_only", "cloud_fallback", "cloud_only", "none", "unknown"]
-User = Literal["clinician", "patient", "staff", "unknown"]
-Domain = Literal["medical", "general", "unknown"]
+EVIDENCE = r"^(\S+:\d+)?$"
+FLAG = (True, False, UNKNOWN)
+CHOICES: dict[str, tuple[object, ...]] = {
+    "domain": ("medical", "general", UNKNOWN),
+    "model_route": ("local_only", "cloud_fallback", "cloud_only", "none", UNKNOWN),
+    "user_type": ("clinician", "patient", "staff", UNKNOWN),
+}
+FIELD_NAMES = (
+    "domain",
+    "personal_data",
+    "health_data",
+    "sweden",
+    "medical_purpose",
+    "uses_model",
+    "model_route",
+    "user_type",
+    "inside_ehr",
+    "essential_supplier",
+    "incident_signal",
+)
+PROFILE_KEYS = ("schema", "version", "app", "fields")
 
 
-class _Entry(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    evidence: str = Field(default="", pattern=r"^(\S+:\d+)?$")
+@dataclass(frozen=True)
+class Entry:
+    value: object = UNKNOWN
+    evidence: str = ""
 
 
-class Flag(_Entry):
-    value: StrictBool | Literal["unknown"] = "unknown"
+def _entry(name: str, data: object) -> Entry:
+    f = Fields(data, ("fields", name), allowed=("value", "evidence"))
+    value = f.choice("value", CHOICES.get(name, FLAG), UNKNOWN)
+    return Entry(value, f.text("evidence", "", pattern=EVIDENCE))
 
 
-class RouteEntry(_Entry):
-    value: Route = "unknown"
-
-
-class UserEntry(_Entry):
-    value: User = "unknown"
-
-
-class DomainEntry(_Entry):
-    value: Domain = "unknown"
-
-
-class Fields(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    domain: DomainEntry = DomainEntry()
-    personal_data: Flag = Flag()
-    health_data: Flag = Flag()
-    sweden: Flag = Flag()
-    medical_purpose: Flag = Flag()
-    uses_model: Flag = Flag()
-    model_route: RouteEntry = RouteEntry()
-    user_type: UserEntry = UserEntry()
-    inside_ehr: Flag = Flag()
-    essential_supplier: Flag = Flag()
-    incident_signal: Flag = Flag()
-
-
-class Profile(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    schema_name: Literal["regulation-profile"] = Field(default="regulation-profile", alias="schema")
-    version: Literal[1] = 1
+@dataclass(frozen=True)
+class Profile:
     app: str = ""
-    fields: Fields = Fields()
+    fields: MappingProxyType[str, Entry] = field(default_factory=lambda: MappingProxyType({}))
+
+    @classmethod
+    def from_mapping(cls, data: object) -> Profile:
+        f = Fields(data, allowed=PROFILE_KEYS)
+        f.choice("schema", ("regulation-profile",), "regulation-profile")
+        f.choice("version", (1,), 1)
+        given = Fields(f.mapping("fields", {}), ("fields",), allowed=FIELD_NAMES)
+        entries = {name: _entry(name, given.data[name]) for name in FIELD_NAMES if name in given.data}
+        return cls(f.text("app", ""), MappingProxyType(entries))
 
     def resolved(self) -> dict[str, object]:
         out: dict[str, object] = {}
-        for name in Fields.model_fields:
-            entry = getattr(self.fields, name)
+        for name in FIELD_NAMES:
+            entry = self.fields.get(name, Entry())
             out[name] = entry.value if entry.evidence else UNKNOWN
         return out
 
@@ -67,21 +71,21 @@ class ProfileError(ValueError):
     pass
 
 
-def _describe(err: ValidationError) -> str:
-    parts = []
-    for item in err.errors():
-        loc = [str(p) for p in item["loc"] if p != "fields"]
-        parts.append(f"field {'.'.join(loc) or '-'}: {item['msg']}")
-    return "; ".join(parts)
+def _describe(err: SchemaError) -> str:
+    loc = [str(p) for p in err.path if p != "fields"]
+    return f"field {'.'.join(loc) or '-'}: {err.msg}"
 
 
 def load_profile(path: Path) -> Profile:
     if not path.is_file():
         raise ProfileError(f"profile not found: {path}")
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    try:
+        data: Any = load_yaml(path.read_text(encoding="utf-8"), source=path.name)
+    except YamlError as err:
+        raise ProfileError(f"profile {err}") from err
     if not isinstance(data, dict):
         raise ProfileError(f"profile {path.name} must be a mapping")
     try:
-        return Profile.model_validate(data)
-    except ValidationError as err:
+        return Profile.from_mapping(data)
+    except SchemaError as err:
         raise ProfileError(f"profile {path.name}: {_describe(err)}") from err

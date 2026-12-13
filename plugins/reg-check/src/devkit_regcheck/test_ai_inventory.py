@@ -47,7 +47,7 @@ def fresh(repo: Path) -> Path:
 def test_inventory_module_imports_no_other_plugin_and_no_app_package() -> None:
     text = Path(ai_inventory.__file__).read_text(encoding="utf-8")
     imports = re.findall(r"^(?:from|import)\s+([\w.]+)", text, re.M)
-    allowed = {"__future__", "argparse", "ast", "sys", "dataclasses", "pathlib", "typing", "urllib", "yaml", "pydantic"}
+    allowed = {"__future__", "argparse", "ast", "sys", "dataclasses", "pathlib", "typing", "urllib"}
     assert {i.split(".")[0] for i in imports} <= allowed | {"devkit_config", "devkit_regcheck"}
     assert "pydantic_ai" not in text
 

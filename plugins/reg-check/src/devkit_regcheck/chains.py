@@ -6,8 +6,8 @@ from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlparse
 
-import yaml
-
+from devkit_config.yaml_subset import YamlError
+from devkit_config.yaml_subset import load as load_yaml
 from devkit_regcheck.core import Check, Ctx, Finding
 
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
@@ -97,8 +97,8 @@ def load(ctx: Ctx) -> Setup:
         return Setup()
     rel, text = ctx.rel(path), path.read_text(encoding="utf-8")
     try:
-        data = _table(yaml.safe_load(text))
-    except yaml.YAMLError:
+        data = _table(load_yaml(text, source=rel))
+    except YamlError:
         return Setup(rel, f"{path.name} does not parse as YAML")
     lines = text.splitlines()
     problem = _shape_error(data, lines, rel)

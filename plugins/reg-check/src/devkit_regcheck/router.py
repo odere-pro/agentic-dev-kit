@@ -5,9 +5,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
-
 import devkit_config
+from devkit_config.yaml_subset import dump as dump_yaml
 from devkit_regcheck.config import Config
 from devkit_regcheck.core import declared_ids, load_declared
 from devkit_regcheck.profile import UNKNOWN, Profile, ProfileError, load_profile
@@ -212,5 +211,5 @@ def route_main(argv: list[str]) -> int:
     print(format_table(routes))
     print(f"missing: {', '.join(missing) or 'none'}")
     print("proposed regulations.yaml")
-    print(yaml.safe_dump(propose(routes, declared), sort_keys=False).rstrip())
+    print(dump_yaml(propose(routes, declared)).rstrip())
     return 1 if missing else 0

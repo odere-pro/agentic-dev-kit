@@ -5,69 +5,17 @@ import ast
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 from urllib.parse import urlparse
-
-import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 import devkit_config
 from devkit_regcheck.checks import PROVIDER_IMPORT, py_files
 from devkit_regcheck.config import Config
+from devkit_regcheck.models_file import Model, ModelsError, ModelsFile, Route, load_models
 
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 UNKNOWN_ROLE = "?"
 NO_CHAIN = "-"
 JOIN = " > "
-
-
-class _Table(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-
-
-class Heritage(_Table):
-    open_weights: bool | None = None
-
-
-class Provider(_Table):
-    zdr: bool | None = None
-
-
-class Route(_Table):
-    base_url: str = ""
-    data_class: str = ""
-    zdr: bool | None = None
-    provider: Provider = Provider()
-
-
-class Model(_Table):
-    route: str = ""
-    heritage: Heritage = Heritage()
-
-
-class Chain(_Table):
-    models: list[str] = Field(min_length=1)
-
-
-class Role(_Table):
-    primary: str = ""
-    owner: str = ""
-    chains: dict[str, Chain] = {}
-
-    @field_validator("chains", mode="before")
-    @classmethod
-    def _number_keys(cls, value: Any) -> Any:
-        return {str(k): v for k, v in value.items()} if isinstance(value, dict) else value
-
-
-class ModelsFile(_Table):
-    routes: dict[str, Route] = {}
-    models: dict[str, Model] = {}
-    roles: dict[str, Role] = {}
-
-
-class ModelsError(ValueError):
-    pass
 
 
 @dataclass(frozen=True)
@@ -83,22 +31,6 @@ class Row:
     chain: str
     refs: tuple[str, ...]
     owner: str
-
-
-def load_models(path: Path) -> ModelsFile:
-    if not path.is_file():
-        raise ModelsError(f"models file not found: {path.name}")
-    try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except yaml.YAMLError as exc:
-        raise ModelsError(f"{path.name} does not parse as YAML: {type(exc).__name__}") from exc
-    if not isinstance(data, dict):
-        raise ModelsError(f"{path.name} must be a mapping")
-    try:
-        return ModelsFile.model_validate(data)
-    except ValidationError as exc:
-        where = "; ".join(".".join(str(p) for p in e["loc"]) + f": {e['msg']}" for e in exc.errors())
-        raise ModelsError(f"{path.name}: {where}") from exc
 
 
 def rows(cfg: ModelsFile) -> list[Row]:

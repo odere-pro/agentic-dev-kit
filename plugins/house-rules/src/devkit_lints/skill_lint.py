@@ -7,8 +7,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
-
+from devkit_config.yaml_subset import load as load_yaml
 from devkit_lints import resolve_root
 
 MAKE_TARGET = re.compile(r"`make ([a-z-]+)")
@@ -30,7 +29,7 @@ class Plugin:
 
 def frontmatter(path: Path) -> dict[str, object]:
     parts = path.read_text(encoding="utf-8").split("---")
-    data = yaml.safe_load(parts[1]) if len(parts) >= 3 else None
+    data = load_yaml(parts[1], source=str(path)) if len(parts) >= 3 else None
     return data if isinstance(data, dict) else {}
 
 
