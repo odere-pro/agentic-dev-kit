@@ -1,0 +1,5 @@
+{
+  "name": "config-guard",
+  "version": "0.1.0",
+  "description": "Blocks a bad write to a project settings file."
+}
