@@ -105,6 +105,7 @@ markers = [
 source = ["plugins"]
 branch = true
 omit = ["*/test_*.py", "*/*_test.py", "*/mutants/*"]
+patch = ["subprocess"]
 
 [tool.coverage.report]
 show_missing = true

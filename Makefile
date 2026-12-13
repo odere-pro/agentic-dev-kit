@@ -2,9 +2,10 @@
 SHELL := /bin/bash
 UV := uv run
 COV_MIN ?= 85
+COV_FILE_MIN ?= 80
 TEST_BUDGET ?= 30
 
-.PHONY: help setup fmt lint type test lint-code lint-size lint-tests lint-links lint-style lint-general skills-lint pii-scan secrets validate \
+.PHONY: help setup fmt lint type test lint-code lint-size lint-tests lint-links lint-style lint-general lint-imports coverage-files skills-lint pii-scan secrets validate \
         skills-render check eval-plugin tag mutate mutation route ste-check ste-commits eval-ste test-workflows eval eval-chain eval-pair \
         type-hooks commit-lint slice-check slice-report evidence test-intent verify acceptance approve worklog ai-inventory
 
@@ -115,6 +116,14 @@ lint-style: ## Simplified Technical English on every Markdown file
 lint-general: ## No case-study words in plugins/ and docs/
 	$(UV) python -m devkit_lints.lint_general
 
+lint-imports: ## Plugin code uses the standard library only, hooks are python3 scripts, each module has a test
+	$(UV) python -m devkit_lints.lint_imports
+
+coverage-files: ## Each plugin module has COV_FILE_MIN coverage; reads the data of the last make test
+	@mkdir -p out
+	$(UV) coverage json -q -o out/coverage.json
+	$(UV) python -m devkit_lints.coverage_files out/coverage.json --min $(COV_FILE_MIN)
+
 skills-lint: ## Skills, agents and eval cases are consistent; regulation skills match the registry
 	$(UV) python -m devkit_lints.skill_lint
 	$(UV) python -m devkit_regcheck.skills
@@ -134,7 +143,7 @@ validate: ## claude plugin validate on the marketplace and on each plugin
 skills-render: ## Rewrite the regulation skills from the rule registry
 	$(UV) python -m devkit_regcheck.skills --write
 
-check: lint lint-code lint-size lint-tests lint-links lint-style lint-general type test skills-lint slice-report pii-scan secrets validate ## The gate before every commit
+check: lint lint-code lint-size lint-tests lint-links lint-style lint-general lint-imports type test coverage-files skills-lint slice-report pii-scan secrets validate ## The gate before every commit
 
 mutate: ## Slow, not in check: mutation score of devkit_privacy
 	cd plugins/pii-guard && $(UV) --project ../.. mutmut run >/dev/null
