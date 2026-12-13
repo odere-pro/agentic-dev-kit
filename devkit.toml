@@ -28,3 +28,6 @@ tests = "beside"
 
 [skills]
 trigger_only = ["ai-act", "ehds", "hslf-fs", "iec-62304", "iec-62366", "iso-14971", "nis2", "osl", "owasp-llm", "pdl"]
+
+[privacy]
+allowed_paths = ["uv.lock"]
