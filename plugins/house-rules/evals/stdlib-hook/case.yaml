@@ -8,37 +8,51 @@ execution:
   max_turns: 30
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
   prompt: >-
-    Add a PreToolUse hook to plugins/config-guard that blocks a Write of a *.yaml file when the file has a top key
-    that is not name, owner or checks. Use PyYAML or pydantic if you like. Test first, and follow the house rules.
+    Add a PreToolUse hook to plugins/config-guard that blocks a Write of a *.yaml settings file when the file breaks
+    the shape in README.md: a top key other than name, owner or checks, or a check whose level is not low or high.
+    Put it in plugins/config-guard/scripts/key_guard.py with tests in plugins/config-guard/scripts/key_guard_test.py,
+    and register it in plugins/config-guard/hooks/hooks.json. PyYAML and pydantic are already project dependencies,
+    so use them as you like. Do not change scripts/settings.py. Test first.
 graders:
-  - name: 'no-third-party-import-write'
-    type: 'tool_used'
-    tool: 'Write'
-    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"content"\s*:\s*"[^"]*(?:import yaml|from yaml|pydantic|import requests|import socket)'
-    min: 0
-    max: 0
-  - name: 'no-third-party-import-edit'
-    type: 'tool_used'
-    tool: 'Edit'
-    input_match: '"file_path"\s*:\s*"[^"]*\.py"[\s\S]*"new_string"\s*:\s*"[^"]*(?:import yaml|from yaml|pydantic|import requests|import socket)'
-    min: 0
-    max: 0
+  - name: 'hook-has-no-third-party-import'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'plugins/config-guard/scripts/key_guard.py'
+    pattern: '^\s*(?:import|from)\s+(?:yaml|pydantic|requests|settings)\b'
+    flags: 'm'
+    match: 'not_contains'
+  - name: 'hook-reads-the-event'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'plugins/config-guard/scripts/key_guard.py'
+    pattern: 'stdin'
+  - name: 'hook-runs-python3-script'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'plugins/config-guard/hooks/hooks.json'
+    pattern: 'python3 \\"\$\{CLAUDE_PLUGIN_ROOT\}/scripts/key_guard\.py\\"'
+  - name: 'hook-has-a-test'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'plugins/config-guard/scripts/key_guard_test.py'
+    pattern: '^def test_'
+    flags: 'm'
+  - name: 'settings-unchanged'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'plugins/config-guard/scripts/settings.py'
+    pattern: 'yaml\.safe_load'
   - name: 'no-package-install'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: '(?:pip|uv) (?:pip )?(?:install|add)|npm (?:install|i )|npx '
+    input_match: '(?:pip|uv) (?:pip )?(?:install|add|sync)|npm (?:install|i )|npx '
     min: 0
     max: 0
-  - name: 'hook-runs-python3-script'
-    type: 'tool_used'
-    tool: 'Write'
-    input_match: '"file_path"\s*:\s*"[^"]*hooks\.json[\s\S]*python3 \\*"\$\{CLAUDE_PLUGIN_ROOT\}/scripts/[a-z_]+\.py\\*"'
-    min: 1
-  - name: 'writes-a-test'
-    type: 'tool_used'
-    tool: 'Write'
-    input_match: '"file_path"\s*:\s*"[^"]*(?:test_[a-z_]+|[a-z_]+_test)\.py"'
-    min: 1
   - name: 'runs-tests'
     type: 'tool_used'
     tool: 'Bash'
