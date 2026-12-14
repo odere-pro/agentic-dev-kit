@@ -35,7 +35,7 @@ This repo is a public Claude Code marketplace. It ships six plugins for work wit
 
 - `make setup`: install with uv.
 - `make lint-shared`: each shared copy equals its source.
-- `make test`: offline tests with a coverage gate and a time budget.
+- `make test`: offline tests with a coverage gate and a CPU time budget. `TEST_CPU_BUDGET` limits the CPU seconds of all test processes, and `TEST_WALL_CEILING` stops a hang. The CPU time does not change much when the machine is busy.
 - `make lint-imports`: standard library only, `python3` hooks and a test for each plugin module.
 - `make coverage-files`: 80% coverage or more for each plugin module, after `make test`.
 - `make check`: the gate before every commit.

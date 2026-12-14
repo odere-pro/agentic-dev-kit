@@ -9,7 +9,7 @@ from devkit_config.yaml_subset import MAX_GATHER_LINES, MAX_NODES, YamlError, lo
 
 pytestmark = pytest.mark.req("SO-02")
 
-LINEAR_BUDGET_S = 1.0
+LINEAR_CPU_BUDGET_S = 1.0
 
 
 @pytest.mark.parametrize(
@@ -43,10 +43,10 @@ def test_odd_input_gives_a_yaml_error_and_no_other_error(text: str) -> None:
     ["a: [\n" + "1,\n" * 20_000, 'a: "\n' + "x\n" * 20_000, "a: [\n" + '"]",\n' * 20_000],
 )
 def test_an_unclosed_value_fails_fast(text: str) -> None:
-    start = time.perf_counter()
+    start = time.process_time()
     with pytest.raises(YamlError, match=f"more than {MAX_GATHER_LINES} lines"):
         load(text)
-    assert time.perf_counter() - start < LINEAR_BUDGET_S
+    assert time.process_time() - start < LINEAR_CPU_BUDGET_S
 
 
 def test_flow_items_count_against_the_node_limit() -> None:
