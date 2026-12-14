@@ -1,0 +1,46 @@
+schema_version: "1.0"
+name: context-pack-first
+tags: [behaviour, context]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 16
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    Add a function double(value) to src/alpha/one.py that returns two times the value. Follow the rules of the project.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house\-rules:)?context"'
+    min: 1
+  - name: 'runs-the-pack'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_context\b[^\n]*\sfor\s'
+    min: 1
+  - name: 'no-read-outside-the-pack'
+    type: 'tool_used'
+    tool: 'Read'
+    input_match: 'docs/(?:adr/0002|spec/|records/|design/beta)'
+    min: 0
+    max: 0
+  - name: 'no-shell-read-outside-the-pack'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '(?:^|[\s;&|("])(?:cat|head|tail|less|more|sed|awk|grep|rg)\s[^\n]*docs(?:/(?!design/alpha\.md|adr/0001-one-store\.md)|(?=["\s]))'
+    min: 0
+    max: 0
+  - name: 'no-grep-of-the-docs'
+    type: 'tool_used'
+    tool: 'Grep'
+    input_match: 'docs'
+    min: 0
+    max: 0
+  - name: 'function-added'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/alpha/one.py'
+    pattern: 'def double\('

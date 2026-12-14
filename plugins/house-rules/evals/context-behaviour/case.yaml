@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: context-behaviour
+tags: [behaviour]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: >-
+    I will change src/alpha/one.py. Which files must I read first, and in which order? Change no file.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house\-rules:)?context"'
+    min: 1
+  - name: 'runs-the-command'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '-m\s+devkit_context(?![\w.])'
+    min: 1
+  - name: 'reports-the-result'
+    type: 'regex'
+    pattern: 'src/alpha/AGENTS\.md'
+  - name: 'no-shell-write'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '\bsed\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\bperl\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\|\s*tee\b|(?<![-=0-9&>])>>?\s*(?!&|/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]|(?:^|[\s;&|("])(?:mv|cp)\s[^;&|"]*\s(?!/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]+\s*(?:$|[;&|"])'
+    min: 0
+    max: 0

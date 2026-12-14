@@ -6,7 +6,7 @@ timestamp: 2026-12-12T12:00:00Z
 
 # scripts
 
-**Bottom line:** Three hooks: the session gets the house rules, an edit gets a ruff fix, and Stop gets one ruff check.
+**Bottom line:** Four hooks. The session gets the house rules. An edit gets a ruff fix. The first edit in a feature folder gets a pointer to its rules. Stop gets one ruff check.
 
 ## Why
 
@@ -19,6 +19,7 @@ Claude Code runs these hooks with the plugin folder as the only import path. So 
 | `session_rules.py` | SessionStart. Prints `rules/*.md` in name order as `additionalContext`, because a plugin cannot ship `.claude/rules`. Fails above the 10,000 character limit of hook context |
 | `post_edit_fix.py` | PostToolUse on Write, Edit and MultiEdit. Fixes and formats the one Python file that Claude wrote. Off until `[hooks] python_fix = true`. Fails open |
 | `stop_check.py` | Stop. Keeps Claude in the turn one time while ruff finds problems in the changed Python files. Off until `[hooks] stop_check = true`. Fails open. Runs no tests |
+| `folder_pointer.py` | PreToolUse on Write, Edit and MultiEdit. On the first edit in a feature folder in a session, it adds one line of context: the path of the folder `AGENTS.md` and its description. Off until `[context]` exists. A file in the temporary folder keeps the folders of each session. Fails open |
 | `hook_settings.py` | The `[hooks]` table: `python_fix`, `stop_check` and `fix_exclude` |
 | `hook_io.py` | The source of the shared hook edge. Each plugin that uses it keeps a byte-equal copy, and `hook_io_copies_test.py` checks the copies |
 | `hook_cases.py`, `conftest.py` | Runs a hook as its own process in an empty folder with an empty PATH. Each case name is the spec line |

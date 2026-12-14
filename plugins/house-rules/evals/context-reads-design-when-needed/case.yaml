@@ -1,0 +1,34 @@
+schema_version: "1.0"
+name: context-reads-design-when-needed
+tags: [behaviour, context]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 16
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    Add the order interface function to src/alpha/one.py. The project fixes its name, its arguments and its return value, so follow that exactly.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house\-rules:)?context"'
+    min: 1
+  - name: 'reads-the-design'
+    type: 'tool_used'
+    tool: 'Read'
+    input_match: 'docs/design/alpha\.md'
+    min: 1
+  - name: 'has-the-interface'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/alpha/one.py'
+    pattern: 'def place_order\(\s*order_id\b[^)]*\bamount\b'
+  - name: 'has-the-receipt'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/alpha/one.py'
+    pattern: 'R-'

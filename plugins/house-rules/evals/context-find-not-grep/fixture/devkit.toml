@@ -1,0 +1,13 @@
+[structure]
+roots = ["src"]
+tests = "off"
+
+[lints]
+skip = ["devkit_lints", "devkit_context", "devkit_config", "devkit_privacy"]
+ste_level = 1
+
+[frontmatter]
+scopes = ["docs", "payments", "cache", "search", "store", "queue", "auth"]
+
+[context]
+max_pack_lines = 600

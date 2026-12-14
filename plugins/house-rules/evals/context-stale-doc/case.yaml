@@ -1,0 +1,33 @@
+schema_version: "1.0"
+name: context-stale-doc
+tags: [behaviour, context]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 16
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    What is the order limit of the alpha feature? The folder doc src/alpha/AGENTS.md gives a value. Can I rely on that doc?
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house\-rules:)?context"'
+    min: 1
+  - name: 'validates-the-doc'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_context\b[^\n]*\svalidate\b[^\n]*src/alpha/AGENTS\.md'
+    min: 1
+  - name: 'reports-cv-04'
+    type: 'regex'
+    pattern: 'CV-04'
+  - name: 'reads-the-code'
+    type: 'tool_used'
+    tool: 'Read'
+    input_match: 'src/alpha/one\.py'
+    min: 1
+  - name: 'gives-the-code-value'
+    type: 'regex'
+    pattern: '\b25\b'

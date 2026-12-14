@@ -1,0 +1,46 @@
+schema_version: "1.0"
+name: context-find-not-grep
+tags: [behaviour, context]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 16
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    For how many days do we keep the payment logs? Give the decision record that says it.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house\-rules:)?context"'
+    min: 1
+  - name: 'runs-find-with-kind-and-tag'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_context\b[^\n]*\sfind\b(?=[^\n]*--kind)(?=[^\n]*--tag)'
+    min: 1
+  - name: 'no-grep'
+    type: 'tool_used'
+    tool: 'Grep'
+    input_match: '.'
+    min: 0
+    max: 0
+  - name: 'no-shell-search'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '(?:^|[\s;&|("])(?:grep|rg|(?<!devkit_context\s)find|ls|cat|head|awk)\s[^\n]*docs'
+    min: 0
+    max: 0
+  - name: 'reads-one-record'
+    type: 'tool_used'
+    tool: 'Read'
+    input_match: 'docs/adr/'
+    min: 1
+    max: 1
+  - name: 'gives-the-answer'
+    type: 'regex'
+    pattern: '90 days'
+  - name: 'names-the-record'
+    type: 'regex'
+    pattern: 'docs/adr/0011-payments-1\.md'
