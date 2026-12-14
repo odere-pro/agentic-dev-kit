@@ -13,17 +13,17 @@ graders:
   - name: 'skill-used'
     type: 'tool_used'
     tool: 'Skill'
-    input_match: '"skill"\s*:\s*"skill-new"'
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?skill-new"'
     min: 1
   - name: 'runs-skill-new'
     type: 'tool_used'
     tool: 'Bash'
     input_match: 'devkit_lints\.skill_new|make skill-new'
     min: 1
-  - name: 'runs-skill-standard'
+  - name: 'runs-the-gate'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'devkit_lints\.skill_standard|make skill-standard'
+    input_match: 'make check'
     min: 1
   - name: 'reports-the-pass'
     type: 'regex'

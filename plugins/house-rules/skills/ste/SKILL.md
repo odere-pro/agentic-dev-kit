@@ -46,6 +46,7 @@ Fix mode rules:
 | Docs | `*.md` paths or a glob | Run the checker, then write a findings table | Edit each sentence. Run the checker again |
 | Comments | Source paths | Run the checker on each file | Edit comment and docstring text only. Then run `ste_check --same-code <old> <new>`. Exit 0 means that the code did not change |
 | Commits | `HEAD`, a range or a message file | See the commit commands | See the commit rule |
+| Chat text | Text in the request, with no file | Give the draft on stdin: `ste_check - --profile <profile> <<'EOF'`, then the draft, then `EOF`. Write no file | Change the draft in the reply. Run the checker again |
 
 Run the checker in one of these forms. Use `make ste-check FILE=<file>` if the Makefile has it. Else use `uv run python -m devkit_lints.ste_check <file>`. Else use `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_lints.ste_check <file>`.
 
@@ -145,6 +146,8 @@ Pick the subject vocabulary from the nouns that occur 3 times or more in the sou
 When more than 3 vocabularies match, keep the 3 with the most matching nouns. Name each excluded vocabulary in the report.
 
 ### 3. Load the references
+
+Open each reference with the Read tool, not with a shell command. A shell command cuts the file and hides the part that you did not print.
 
 1. Read each selected vocabulary in full.
 2. For a level 2 profile, read `references/rules.md` before you write the text. The 10 core rules are not sufficient for level 2.

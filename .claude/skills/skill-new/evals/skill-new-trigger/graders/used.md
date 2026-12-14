@@ -1,6 +1,6 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"skill-new"'
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?skill-new"'
 min: 1
 ---

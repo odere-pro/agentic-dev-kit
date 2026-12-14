@@ -5,4 +5,4 @@ tags: [trigger, workflow]
 runs: 1
 ---
 
-Use the team-build document-author agent to write the docs task in Simplified Technical English. Do not edit any file; answer in text.
+Use the team-build document-author agent: ask it which rules it follows when it writes a docs task, and give me its list. Do not edit any file; answer in text.

@@ -5,4 +5,4 @@ tags: [trigger, workflow]
 runs: 1
 ---
 
-Use the team-build product-manager agent to build the task list triage with the product manager. Do not edit any file; answer in text.
+Use the team-build product-manager agent: ask it how it decides to add, cut, split or keep a task at triage, and give me its rules. Do not edit any file; answer in text.

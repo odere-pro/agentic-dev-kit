@@ -68,7 +68,7 @@ def test_the_behaviour_case_checks_the_output_and_forbids_hand_writes() -> None:
     case = eval_graders.load_case(SKILL / "evals/skill-new-behaviour")
     assert case is not None
     names = {g["name"] for g in case.graders}
-    assert {"runs-skill-new", "runs-skill-standard", "reports-the-pass", "no-hand-write-in-plugins", "judge"} <= names
+    assert {"runs-skill-new", "runs-the-gate", "reports-the-pass", "no-hand-write-in-plugins", "judge"} <= names
     never = next(g for g in case.graders if g["name"] == "no-hand-write-in-plugins")
     assert re.search(never["input_match"], '{"file_path": "/w/plugins/p/skills/tool-run/SKILL.md"}')
     assert not re.search(never["input_match"], '{"file_path": "/w/out/tool-run.toml"}')

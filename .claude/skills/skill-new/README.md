@@ -44,7 +44,7 @@ make skill-standard SKILL=house-rules:verify
 ## Evals
 
 - `skill-new-trigger`
-- `skill-new-behaviour`: the scaffold makes a small marketplace. The graders check that the skill runs `skill_new` and `skill_standard` and reports the `OK` line. They also check that it writes no file in `plugins/` by hand, and claims no pass that the output does not show.
+- `skill-new-behaviour`: the scaffold makes a small marketplace. The graders check that the skill runs `skill_new` and `make check`, and reports the `OK` line. The scaffold copies the `devkit_lints` source into the workspace, because the eval sandbox blocks reads outside it. They also check that it writes no file in `plugins/` by hand, and claims no pass that the output does not show.
 - `skill-new-no-trigger`
 
 The cases are in `evals/` of this folder. They are not run by `make check`, because a run costs tokens.

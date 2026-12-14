@@ -5,4 +5,4 @@ tags: [trigger, workflow]
 runs: 1
 ---
 
-Use the team-build engineering-manager agent to write the spec and acceptance criteria of a task. Do not edit any file; answer in text.
+Use the team-build engineering-manager agent: ask it what a task spec and its acceptance criteria must hold before the build, and give me its list. Do not edit any file; answer in text.

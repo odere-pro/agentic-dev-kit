@@ -101,13 +101,14 @@ MARKDOWN_PROFILE = "readme"
 SOURCE_PROFILE = "code-comment"
 COMMIT_PROFILE = "commit-message"
 JSON_KEYS = ("path", "line", "rule", "kind", "detail")
+STDIN = "-"
 
 
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="ste_check", description="Check prose and source comments against Simplified Technical English."
     )
-    ap.add_argument("file", type=Path, nargs="?", default=None)
+    ap.add_argument("file", type=Path, nargs="?", default=None, help="a file, or - for Markdown text on stdin")
     ap.add_argument("--commit-msg", default=None, metavar="PATH|-", help="a commit message file, or - for stdin")
     ap.add_argument("--same-code", nargs=2, type=Path, default=None, metavar=("OLD", "NEW"))
     ap.add_argument("--suggest", type=Path, default=None, metavar="FILE", help="print the profile and vocabularies")
@@ -130,6 +131,8 @@ def _findings(args: argparse.Namespace, vocab: Mapping[str, str], glossary: Coll
     if args.commit_msg is not None:
         raw = sys.stdin.read() if args.commit_msg == "-" else Path(args.commit_msg).read_text(encoding="utf-8")
         return ste_commit.check_message(raw, args.profile or COMMIT_PROFILE, vocab, glossary)
+    if str(args.file) == STDIN:
+        return scan(sys.stdin.read(), args.profile or MARKDOWN_PROFILE, vocab, glossary)
     suffix = args.file.suffix.lstrip(".").lower()
     if suffix in ("md", "markdown"):
         return scan(args.file.read_text(encoding="utf-8"), args.profile or MARKDOWN_PROFILE, vocab, glossary)

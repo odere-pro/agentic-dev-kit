@@ -25,7 +25,7 @@ Without `uv`, replace `uv run python -m` with `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/
 3. To close a `REVIEW` row, run `uv run python -m devkit_regcheck answer --app <app> --rule <ID> --cite <file:line> --text "<answer>"`. It writes the row into the answers file (`[regcheck] answers`, default `<app>/docs/reg-review.md`). The row then shows `ANSWERED`. The `reg-review` skill gives the details.
 4. For a change in this task, read [references/rules.md](references/rules.md). It shows what a violation looks like. Check the diff against each rule.
 5. For a strict gate, add `--strict`. One open `REVIEW` row then gives exit 1.
-6. Report in the shape below. Never write "compliant" or "approved". Write "no violations found by these N checks".
+6. Report in the shape below. End with the last `regcheck:` line of the command, which says "no violations found by these N checks". Never write the word "compliant" or "approved", also not in a disclaimer or a quote.
 
 ## Rules
 
@@ -46,6 +46,7 @@ hslf-fs on <app>: FAIL n, WARN n, REVIEW n, ANSWERED n, PASS n, SKIP n
 FAIL   <ID> <severity> <what> (<file:line>)  -> fix: <one line>
 WARN   <ID> <severity> <what> (<file:line>)  -> human: <answer>
 REVIEW <ID> <question> -> <answer with file:line, or unknown>
+regcheck: PASS n, REVIEW n; no violations found by these n checks.
 ```
 
 ## Sample

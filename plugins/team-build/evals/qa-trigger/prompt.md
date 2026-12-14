@@ -5,4 +5,4 @@ tags: [trigger, workflow]
 runs: 1
 ---
 
-Use the team-build qa agent to check the finished task against its acceptance criteria and run its gate. Do not edit any file; answer in text.
+Use the team-build qa agent: ask it which checks it runs before it marks a task done, and give me its list. Do not edit any file; answer in text.
