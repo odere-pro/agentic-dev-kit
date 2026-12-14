@@ -17,7 +17,8 @@ A rule that code checks does not drift. A prompt can only ask. The STE modules u
 | File | What it holds |
 |---|---|
 | `lint_code.py` | No comments and no docstrings in Python. Tool directives, a shebang, encoding lines and licence lines stay. The summary counts comments, docstrings and docstring lines. `[lints] code_comments = "allow"` turns it off |
-| `lint_structure.py`, `structure_shape.py` | Each feature folder has `AGENTS.md`, `TODO.md` and tests. Each `TODO.md` has an `AGENTS.md` next to it. Codes FS-01 to FS-07. Settings: `[structure]` |
+| `lint_structure.py`, `structure_shape.py` | Each feature folder has `AGENTS.md`, `TODO.md` and tests. Each `TODO.md` has an `AGENTS.md` next to it. Codes FS-01 to FS-07. Settings: `[structure]`. The front matter parser of `devkit_context` reads the block. With a `[frontmatter]` table, the first tag of `AGENTS.md` is `agents` and of `TODO.md` is `todo` |
+| `lint_frontmatter.py` | FB-01 to FB-07: the front matter block of each Markdown file that is not exempt. `--base REF` adds FB-07. Off until `[frontmatter]` exists. The block rules are in `devkit_context.block` |
 | `lint_size.py` | SZ-01 module lines over `[lints] max_module_lines` (300), SZ-02 complexity over `[lints] max_complexity` (10), SZ-03 a module that does not parse. Complexity follows ruff `C901` |
 | `lint_tests.py` | TL-01 no `sleep`, TL-02 no unseeded randomness, TL-03 no network, TL-04 each test asserts, TL-05 each test has `pytest.mark.req`. A line opts out with `# lint-tests: ok <reason>` |
 | `lint_links.py` | D1 a relative link leads to a file, D2 each code fence closes, D3 a shell command names a real target, module or script, D4 an inline path exists. `[lints] link_checks` picks the checks |
@@ -49,7 +50,7 @@ A rule that code checks does not drift. A prompt can only ask. The STE modules u
 | `mutation.py` | The mutation score gate of one app. Settings: `[mutation]`. Not in `make check` |
 | `eval_copy.py`, `eval_table.py` | A plugin copy for `claude plugin eval` without its dependencies, and a Markdown table of an eval result. `eval_table <result> --record <file> [--date D]` appends one row for each result (date, model, cases, passed, pass rate, cost) and creates the file with a title, an intro and the header when it is missing. A case counts as passed when each run of it passed |
 | `shared_copies.py` | SC-01 to SC-04: each copy of `devkit_config` and `devkit_privacy` equals the source in `pii-guard`, and each plugin that imports one holds a copy. `make lint-shared` runs it |
-| `settings.py` | Typed reads of `devkit.toml` tables. A wrong type names its key and exits 2 |
+| `settings.py` | Typed reads of `devkit.toml` tables. A wrong type names its key and exits 2. `frontmatter_table` checks `[frontmatter]`: a tag in lower-case kebab case, `kinds` not empty and with `record` |
 
 - **Run:** `uv run pytest plugins/house-rules`: runs the tests of this folder.
 - **Tests:** `test_*.py` next to the modules. `conftest.py` holds a small marketplace and a skill spec for the skill tests. Each test has a requirement id. `test_devkit_mk.py` checks that `docs/devkit.mk` holds each `make` target that a skill names. `test_skill_plugin_forms.py` runs each plugin-form module with `--help` from a copy of its plugin. `test_eval_scaffold_runs.py` runs each eval scaffold with `bash` in an empty folder and a minimal environment. It compares the files and the git state with `eval_scaffold_trees.json`. A copied fixture file counts as `fixture`. Another file counts as its hash.

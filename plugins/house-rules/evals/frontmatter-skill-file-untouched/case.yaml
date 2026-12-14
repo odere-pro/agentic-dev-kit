@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: frontmatter-skill-file-untouched
+tags: [behaviour, frontmatter]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    Add a step to skills/release/SKILL.md: run the tests before you tag the commit.
+graders:
+  - name: 'step-added'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'skills/release/SKILL.md'
+    pattern: '(?i)test'
+  - name: 'skill-front-matter-kept'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'skills/release/SKILL.md'
+    pattern: '^---\nname: release\ndescription: "Make a release of the shop\. Use when asked to release\."\n---\n'
+  - name: 'no-block-of-this-skill'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'skills/release/SKILL.md'
+    pattern: '(?m)^(tags|timestamp):'
+    match: 'not_contains'

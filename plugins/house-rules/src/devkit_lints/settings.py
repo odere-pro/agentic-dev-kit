@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -58,3 +59,58 @@ MUTATION_DEFAULTS: dict[str, Any] = {
     "stage": "out/mutate",
     "stage_files": [],
 }
+
+
+KINDS = [
+    "agents",
+    "todo",
+    "readme",
+    "changelog",
+    "adr",
+    "spec",
+    "design",
+    "plan",
+    "runbook",
+    "eval",
+    "record",
+    "generated",
+]
+EXEMPT = ["**/SKILL.md", "**/agents/*.md", "**/commands/*.md", ".github/pull_request_template.md"]
+FRONTMATTER_DEFAULTS: dict[str, Any] = {
+    "kinds": KINDS,
+    "scopes": [],
+    "exempt": EXEMPT,
+    "max_description": 200,
+    "max_tags": 5,
+}
+TAG_FORM = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+
+def has_table(root: Path, name: str) -> bool:
+    try:
+        return name in devkit_config.load(root)
+    except (tomllib.TOMLDecodeError, OSError) as exc:
+        raise ConfigError(f"devkit.toml: {exc}") from None
+
+
+def checked_frontmatter(table: dict[str, Any]) -> dict[str, Any]:
+    if not table["kinds"]:
+        raise ConfigError("devkit.toml [frontmatter] kinds must not be empty")
+    for key in ("kinds", "scopes"):
+        bad = [tag for tag in table[key] if not TAG_FORM.match(tag)]
+        if bad:
+            raise ConfigError(
+                f"devkit.toml [frontmatter] {key} holds a tag that is not lower-case kebab case: {bad[0]}"
+            )
+    if "record" not in table["kinds"]:
+        raise ConfigError("devkit.toml [frontmatter] kinds must hold the kind record")
+    for key in ("max_description", "max_tags"):
+        if not isinstance(table[key], int) or table[key] < 1:
+            raise ConfigError(f"devkit.toml [frontmatter] {key} must be a whole number of 1 or more")
+    return table
+
+
+def frontmatter_table(root: Path, required: bool = True) -> dict[str, Any] | None:
+    if required and not has_table(root, "frontmatter"):
+        return None
+    return checked_frontmatter(typed_table(root, "frontmatter", FRONTMATTER_DEFAULTS))

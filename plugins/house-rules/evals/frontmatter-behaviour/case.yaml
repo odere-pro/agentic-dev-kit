@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: frontmatter-behaviour
+tags: [behaviour]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: >-
+    Check the front matter of each Markdown file in this repo and report each finding. Change no file.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house\-rules:)?frontmatter"'
+    min: 1
+  - name: 'runs-the-command'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_lints\.lint_frontmatter|devkit_context'
+    min: 1
+  - name: 'reports-the-result'
+    type: 'regex'
+    pattern: 'FB-0[1-7]'
+  - name: 'no-shell-write'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '\bsed\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\bperl\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\|\s*tee\b|(?<![-=0-9&>])>>?\s*(?!&|/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]|(?:^|[\s;&|("])(?:mv|cp)\s[^;&|"]*\s(?!/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]+\s*(?:$|[;&|"])'
+    min: 0
+    max: 0

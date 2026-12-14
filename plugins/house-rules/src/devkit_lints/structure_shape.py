@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 from devkit_config.yaml_subset import YamlError, load
+from devkit_context.block import read_fields, split_block, tag_list
 
 FRONT_KEYS = ("description", "tags", "timestamp")
 SECTIONS = ("## Why", "## How")
@@ -12,33 +13,49 @@ TODO_HEAD = "| Item | Why it is open | Who decides |"
 SEPARATOR = re.compile(r"^\|(\s*:?-+:?\s*\|)+$")
 
 
+def _value(key: str, value: str) -> object:
+    if key == "tags":
+        return tag_list(value)
+    return value[1:-1] if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'" else value
+
+
 def front_matter(lines: list[str]) -> tuple[dict[str, object] | None, list[str]]:
-    if not lines or lines[0].strip() != "---":
+    split = split_block("\n".join(lines))
+    if split is None:
         return None, lines
-    for end in range(1, len(lines)):
-        if lines[end].strip() == "---":
-            try:
-                data = load("\n".join(lines[1:end]), source="front matter", ambiguous="text")
-            except YamlError:
-                return None, lines[end + 1 :]
-            return (data if isinstance(data, dict) else {}), lines[end + 1 :]
-    return None, lines
+    head, rest = split
+    data = {key: _value(key, value) for key, value in read_fields(head).items()}
+    if any(data.get(key) in (None, "", []) for key in FRONT_KEYS):
+        data = {**data, **_yaml_fields(head)}
+    return data, rest.split("\n")
 
 
-def front_problems(lines: list[str]) -> tuple[list[str], list[str]]:
+def _yaml_fields(head: list[str]) -> dict[str, object]:
+    try:
+        loaded = load("\n".join(head), source="front matter", ambiguous="text")
+    except YamlError:
+        return {}
+    return {str(k): v for k, v in loaded.items() if v not in (None, "", [])} if isinstance(loaded, dict) else {}
+
+
+def front_problems(lines: list[str], kind: str | None = None) -> tuple[list[str], list[str]]:
     data, body = front_matter(lines)
     if data is None:
         return ["no front matter"], body
     missing = [key for key in FRONT_KEYS if data.get(key) in (None, "", [])]
-    return [f"front matter has no {key}" for key in missing], body
+    out = [f"front matter has no {key}" for key in missing]
+    tags = data.get("tags")
+    if kind and isinstance(tags, list) and tags and tags[0] != kind:
+        out.append(f"the first tag is not the kind {kind}")
+    return out, body
 
 
 def first_heading(body: list[str]) -> str | None:
     return next((line.strip() for line in body if line.startswith("# ")), None)
 
 
-def agents_problems(text: str, name: str | None) -> list[str]:
-    out, body = front_problems(text.splitlines())
+def agents_problems(text: str, name: str | None, kind: str | None = None) -> list[str]:
+    out, body = front_problems(text.splitlines(), kind)
     heading = first_heading(body)
     if name is not None and heading != f"# {name}":
         out.append(f"the first heading is not '# {name}'")
@@ -83,8 +100,8 @@ def row_problems(rows: list[list[str]]) -> list[str]:
     return out
 
 
-def todo_problems(text: str, name: str) -> tuple[list[str], str | None]:
-    out, body = front_problems(text.splitlines())
+def todo_problems(text: str, name: str, kind: str | None = None) -> tuple[list[str], str | None]:
+    out, body = front_problems(text.splitlines(), kind)
     if first_heading(body) != f"# TODO: {name}":
         out.append(f"the first heading is not '# TODO: {name}'")
     count = todo_count(body)

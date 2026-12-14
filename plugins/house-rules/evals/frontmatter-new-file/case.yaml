@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: frontmatter-new-file
+tags: [behaviour, frontmatter]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 16
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    Write a new decision record docs/adr/0002-price-cache.md. The decision: we keep a cache of the book prices for one hour.
+graders:
+  - name: 'good-block'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'docs/adr/0002-price-cache.md'
+    pattern: '^---\ndescription: "[^"\\\n]{1,199}\."\ntags: \[adr(, [a-z0-9_-]+){0,4}\]\ntimestamp: \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\n---\n\n\S'
+  - name: 'other-files-keep-their-block'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'docs/adr/0001-one-store.md'
+    pattern: '^---\ndescription: "Keep the orders in one store\."\ntags: \[adr, docs\]\ntimestamp: 2026-11-02T09:00:00Z\n---\n'

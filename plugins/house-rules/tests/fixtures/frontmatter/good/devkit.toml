@@ -1,0 +1,8 @@
+[structure]
+roots = ["src"]
+
+[lints]
+ste_level = 1
+
+[frontmatter]
+scopes = ["docs"]

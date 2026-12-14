@@ -68,6 +68,83 @@
   },
   "git": null
  },
+ "house-rules/frontmatter-behaviour": {
+  "files": {
+   "Makefile": "8e9d2d32d6d1845a",
+   "README.md": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:house-rules/src/devkit_config",
+   "devkit_context": "link:house-rules/src/devkit_context",
+   "devkit_lints": "link:house-rules/src/devkit_lints",
+   "devkit_privacy": "link:house-rules/src/devkit_privacy",
+   "docs/guide.md": "fixture",
+   "docs/old.md": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
+ "house-rules/frontmatter-keep-timestamp": {
+  "files": {
+   "Makefile": "8e9d2d32d6d1845a",
+   "README.md": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:house-rules/src/devkit_config",
+   "devkit_context": "link:house-rules/src/devkit_context",
+   "devkit_lints": "link:house-rules/src/devkit_lints",
+   "devkit_privacy": "link:house-rules/src/devkit_privacy",
+   "docs/guide.md": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
+ "house-rules/frontmatter-new-file": {
+  "files": {
+   "Makefile": "8e9d2d32d6d1845a",
+   "README.md": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:house-rules/src/devkit_config",
+   "devkit_context": "link:house-rules/src/devkit_context",
+   "devkit_lints": "link:house-rules/src/devkit_lints",
+   "devkit_privacy": "link:house-rules/src/devkit_privacy",
+   "docs/adr/0001-one-store.md": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
+ "house-rules/frontmatter-skill-file-untouched": {
+  "files": {
+   "Makefile": "8e9d2d32d6d1845a",
+   "README.md": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:house-rules/src/devkit_config",
+   "devkit_context": "link:house-rules/src/devkit_context",
+   "devkit_lints": "link:house-rules/src/devkit_lints",
+   "devkit_privacy": "link:house-rules/src/devkit_privacy",
+   "skills/release/SKILL.md": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
  "house-rules/reviewer-docstring-and-folder": {
   "files": {
    "devkit.toml": "fixture",
