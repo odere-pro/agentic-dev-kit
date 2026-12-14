@@ -53,18 +53,28 @@ def _clean(text: str) -> str:
 
 
 def ste_problems(
-    text: str, rel: str, level: int, vocab: tuple[int, ...], glossary: tuple[str, ...] = ()
+    text: str,
+    rel: str,
+    level: int,
+    vocab: tuple[int, ...],
+    glossary: tuple[str, ...] = (),
+    keep: frozenset[str] = frozenset(),
 ) -> list[Problem]:
     from devkit_lints import ste_check, ste_rules
 
     kinds = LEVEL_TWO if level >= 2 else LEVEL_ONE
-    words = ste_rules.load_vocabulary(vocab) if level >= 2 else {}
+    words = ste_rules.without_kept(ste_rules.load_vocabulary(vocab), keep) if level >= 2 else {}
     found = ste_check.scan(text, DEFAULT_PROFILE, vocab=words, glossary=glossary, kinds=kinds)
     return [Problem(STE_RULES[f.kind], f"{rel}:{f.line}", f.detail) for f in found]
 
 
 def check_text(
-    text: str, rel: str, level: int = 0, vocab: tuple[int, ...] = (), glossary: tuple[str, ...] = ()
+    text: str,
+    rel: str,
+    level: int = 0,
+    vocab: tuple[int, ...] = (),
+    glossary: tuple[str, ...] = (),
+    keep: frozenset[str] = frozenset(),
 ) -> list[Problem]:
     if OFF in text:
         return []
@@ -85,7 +95,7 @@ def check_text(
         for m in PASSIVE_BY.finditer(clean):
             out.append(Problem("ST-04", where, f"passive voice '{m.group()}': name who does it"))
     if level >= 1:
-        out.extend(ste_problems(text, rel, level, vocab, glossary))
+        out.extend(ste_problems(text, rel, level, vocab, glossary, keep))
     return sorted(out, key=lambda p: int(p.where.rsplit(":", 1)[1]))
 
 
@@ -106,21 +116,15 @@ def ste_settings(root: Path) -> tuple[int, tuple[int, ...]]:
     return level, tuple(vocab)
 
 
-def ste_glossary(root: Path) -> tuple[str, ...]:
-    table: dict[str, Any] = devkit_config.table(root, "lints", {"ste_glossary": []})
-    terms = table["ste_glossary"]
-    if not isinstance(terms, list) or not all(isinstance(t, str) for t in terms):
-        raise ValueError("[lints] ste_glossary must be a list of abbreviations")
-    return tuple(terms)
-
-
 def lint(root: Path) -> list[Problem]:
+    from devkit_lints import ste_rules
+
     level, vocab = ste_settings(root)
-    glossary = ste_glossary(root)
+    glossary, keep = ste_rules.project_terms(root)
     return [
         p
         for f in md_files(root)
-        for p in check_text(f.read_text(encoding="utf-8"), str(f.relative_to(root)), level, vocab, glossary)
+        for p in check_text(f.read_text(encoding="utf-8"), str(f.relative_to(root)), level, vocab, glossary, keep)
     ]
 
 

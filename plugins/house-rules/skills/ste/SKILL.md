@@ -34,6 +34,7 @@ Fix mode rules:
 - In Fix mode, use Edit for each change. Never use Write on an existing file.
 - In Fix mode, change only the sentences that the checker reports. List other problems in the report as proposals.
 - Do not expand an abbreviation that the checker accepts, such as API, CPU or JSON.
+- A "do not use" finding can name a word with a different meaning in this text. Examples are *check* for a code check and *chain* for a list of models. Do not replace that word. Leave the sentence unchanged and list the word in the report under "Words to keep".
 - The checker skips tables and code blocks. In Fix mode, leave them unchanged.
 - When a modal verb in a sentence can mean *must* or *can*, ask the user. Leave that sentence unchanged until the user answers.
 - Fix every other finding first. Write the report, then ask all questions together at the end of the reply.
@@ -71,7 +72,7 @@ For machine output, add `--format json` to the checker, or `FORMAT=json` to the 
 1. Run the checker. When the first pass reports 0 findings, change no file. Report "No finding" and stop.
 2. Fix each finding.
 3. Run the checker again.
-4. Stop at 0 findings or after 3 passes.
+4. Stop at 0 findings, at 3 passes, or when each remaining finding is a word to keep.
 5. For comments: before the first edit of a source file, copy it to a temporary file. After the last edit, run `ste_check --same-code <copy> <file>`. Exit 0 means that the code did not change.
 6. Report the files changed, the findings before and after, and each sentence that you left, with the reason.
 
@@ -153,7 +154,7 @@ When more than 3 vocabularies match, keep the 3 with the most matching nouns. Na
 A higher source wins over a lower one.
 
 1. A term that the user states in the request.
-2. The project glossary: `docs/glossary.md`, `GLOSSARY.md` or a file that the user names.
+2. The project glossary: `[lints] ste_glossary` and `[lints] ste_keep` in `devkit.toml`, `docs/glossary.md`, `GLOSSARY.md` or a file that the user names.
 3. The selected vocabularies.
 4. The dictionary in `references/rules.md`, Part 2.
 
@@ -184,7 +185,7 @@ Write the text to a file. Run:
 uv run python -m devkit_lints.ste_check <file> --profile <profile> --vocab <n,n,n> [--glossary <path>]
 ```
 
-The checker prints `file:line: rule type detail` for each finding. Exit 0 means no finding. Exit 1 means findings. Exit 2 means a bad argument.
+The checker reads `[lints] ste_glossary` (abbreviations) and `[lints] ste_keep` (words that keep their meaning) from `devkit.toml` in the current folder. Add `--root <folder>` for another folder. The checker prints `file:line: rule type detail` for each finding. Exit 0 means no finding. Exit 1 means findings. Exit 2 means a bad argument.
 
 1. Fix each finding.
 2. Run the checker again.
@@ -218,6 +219,7 @@ Put the report after the deliverable. Write the report in every mode except Audi
 | Vocabularies excluded | <numbers and reason> |
 | Terms replaced | <old word> to <term> (<count>) |
 | Term candidates | <concept>: <one-sentence meaning> |
+| Words to keep | <word>: <its meaning in this text>. Propose it for `[lints] ste_keep` |
 | Remaining findings | <rule ID>: <sentence>, <reason> |
 | Checker | <run, N passes> or Checker not run |
 ```

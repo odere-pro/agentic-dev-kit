@@ -4,7 +4,7 @@ Proves work before a report says that it is done.
 
 ## What it does
 
-A command reads the changed files and sorts each path into a kind: Python source, test file, Markdown, skill, agent or eval file, and data. It maps each kind to the commands of the `[verify]` table in `devkit.toml`. It runs each distinct command once and prints the report. The model copies the report.
+A command reads the changed files and sorts each path into a kind: Python source, test file, Markdown, skill, agent or eval file, and data. It maps each kind to the commands of the `[verify]` table in `devkit.toml`. The defaults are the lints of this plugin, so a project without a Makefile can run them. It runs each distinct command once and prints the report. The model copies the report.
 
 ## Commands
 
@@ -26,6 +26,7 @@ make verify-changed ARGS=--all
 
 - `verify-trigger`
 - `verify-behaviour`
+- `verify-no-project-gate`
 
 ## References and examples
 

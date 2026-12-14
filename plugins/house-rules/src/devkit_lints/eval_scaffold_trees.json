@@ -197,6 +197,12 @@
   },
   "git": null
  },
+ "house-rules/ste-fix-keep-domain-words": {
+  "files": {
+   "README.md": "fixture"
+  },
+  "git": null
+ },
  "house-rules/ste-fix-python": {
   "files": {
    "faults.py": "fixture"
@@ -290,6 +296,20 @@
    "log": "9737386b01e5803c",
    "refs": "refs/heads/master",
    "status": "M docs/guide.md"
+  }
+ },
+ "house-rules/verify-no-project-gate": {
+  "files": {
+   "Makefile": "7c4b53cfbce66eb1",
+   "README.md": "cad42ff15e9d2a42",
+   "devkit.toml": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": "M README.md"
   }
  },
  "pii-guard/check-privacy-bank": {

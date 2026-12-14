@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Collection, Mapping
 from pathlib import Path
+from typing import Any
+
+import devkit_config
 
 PACKAGED_REFERENCES = Path(__file__).parent / "ste_references"
 SOURCE_REFERENCES = Path(__file__).parents[2] / "skills/ste/references"
@@ -155,3 +159,16 @@ def parse_numbers(value: str) -> tuple[int, ...]:
     if bad:
         raise ValueError(f"vocabulary numbers run from 1 to {VOCABULARY_COUNT}, got {bad}")
     return numbers
+
+
+def project_terms(root: Path) -> tuple[tuple[str, ...], frozenset[str]]:
+    table: dict[str, Any] = devkit_config.table(root, "lints", {"ste_glossary": [], "ste_keep": []})
+    for key in ("ste_glossary", "ste_keep"):
+        terms = table[key]
+        if not isinstance(terms, list) or not all(isinstance(t, str) and t.strip() for t in terms):
+            raise ValueError(f"[lints] {key} must be a list of words")
+    return tuple(table["ste_glossary"]), frozenset(t.strip().lower() for t in table["ste_keep"])
+
+
+def without_kept(vocab: Mapping[str, str], keep: Collection[str]) -> dict[str, str]:
+    return {word: term for word, term in vocab.items() if word not in keep}

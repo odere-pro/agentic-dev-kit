@@ -4,6 +4,14 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### house-rules 0.8.0: verify and ste in a user project
+
+- `verify`: the default commands are the lints of the plugin, such as `python3 -m devkit_lints.lint_style`. They need no Makefile. The command runs them with the plugin source on the Python path. The old defaults were make targets that a user project does not have.
+- `verify`: `full` has no default. Without it, `--all` runs each default lint once, and the report ends with `Left: the project tests did not run`. Set the project test command in `[verify] python` and `full`. This repo sets its make targets there.
+- `ste_check` reads `[lints] ste_glossary` from `devkit.toml`. Before, only `lint_style` read it.
+- New key `[lints] ste_keep`: words that keep their meaning in the project. The Simplified Technical English (STE) check gives no "do not use" finding for them. The `ste` skill lists such words under "Words to keep" and does not replace them.
+- New eval cases `verify-no-project-gate` and `ste-fix-keep-domain-words`.
+
 ### Removed: work-log
 
 - The `work-log` plugin is removed from the marketplace and the repo. Git history keeps its code.

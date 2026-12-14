@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shlex
 import subprocess
 import sys
@@ -17,14 +18,19 @@ NOT_FOUND = 127
 SHOWN_FILES = 5
 TAIL_WIDTH = 100
 KIND_ORDER = ("python", "test", "markdown", "skill", "data")
+PLUGIN_SRC = Path(__file__).resolve().parents[1]
+PLUGIN_PREFIX = ("python3", "-m")
+PLUGIN_PACKAGES = ("devkit_lints.", "devkit_privacy.")
 DEFAULTS: dict[str, Any] = {
-    "python": ["make test", "make lint", "make type", "make lint-code", "make lint-size", "make lint-imports"],
-    "test": ["make lint-tests"],
-    "markdown": ["make lint-style", "make lint-links"],
-    "skill": ["make skills-lint"],
-    "data": ["make pii-scan", "make secrets"],
-    "full": "make check",
+    "python": ["python3 -m devkit_lints.lint_code", "python3 -m devkit_lints.lint_size"],
+    "test": ["python3 -m devkit_lints.lint_tests"],
+    "markdown": ["python3 -m devkit_lints.lint_style", "python3 -m devkit_lints.lint_links"],
+    "skill": ["python3 -m devkit_lints.skill_lint"],
+    "data": ["python3 -m devkit_privacy.scan"],
+    "full": "",
 }
+NO_GATE = "set [verify] full in devkit.toml"
+NO_TESTS = "Left: the project tests did not run; set [verify] python and full in devkit.toml"
 SKILL_DIRS = {"skills", "agents", "evals"}
 DATA_DIRS = {"fixtures", "data", "synthetic"}
 DATA_SUFFIXES = {".json", ".jsonl", ".yaml", ".yml", ".csv", ".xml", ".toml"}
@@ -58,23 +64,32 @@ def kinds(path: str) -> tuple[str, ...]:
 def load_commands(root: Path) -> dict[str, Any]:
     table = typed_table(root, "verify", DEFAULTS)
     for key, value in table.items():
-        listed = [value] if isinstance(value, str) else value
+        listed = [] if key == "full" else value
         if key not in DEFAULTS or any(not item.strip() for item in listed):
             raise ConfigError(f"devkit.toml [verify] {key} must hold commands that are not blank")
     return table
 
 
 def plan_commands(table: dict[str, Any], files: list[ChangedFile], run_all: bool) -> list[str]:
-    if run_all:
+    if run_all and table["full"].strip():
         return [table["full"]]
-    wanted = {k for f in files for k in kinds(f.path)}
+    wanted = set(KIND_ORDER) if run_all else {k for f in files for k in kinds(f.path)}
     ordered = [cmd for kind in KIND_ORDER if kind in wanted for cmd in table[kind]]
     return list(dict.fromkeys(ordered))
 
 
+def command_argv_env(command: str) -> tuple[list[str], dict[str, str] | None]:
+    argv = shlex.split(command)
+    if tuple(argv[:2]) != PLUGIN_PREFIX or len(argv) < 3 or not argv[2].startswith(PLUGIN_PACKAGES):
+        return argv, None
+    paths = [str(PLUGIN_SRC), *filter(None, os.environ.get("PYTHONPATH", "").split(os.pathsep))]
+    return [sys.executable, *argv[1:]], {**os.environ, "PYTHONPATH": os.pathsep.join(paths)}
+
+
 def run_command(command: str, root: Path) -> Result:
+    argv, env = command_argv_env(command)
     try:
-        done = subprocess.run(shlex.split(command), cwd=root, capture_output=True, text=True, check=False)
+        done = subprocess.run(argv, cwd=root, env=env, capture_output=True, text=True, check=False)
     except FileNotFoundError:
         return Result(NOT_FOUND, f"{command}: command not found")
     return Result(done.returncode, done.stdout + done.stderr)
@@ -101,8 +116,11 @@ def report_line(command: str, result: Result) -> str:
 def left_line(files: list[ChangedFile], commands: list[str], failed: list[str], full: str) -> str:
     if failed:
         return "Left: fix the failed checks and run them again: " + ", ".join(failed)
+    gate = f"run {full}" if full.strip() else NO_GATE
     if files and not commands:
-        return f"Left: no check maps to these files; run {full}"
+        return f"Left: no check maps to these files; {gate}"
+    if commands and not full.strip():
+        return NO_TESTS
     return "Left: nothing"
 
 

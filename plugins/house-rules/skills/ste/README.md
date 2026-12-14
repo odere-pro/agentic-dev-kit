@@ -34,6 +34,7 @@ uv run python -m devkit_lints.ste_commit --amend-check
 - `ste-trigger`
 - `ste-audit`
 - `ste-fix-docs`
+- `ste-fix-keep-domain-words`
 - `ste-fix-python`
 - `ste-commit-amend`
 
