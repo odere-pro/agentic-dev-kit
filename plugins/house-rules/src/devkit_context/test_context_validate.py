@@ -145,3 +145,16 @@ def test_an_unreadable_file_or_a_missing_root_exits_2(tmp_path: Path, capsys: py
         assert main([*argv, "--root", str(root)]) == 2
     assert main(["find", "--root", str(tmp_path / "missing")]) == 2
     assert "cannot be read" in capsys.readouterr().err
+
+
+@pytest.mark.req("CT-09")
+def test_validate_of_an_agents_file_checks_the_file_table(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    root = copy(tmp_path)
+    (root / "src/alpha/extra.py").write_text("X = 1\n", encoding="utf-8")
+    assert run(root, capsys, "validate", "src/alpha/AGENTS.md")[0] == 0
+    toml = root / "devkit.toml"
+    toml.write_text(toml.read_text(encoding="utf-8").replace('tests = "off"', 'tests = "off"\nfile_table = true'))
+    code, out = run(root, capsys, "validate", "src/alpha/AGENTS.md")
+    assert code == 1
+    assert "src/alpha/AGENTS.md: CV-06 FAIL FS-08 extra.py has no row in the file table" in out
+    assert run(root, capsys, "validate", "docs/design/alpha.md")[0] == 0

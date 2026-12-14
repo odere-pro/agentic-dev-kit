@@ -109,7 +109,9 @@ def run_validate(args: argparse.Namespace, root: Path, scope: Scope, times: Time
     front = scope if lint_frontmatter.load_scope(root) is not None else None
     limits = context_table(root, required=False) or CONTEXT_DEFAULTS
     git = times or Git(root)
-    found = [f for rel in rels for f in validate(root, rel, git, front, limits)]
+    layout = lint_structure.load(root)
+    code = layout.code if layout.file_table else None
+    found = [f for rel in rels for f in validate(root, rel, git, front, limits, code)]
     fails, warns = (sum(1 for f in found if f.status == status) for status in (FAIL, WARN))
     if args.json:
         dump("validate", findings=[f.as_dict() for f in found], files=len(rels))

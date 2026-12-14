@@ -12,9 +12,11 @@ from devkit_lints.lint_context import size_problem
 from devkit_lints.lint_frontmatter import Scope, file_problems, is_exempt
 from devkit_lints.lint_links import CODE_SPAN, Doc, Repo, check_links, check_paths, split_doc
 from devkit_lints.settings import CONTEXT_DEFAULTS
+from devkit_lints.structure_tables import file_table_problems
 
 NAMED = re.compile(r"^[\w.-]+(?:/[\w.-]+)*\.\w+$")
 QUOTED = re.compile(r"'([^']*)'")
+Code = tuple[str, ...] | None
 
 
 def _quoted(message: str) -> str:
@@ -66,21 +68,28 @@ def stale_findings(root: Path, rel: str, doc: Doc, git: TimeLog) -> list[Finding
     return [Finding(rel, "CV-04", WARN, f"{len(newer)} named files have a newer commit than the document: {names}")]
 
 
-def folder_findings(rel: str, lines: int, limits: dict[str, Any]) -> list[Finding]:
+def folder_findings(root: Path, rel: str, lines: int, limits: dict[str, Any], code: Code) -> list[Finding]:
     if posixpath.basename(rel) != "AGENTS.md":
         return []
     found = size_problem(rel, lines, limits)
-    return [Finding(rel, "CV-06", FAIL, f"{found.code} {found.text}")] if found else []
+    out = [Finding(rel, "CV-06", FAIL, f"{found.code} {found.text}")] if found else []
+    tables = file_table_problems((root / rel).parent, code) if code is not None else []
+    return out + [Finding(rel, "CV-06", FAIL, f"FS-08 {text}") for text in tables]
 
 
 def validate(
-    root: Path, rel: str, git: TimeLog, scope: Scope | None = None, limits: dict[str, Any] | None = None
+    root: Path,
+    rel: str,
+    git: TimeLog,
+    scope: Scope | None = None,
+    limits: dict[str, Any] | None = None,
+    code: Code = None,
 ) -> list[Finding]:
     text = (root / rel).read_text(encoding="utf-8", errors="replace")
     entry = entry_of(rel, text)
     doc = split_doc(text.splitlines())
     out = front_findings(scope, rel) + link_findings(root, rel, doc) + stale_findings(root, rel, doc, git)
-    out += folder_findings(rel, entry.lines, limits or CONTEXT_DEFAULTS)
+    out += folder_findings(root, rel, entry.lines, limits or CONTEXT_DEFAULTS, code)
     if entry.is_record:
         out.append(Finding(rel, "CV-05", NOTE, f"the kind is {entry.kind}: it tells what happened and is not a rule"))
     return out

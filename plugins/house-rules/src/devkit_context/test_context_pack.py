@@ -4,8 +4,10 @@ from pathlib import Path
 
 import pytest
 
+from devkit_context import pack as pack_module
 from devkit_context.index import entry_of
-from devkit_context.pack import RECORD_NOTE, Tree, feature_map, pack, plan
+from devkit_context.pack import RECORD_NOTE, Tree, pack, plan
+from devkit_lints.structure_tables import feature_map
 
 GOOD = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "context" / "good"
 
@@ -67,9 +69,14 @@ def test_a_path_outside_the_feature_roots_gives_l0_and_parent_docs() -> None:
 
 
 @pytest.mark.req("CS-07")
+def test_the_pack_uses_the_shared_feature_map_parser() -> None:
+    assert not hasattr(pack_module, "feature_map")
+
+
+@pytest.mark.req("CS-07")
 def test_feature_map_reads_the_imports_column() -> None:
     head = "| Feature | What it does | Imports |\n|---|---|---|\n"
-    text = head + "| `a` | A | `b`, c |\n| b | B | none |\n\nx\n| c | C | d |\n"
+    text = head + "| `a` | A | `b`, `c` |\n| b | B | none |\n\nx\n| c | C | d |\n"
     assert feature_map(text) == {"a": {"b", "c"}, "b": set()}
 
 

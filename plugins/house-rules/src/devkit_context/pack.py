@@ -6,9 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from devkit_context.index import Entry, build
-from devkit_lints import lint_structure
+from devkit_lints import lint_structure, structure_tables
 
-MAP_HEAD = ("Feature", "What it does", "Imports")
 OPEN_ITEMS = re.compile(r"^(\d+) open items?\b")
 RECORD_NOTE = "record, not a rule"
 FOLDER_DOCS = frozenset({"AGENTS.md", "TODO.md"})
@@ -39,30 +38,6 @@ class Pack:
 class Tree:
     entries: dict[str, Entry]
     feature_roots: tuple[str, ...]
-
-
-def _cells(line: str) -> list[str]:
-    return [cell.strip() for cell in line.strip().strip("|").split("|")]
-
-
-def _names(cell: str) -> set[str]:
-    words = {part.strip().strip("`").strip() for part in cell.split(",")}
-    return {w for w in words if w and w.lower() != "none"}
-
-
-def feature_map(text: str) -> dict[str, set[str]]:
-    out: dict[str, set[str]] = {}
-    inside = False
-    for line in text.splitlines():
-        if not line.strip().startswith("|"):
-            inside = False
-            continue
-        cells = _cells(line)
-        if tuple(cells) == MAP_HEAD:
-            inside = True
-        elif inside and len(cells) == len(MAP_HEAD) and not set(cells[0]) <= set("-: "):
-            out[cells[0].strip("`")] = _names(cells[2])
-    return out
 
 
 def _parents(rel: str) -> list[str]:
@@ -108,7 +83,7 @@ def neighbour_rows(tree: Tree, paths: list[str]) -> list[Row]:
     out: list[Row] = []
     for top, name in dict.fromkeys(f for p in paths if (f := feature_of(tree, p))):
         root_doc = tree.entries.get(f"{top}/AGENTS.md")
-        imports = feature_map(root_doc.body).get(name, set()) if root_doc else set()
+        imports = structure_tables.feature_map(root_doc.body).get(name, set()) if root_doc else set()
         out.extend(
             _row("L2", tree.entries[d]) for n in sorted(imports) if (d := f"{top}/{n}/AGENTS.md") in tree.entries
         )
