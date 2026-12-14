@@ -6,7 +6,7 @@ COV_FILE_MIN ?= 80
 TEST_BUDGET ?= 30
 
 .PHONY: help setup fmt lint type test lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general lint-imports lint-shared coverage-files skills-lint pii-scan privacy-check secrets validate \
-        skills-render check eval-plugin tag mutate mutation route ste-check ste-commits ste-suggest ste-amend-check eval-ste test-workflows eval eval-chain eval-pair \
+        skills-render check eval-plugin tag mutate mutation route ste-check ste-commits ste-suggest ste-amend-check ste-amend eval-ste test-workflows eval eval-chain eval-pair \
         type-hooks commit-lint verify-changed red-green slice-check slice-report evidence test-intent ai-inventory check-summary eval-record \
         skill-new skill-standard
 
@@ -67,6 +67,9 @@ ste-suggest: ## Profile and vocabularies of one file: make ste-suggest FILE=<fil
 
 ste-amend-check: ## Can HEAD be amended: no remote branch holds it and nothing is staged
 	$(UV) python -m devkit_lints.ste_commit --amend-check
+
+ste-amend: ## Check, then amend the message of HEAD from a file: make ste-amend MSG=<file>
+	$(UV) python -m devkit_lints.ste_commit --amend $(MSG)
 
 eval: ## Eval one model: make eval APP=<app> TASK=<mod:fn> MODEL=<ref> MODELS=<models.yaml> (opt-in, uses tokens)
 	$(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --model $(MODEL) --models $(MODELS)
@@ -206,12 +209,12 @@ eval-ste: ## Opt-in, uses tokens through OpenRouter: make eval-ste [STE_MODEL=..
 
 EVAL_OUT = out/evals/$(PLUGIN)$(if $(MODEL),-$(subst /,_,$(MODEL)))
 
-eval-plugin: ## Opt-in, uses tokens: make eval-plugin PLUGIN=reg-check [TAG=smoke] [RUNS=1] [MODEL=..] [CASE=<glob>] [ALLOW=Bash] [SCAFFOLD=1]
+eval-plugin: ## Opt-in, uses tokens: make eval-plugin PLUGIN=reg-check [TAG=smoke] [RUNS=1] [MODEL=..] [CASE=<glob>] [ALLOW=Bash] [SCAFFOLD=1] [KEEP=1]
 	@mkdir -p $(EVAL_OUT)
 	@copy=$$($(UV) python -m devkit_lints.eval_copy plugins/$(PLUGIN) out/eval-plugins/$(PLUGIN)) || exit 2; \
 	  claude plugin eval "$$copy" --tag $${TAG:-smoke} --runs $${RUNS:-1} --ablation none \
 	  --concurrency 4 --max-cost-usd $${MAX_USD:-5} --no-publish --trust-plugin \
-	  $(if $(MODEL),--model $(MODEL)) $(if $(CASE),--case $(CASE)) $(if $(ALLOW),--allow-tools '$(ALLOW)') $(if $(SCAFFOLD),--scaffold) \
+	  $(if $(MODEL),--model $(MODEL)) $(if $(CASE),--case $(CASE)) $(if $(ALLOW),--allow-tools '$(ALLOW)') $(if $(SCAFFOLD),--scaffold) $(if $(KEEP),--keep-temp) \
 	  --output-dir $(EVAL_OUT) --json $(EVAL_OUT)/result.json; status=$$?; \
 	  $(UV) python -m devkit_lints.eval_table $(EVAL_OUT)/result.json; exit $$status
 

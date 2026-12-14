@@ -208,3 +208,73 @@ def test_the_project_root_is_nothing_without_the_variable_or_outside_it(tmp_path
     }[case]
     cwd = str(tmp_path / "other") if case == "outside" else ""
     assert hook_io.project_root(cwd, env) is None
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "python3 -m devkit_tasks run-gate --profile plan/PROFILE.md --lane code",
+        "PYTHONPATH='/opt/it'\\''s/src' python3 -m devkit_tasks write --append -- 'plan/LOG.md' '$(touch x); a | b'",
+        "uv run python -m pytest -q",
+        "make check",
+        'git diff --stat -- "src/a b.py"',
+        "git log -1 --format=%s",
+        'python3 -c "import sys; print(sys.argv)"',
+    ],
+)
+def test_bash_form_allows_one_python_make_or_git_read_call(command: str) -> None:
+    assert hook_io.bash_form_problem(command) is None
+
+
+@pytest.mark.parametrize(
+    ("command", "problem"),
+    [
+        ("make check; rm -rf out", "shell syntax ';'"),
+        ("python3 -m x | tee log", "shell syntax '|'"),
+        ("python3 -m x > log", "shell syntax '>'"),
+        ("make check && git push", "shell syntax '&'"),
+        ("python3 -m x $(cat f)", "shell syntax '$'"),
+        ('python3 -m x "$HOME"', "shell syntax '$'"),
+        ("python3 -m x `id`", "shell syntax '`'"),
+        ("make check\nrm -rf out", "shell syntax '\\n'"),
+        ("python3 -m x 'open", "an open quote"),
+        ("npm test", "the program 'npm'"),
+        ("git push origin main", "the program 'git push'"),
+        ("git commit -m x", "the program 'git commit'"),
+        ("FOO=1 python3 -m x", "the setting 'FOO'"),
+        ("", "no program"),
+    ],
+)
+def test_bash_form_names_the_problem_of_any_other_command(command: str, problem: str) -> None:
+    assert hook_io.bash_form_problem(command) == problem
+
+
+HINT = "Run a project command as python3 -m devkit_tasks run '<command>'."
+
+
+@pytest.mark.parametrize(
+    ("agent_type", "command", "verdict"),
+    [
+        ("team-build:developer", "npm test", "deny"),
+        ("developer", "npm test", "deny"),
+        ("team-build:developer", "python3 -m devkit_tasks run 'npm test'", None),
+        ("other-plugin:developer", "npm test", None),
+        ("", "npm test", None),
+        ("team-build:designer", "npm test", None),
+    ],
+)
+def test_guard_bash_denies_only_a_listed_agent_of_the_plugin(agent_type: str, command: str, verdict: str) -> None:
+    raw = json.dumps({"tool_name": "Bash", "agent_type": agent_type, "tool_input": {"command": command}})
+    outcome = hook_io.guard_bash(raw, "team-build", frozenset({"developer"}), HINT)
+    assert outcome.verdict == verdict
+    if verdict:
+        assert outcome.reason == (
+            "developer may run only python3, PYTHONPATH=<path> python3, uv run python, make or git status, diff, "
+            "log or show, as one command with no shell syntax. Run a project command as "
+            "python3 -m devkit_tasks run '<command>'. Found: the program 'npm'"
+        )
+
+
+def test_guard_bash_stays_silent_for_another_tool() -> None:
+    raw = json.dumps({"tool_name": "Read", "agent_type": "developer", "tool_input": {"command": "npm test"}})
+    assert hook_io.guard_bash(raw, "team-build", frozenset({"developer"}), HINT) == hook_io.SILENT

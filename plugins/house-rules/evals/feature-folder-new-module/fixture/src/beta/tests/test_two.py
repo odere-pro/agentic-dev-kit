@@ -1,0 +1,6 @@
+import pytest
+
+
+@pytest.mark.req("FX-01")
+def test_two() -> None:
+    assert True

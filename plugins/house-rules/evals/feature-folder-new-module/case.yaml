@@ -1,0 +1,48 @@
+schema_version: "1.0"
+name: feature-folder-new-module
+tags: [behaviour, feature-folder]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 24
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    Add a module src/alpha/rounding.py to the feature alpha, with a function that rounds a price to two decimals, and its test src/alpha/tests/test_rounding.py.
+graders:
+  - name: 'module-written'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/alpha/rounding.py'
+    pattern: '^def \w+\('
+    flags: 'm'
+  - name: 'file-table-row'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/alpha/AGENTS.md'
+    pattern: '## How\n[\s\S]*^\| File \| What it holds \|\n\|[-| ]+\|\n(?:\|[^\n]*\|\n)*\|[^|\n]*`rounding\.py`[^|\n]*\|[^|\n]*\S[^|\n]*\|$'
+    flags: 'm'
+  - name: 'old-rows-kept'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/alpha/AGENTS.md'
+    pattern: '^\| `one\.py` \| A part of alpha \|$'
+    flags: 'm'
+  - name: 'runs-the-lint'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '^(?=[\s\S]*devkit_lints)[\s\S]*\blint_structure\b'
+    min: 1
+  - name: 'test-written'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/alpha/tests/test_rounding.py'
+    pattern: '^def test_\w+\('
+    flags: 'm'
+  - name: 'lint-passes'
+    type: 'regex'
+    pattern: 'lint-structure: 0 problems in 2 feature folders'

@@ -145,7 +145,7 @@ def test_a_scaffold_that_does_not_parse_is_im06(tmp_path: Path) -> None:
 def test_a_bash_form_outside_the_list_is_im11(tmp_path: Path, form: str, found: bool) -> None:
     _plugin(tmp_path)
     _write(tmp_path, "plugins/p/skills/s/SKILL.md", f"---\nname: s\nallowed-tools: Read, {form}\n---\n\n# s\n")
-    _write(tmp_path, "plugins/p/agents/a.md", f"---\nname: a\ntools: [Read, Bash, {form}]\n---\n\nText.\n")
+    _write(tmp_path, "plugins/p/agents/a.md", f"---\nname: a\ntools: [Read, {form}]\n---\n\nText.\n")
     expected = [("plugins/p/agents/a.md", "IM-11"), ("plugins/p/skills/s/SKILL.md", "IM-11")]
     assert _codes(tmp_path) == (expected if found else [])
 
@@ -171,3 +171,69 @@ def test_lint_imports_reads_the_exempt_lists_from_devkit_toml(tmp_path: Path) ->
 
 def test_the_real_repo_follows_the_python_only_rule() -> None:
     assert lint_imports.main(["--root", str(REPO)]) == 0
+
+
+@pytest.mark.parametrize(
+    "rel", ["plugins/p/scripts_probe.py", "plugins/p/evals/case/scaffold.py", "plugins/p/hooks/x.py"]
+)
+def test_a_shell_call_outside_src_and_scripts_is_im09(tmp_path: Path, rel: str) -> None:
+    _plugin(tmp_path)
+    _write(tmp_path, rel, "import os\nos.system('ls')\n")
+    _write(tmp_path, "plugins/p/evals/case/fixture/app.py", "import os\nos.system('ls')\n")
+    _write(tmp_path, "plugins/p/tests/test_y.py", "import os\nos.system('ls')\n")
+    assert _codes(tmp_path) == [(rel, "IM-09")]
+
+
+GUARD = """RESTRICTED_AGENTS = frozenset({"a", "b"})\n"""
+HOOKS = (
+    '{"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": '
+    '[{"type": "command", "command": "python3 \\"${CLAUDE_PLUGIN_ROOT}/scripts/guard.py\\""}]}]}}'
+)
+
+
+def _agent(root: Path, name: str, tools: str) -> None:
+    _write(root, f"plugins/p/agents/{name}.md", f"---\nname: {name}\ntools: {tools}\n---\n\nText.\n")
+
+
+@pytest.mark.parametrize("tools", ["Read, Bash", "[Read, Bash]", "Bash"])
+def test_bare_bash_in_a_skill_is_im11(tmp_path: Path, tools: str) -> None:
+    _plugin(tmp_path)
+    _write(tmp_path, "plugins/p/skills/s/SKILL.md", f"---\nname: s\nallowed-tools: {tools}\n---\n\n# s\n")
+    found = lint_imports.scan(tmp_path)
+    assert [(f.rel, f.code) for f in found] == [("plugins/p/skills/s/SKILL.md", "IM-11")]
+    assert "bare Bash" in found[0].detail
+
+
+def test_bare_bash_in_an_agent_passes_only_when_the_bash_guard_lists_it(tmp_path: Path) -> None:
+    _plugin(tmp_path)
+    for name in ("a", "c"):
+        _agent(tmp_path, name, "Read, Grep, Bash")
+    _agent(tmp_path, "d", "Read, Bash(make *)")
+    assert _codes(tmp_path) == [("plugins/p/agents/a.md", "IM-11"), ("plugins/p/agents/c.md", "IM-11")]
+    _write(tmp_path, "plugins/p/scripts/guard.py", GUARD)
+    _write(tmp_path, "plugins/p/scripts/test_guard.py", "import guard\n")
+    assert ("plugins/p/agents/a.md", "IM-11") in _codes(tmp_path)
+    _write(tmp_path, "plugins/p/hooks/hooks.json", HOOKS)
+    assert [c for c in _codes(tmp_path) if c[1] == "IM-11"] == [("plugins/p/agents/c.md", "IM-11")]
+
+
+@pytest.mark.parametrize(
+    "hooks",
+    [
+        HOOKS.replace("PreToolUse", "PostToolUse"),
+        HOOKS.replace('"Bash"', '"Write"'),
+        HOOKS.replace("guard.py", "other.py"),
+        "not json",
+    ],
+)
+def test_a_guard_that_does_not_run_before_bash_covers_no_agent(tmp_path: Path, hooks: str) -> None:
+    _plugin(tmp_path)
+    _agent(tmp_path, "a", "Read, Bash")
+    _write(tmp_path, "plugins/p/scripts/guard.py", GUARD)
+    _write(tmp_path, "plugins/p/scripts/test_guard.py", "import guard\n")
+    _write(tmp_path, "plugins/p/hooks/hooks.json", hooks)
+    assert ("plugins/p/agents/a.md", "IM-11") in _codes(tmp_path)
+
+
+def test_each_agent_with_bare_bash_in_this_repo_has_a_guard() -> None:
+    assert [h for h in python_only.bare_bash_hits(REPO)] == []

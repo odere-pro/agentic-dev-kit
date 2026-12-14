@@ -1,0 +1,14 @@
+[structure]
+roots = ["src"]
+tests = "folder"
+marker = "__init__.py"
+code = [".py"]
+file_table = true
+feature_map = true
+imports = true
+public = true
+banned = ["build"]
+only_at = { docs = "docs" }
+
+[lints]
+skip = ["devkit_lints", "devkit_context", "devkit_config", "devkit_privacy"]

@@ -21,6 +21,11 @@ Bottom line: you route tasks. You do not build them.
 8. A task in lane `qa` whose check failed waits on its fix tasks. Keep it open, and do not pick it until they are done.
 9. Ask the owner only for a failed push, a licence change, a red-line conflict or a large replan.
 
+
+## Rules
+
+- Bash runs only `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, as one command with no shell syntax. A hook denies any other command. Run any other project command as `<task commands> run '<command>'`, with the task commands of the prompt.
+
 ## Plan changes
 
 1. The code, the task file or a source can change after the last run or during a run. Code finds the change. You do not judge a change from prose.

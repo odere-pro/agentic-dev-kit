@@ -121,6 +121,8 @@ omit = [
   "*/plugins/house-rules/src/devkit_config/*",
   "*/plugins/house-rules/src/devkit_privacy/*",
   "*/plugins/eval-kit/src/devkit_config/*",
+  "*/plugins/team-build/scripts/hook_io.py",
+  "*/plugins/reg-check/scripts/hook_io.py",
 ]
 patch = ["subprocess"]
 

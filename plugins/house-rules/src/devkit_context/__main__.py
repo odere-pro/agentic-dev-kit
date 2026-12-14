@@ -7,7 +7,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-from devkit_context import commands
+from devkit_context import commands, scaffold
 from devkit_context.block import read_fields, real_time, split_block, tag_list
 from devkit_context.finding import FAIL, Finding
 from devkit_context.git import Git, GitLog, TimeLog
@@ -44,6 +44,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("tags", parents=[common], help="each kind, scope and feature tag with the count of files")
 
     commands.add_parsers(sub, common)
+    scaffold.add_parser(sub, common)
     return ap
 
 
@@ -136,6 +137,8 @@ def dispatch(args: argparse.Namespace, scope: Scope, git: GitLog, clock: Clock, 
         return commands.run(args, scope.root, scope, times)
     if args.command == "tags":
         return emit_tags(args, tag_rows(scope))
+    if args.command == "new-feature":
+        return scaffold.run(args, scope.root, clock)
     return run_write(args, scope, git, clock)
 
 

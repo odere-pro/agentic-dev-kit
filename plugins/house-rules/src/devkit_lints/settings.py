@@ -127,3 +127,29 @@ def context_table(root: Path, required: bool = True) -> dict[str, Any] | None:
         if not isinstance(table[key], int) or isinstance(table[key], bool) or table[key] < 1:
             raise ConfigError(f"devkit.toml [context] {key} must be a whole number of 1 or more")
     return table
+
+
+FEATURE_DEFAULTS: dict[str, Any] = {
+    "tests_named": False,
+    "marker": "",
+    "code": [".py"],
+    "file_table": False,
+    "feature_map": False,
+    "imports": False,
+    "public": False,
+    "banned": [],
+    "only_at": {},
+}
+
+
+def feature_table(root: Path) -> dict[str, Any]:
+    table = typed_table(root, "structure", FEATURE_DEFAULTS)
+    bad_code = [suffix for suffix in table["code"] if not re.fullmatch(r"\.[A-Za-z0-9]+", suffix)]
+    if bad_code:
+        raise ConfigError(f"devkit.toml [structure] code holds a value that is not a file suffix: {bad_code[0]}")
+    if "/" in table["marker"]:
+        raise ConfigError("devkit.toml [structure] marker must be a file name, not a path")
+    only_at = table["only_at"]
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in only_at.items()):
+        raise ConfigError("devkit.toml [structure] only_at must map a folder name to a path")
+    return table

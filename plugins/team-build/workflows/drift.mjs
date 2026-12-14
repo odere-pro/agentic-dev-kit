@@ -9,18 +9,14 @@ export function sourcePaths(list) {
   return (Array.isArray(list) ? list : []).filter(ok).map(norm).slice(0, 50)
 }
 
-export function printCommand({ files = [], state = '', base = '', version = 0, pending = '', save = false }) {
-  const hash = tag => `if [ -f "$f" ]; then printf '${tag} %s %s\\n' "$(git hash-object -- "$f")" "$f"; else printf '${tag} gone %s\\n' "$f"; fi`
-  const body = [
-    `h=$(git rev-parse HEAD 2>/dev/null || echo none); printf 'HEAD %s\\n' "$h"`,
-    `git status --porcelain=v1 -z -uall 2>/dev/null | tr '\\0' '\\n' | cut -c4- | while IFS= read -r f; do ${hash('DIRTY')}; done`,
-    ...(HEX.test(base) ? [`if [ "$h" != ${shq(base)} ]; then git diff --name-only -z ${shq(base)} HEAD 2>/dev/null | tr '\\0' '\\n' | sed 's/^/COMMITTED /'; fi`] : []),
-    ...(files.length ? [`for f in ${files.map(shq).join(' ')}; do ${hash('FILE')}; done`] : []),
-  ].join('; ')
-  const read = state ? [`if [ -f ${shq(state)} ]; then sed 's/^/SAVED /' ${shq(state)}; fi`] : []
-  if (!save || !state) return [...read, body].join('; ')
-  const head = [`printf 'VERSION %s\\n' ${Number(version) || 0}`, ...(pending ? [`printf 'PENDING %s\\n' ${shq(pending)}`] : [])]
-  return [...read, `out=$(${body})`, `printf '%s\\n' "$out"`, `mkdir -p "$(dirname ${shq(state)})"`, `{ ${head.join('; ')}; printf '%s\\n' "$out"; } > ${shq(state)}`].join('; ')
+export function tasksRunner(pluginRoot) {
+  return typeof pluginRoot === 'string' && pluginRoot.trim() ? `PYTHONPATH=${shq(pluginRoot.trim().replace(/\/+$/, '') + '/src')} python3 -m devkit_tasks` : 'python3 -m devkit_tasks'
+}
+
+export function printCommand({ runner = tasksRunner(''), files = [], state = '', base = '', version = 0, pending = '', save = false }) {
+  const saving = save && state ? ['--version', String(Number(version) || 0), ...(pending ? ['--pending', pending] : []), '--save'] : []
+  const opts = [...(state ? ['--state', state] : []), ...(HEX.test(base) ? ['--base', base] : []), ...saving]
+  return [runner, 'print', ...[...opts, '--', ...files].map(shq)].join(' ')
 }
 
 function readLine(line, into) {
@@ -115,6 +111,6 @@ export function printLines(print, version, pending) {
   ]
 }
 
-export function writeCommand(path, lines, append) {
-  return `mkdir -p "$(dirname ${shq(path)})"; printf '%s\\n' ${lines.map(shq).join(' ')} ${append ? '>>' : '>'} ${shq(path)}`
+export function writeCommand(runner, path, lines, append) {
+  return [runner, 'write', ...[...(append ? ['--append'] : []), '--', path, ...lines].map(shq)].join(' ')
 }

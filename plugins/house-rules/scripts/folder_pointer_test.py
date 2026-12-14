@@ -109,10 +109,10 @@ def test_the_hook_runs_in_ten_seconds_and_is_registered_before_edits() -> None:
     assert hc.RUN_SECONDS == 10
     hc.check(HOOK, CASES[0])
     hooks = json.loads((HOOK.parents[1] / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
-    entry = hooks["PreToolUse"][0]
-    assert entry["matcher"] == "Write|Edit|MultiEdit"
-    assert entry["hooks"][0]["command"] == 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/folder_pointer.py"'
-    assert entry["hooks"][0]["timeout"] <= 10
+    command = 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/folder_pointer.py"'
+    found = [(e["matcher"], h) for e in hooks["PreToolUse"] for h in e["hooks"] if h["command"] == command]
+    assert [m for m, _ in found] == ["Write|Edit|MultiEdit"]
+    assert found[0][1]["timeout"] <= 10
 
 
 def test_the_silent_paths_in_process(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

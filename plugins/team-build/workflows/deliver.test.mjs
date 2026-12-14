@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  verdict, nextRound, cardFits, followUpAllowed, pushDecision, blockedEntry, PHASE_STEPS,
+  verdict, nextRound, cardFits, followUpAllowed, pushDecision, blockedEntry, PHASE_STEPS, tasksRunner,
 } from './deliver.js'
 
 test('TB-03 phase has four steps in order', () => {
@@ -76,4 +76,9 @@ test('TB-05 push runs when flag, remote and three scans are clean', () => {
 test('TB-06 only a failed push asks the owner', () => {
   assert.equal(pushDecision({ push: false, remote: '', scanCodes: [] }).ownerAsk, false)
   assert.equal(pushDecision({ push: true, remote: 'origin', scanCodes: [1, 0, 0] }).ownerAsk, true)
+})
+
+test('TB-36 the task commands run devkit_tasks from the plugin folder, quoted for one argument', () => {
+  assert.equal(tasksRunner("/opt/it's/team-build/"), "PYTHONPATH='/opt/it'\\''s/team-build/src' python3 -m devkit_tasks")
+  assert.equal(tasksRunner(undefined), 'python3 -m devkit_tasks')
 })

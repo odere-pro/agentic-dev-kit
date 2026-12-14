@@ -26,6 +26,7 @@ A document that has a checked block is searchable by kind and scope. The lint `d
 | `pack.py` | `pack` and the pure `plan`: the context pack of one change. L2 gives the folder of each path first, then the parent folders, then the neighbours of the feature map. L3 holds no `AGENTS.md` or `TODO.md`. A row over the budget `max_pack_lines` goes to `not_loaded`, and a later row that fits stays. `feature_map` reads the table `Feature`, `What it does`, `Imports` |
 | `validate.py` | `validate`: the codes CV-01 to CV-06 of one document. `TimeLog` in `git.py` gives the last commit time |
 | `commands.py` | The commands `find`, `for`, `validate` and `check`, with `--json`. Paths are from the root. A path outside the root exits 2 |
+| `scaffold.py` | `new_feature` and the command `new-feature`: a feature folder with `AGENTS.md`, `TODO.md`, the marker file, one failing test and the row in the feature map. It refuses a folder that exists, a bad name and a root that is not in `[structure] roots`, and then writes no file. `--dry-run` prints the paths only |
 
 - **Settings:** `[frontmatter]` in `devkit.toml`, read by `devkit_lints.settings.frontmatter_table`. The lint is off without the table. The commands use the defaults then.
 - **Output:** paths, codes, counts and front matter values. Never a line of a file body.
