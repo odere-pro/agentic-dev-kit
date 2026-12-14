@@ -3,13 +3,13 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from devkit_tasks import drift, profile
+from devkit_tasks import drift, mode, profile
 from devkit_tasks.commands import Result, ShellRunner
 from devkit_tasks.fingerprint import GitRunner
 from devkit_tasks.runners import DEFAULT_TIMEOUT, CommandError, Ran, run_steps, split_command, with_last_argument
 from devkit_tasks.tasks import TaskError
 
-COMMANDS = frozenset({"print", "write", "run", "run-gate", "run-proof", "run-log"})
+COMMANDS = frozenset({"mode", "print", "write", "run", "run-gate", "run-proof", "run-log"})
 FAILED = 1
 
 
@@ -22,6 +22,8 @@ def _runner(sub: argparse._SubParsersAction[argparse.ArgumentParser], name: str,
 
 
 def add_parsers(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    picker = sub.add_parser("mode", help="print the default mode from [team] mode of devkit.toml: solo, team or role")
+    picker.add_argument("--root", type=Path, default=Path("."), help="folder that holds devkit.toml")
     taker = sub.add_parser("print", help="print HEAD, the dirty files and the hash of each named file")
     taker.add_argument("--root", type=Path, default=Path("."))
     taker.add_argument("--state", type=Path, default=None, help="plan state file: print its lines as SAVED")
@@ -96,6 +98,8 @@ def _ran(args: argparse.Namespace, shell: ShellRunner, label: str, command: str)
 def dispatch(args: argparse.Namespace, git: GitRunner, shell: ShellRunner) -> Result:
     if not args.root.is_dir():
         raise TaskError(f"root {args.root} is not a folder")
+    if args.cmd == "mode":
+        return mode.command(args.root)
     if args.cmd == "print":
         return _print(args, git)
     if args.cmd == "write":

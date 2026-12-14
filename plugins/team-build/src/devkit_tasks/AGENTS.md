@@ -24,6 +24,7 @@ The model must not decide pass or fail, count rounds or edit the task table by h
 | `commands.py` | The five commands. Each returns an exit code and the lines to print |
 | `drift.py` | The commands `print` and `write` of the team workflow. `print` gives the `HEAD`, `DIRTY`, `COMMITTED` and `FILE` lines and the saved state as `SAVED` lines. With `--save` it writes the state file. `write` writes or appends lines and makes the folder. Git runs as an argument list |
 | `profile.py`, `tool_cli.py` | The commands `run`, `run-gate`, `run-proof` and `run-log`. `run` runs one project command and gives its exit code. The others take the gate command of a lane or a gate, the proof command of a red line, or the log command from the profile and run it with the runner. `run-log` adds its text as one last argument. A profile cell with no command is bad input and exits 2 |
+| `mode.py` | The command `mode`. It reads the key `mode` of the `[team]` table in `devkit.toml` under `--root` and prints `mode: <value> (<source>)`. The values are `solo`, `team` and `role`. Without the file, the table or the key, the mode is `solo`. A bad value, an unknown key or a file that does not parse is bad input and exits 2 |
 | `cli.py` | Command `python -m devkit_tasks <command> [--tasks TASKS.md] [--root .] [--state out/tasks-state.json] [--timeout 600]`. Exit 0 pass, 1 refused or failed, 2 bad input, 3 no open task |
 | `__main__.py` | Runs `cli.main` for `python -m devkit_tasks` |
 

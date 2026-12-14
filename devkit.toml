@@ -17,6 +17,10 @@ forbid_trailers = ["Co-Authored-By", "Generated-By"]
 lines = 300
 ids = 1
 
+[team]
+# Default mode of team-run for a deliver request: solo, team or role.
+mode = "solo"
+
 [mutation]
 threshold = 80
 target = 90

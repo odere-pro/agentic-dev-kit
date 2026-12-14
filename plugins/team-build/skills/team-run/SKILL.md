@@ -1,12 +1,20 @@
 ---
 name: team-run
-description: "Works a task file such as TASKS.md until no task is open, and finds a change of the code or the tasks since the last run. Use this skill first, before you read the task file or start a task, when the user asks to deliver, build out, finish, continue or resume the tasks in a task file, or to run the role team or team mode. Solo mode is the default: one session, tasks in order, then the gate. Team mode and the role team run only on request, and this skill starts their workflows with the right arguments."
+description: "Works a task file such as TASKS.md until no task is open, and finds a change of the code or the tasks since the last run. Use this skill first, before you read the task file or start a task, when the user asks to deliver, build out, finish, continue or resume the tasks in a task file, or to run the role team or team mode. A plain deliver request runs with devkit in the default mode. The default is solo mode: one session, tasks in order, then the gate. The setting [team] mode in devkit.toml can opt in to team mode or the role team for each deliver request, and the words of the owner override the setting. This skill starts the team workflows with the right arguments."
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash(uv run python -m devkit_tasks*), Bash(PYTHONPATH=* python3 -m devkit_tasks*), Bash(make *), Bash(git status*), Bash(git diff*), Bash(git log*)
 ---
 
 # team-run
 
-Bottom line: run the tasks alone, in order, then run the gate. Use the team only when the owner asks for it.
+Bottom line: a deliver request runs with devkit. Run the tasks alone, in order, then run the gate. Use a team only when the owner asks for it or `devkit.toml` opts in.
+
+## Pick the mode
+
+Do this first for each deliver request.
+
+1. If the owner says "solo", "team mode" or "role team", or asks for the agents, use that mode.
+2. If not, run `uv run python -m devkit_tasks mode`. Without `uv`, run `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_tasks mode`. It prints `mode: solo`, `mode: team` or `mode: role`. Use that mode. The value comes from the key `mode` in the `[team]` table of `devkit.toml`. Without the key, the mode is `solo`.
+3. If the command exits 2, the setting is bad. Report the message to the owner and use solo mode.
 
 ## Solo mode (default)
 
@@ -29,7 +37,7 @@ No shell runs a command. A command is one program with its arguments, and `&&` o
 
 ## Team mode
 
-Team mode runs only on request. The owner must say "team mode" or ask for the agents.
+Team mode runs only on request or when `devkit_tasks mode` prints `mode: team`. To ask for it, the owner says "team mode" or asks for the agents.
 
 1. Run the workflow `workflows/deliver.js` with the Workflow tool. Pass `pluginRoot` with the value `${CLAUDE_PLUGIN_ROOT}`. When the project has no `devkit_context` on its Python path, also pass `contextRoot` with the folder of the plugin `house-rules`. Then each agent runs the context commands from that folder.
 2. The `orchestrator` hands each task card to the `designer`, the `worker` and the `collector`. The `designer` fills the `reads` list of the card from `devkit_context for`, and the `worker` reads that list first.
@@ -37,7 +45,7 @@ Team mode runs only on request. The owner must say "team mode" or ask for the ag
 
 ## Role team
 
-The role team runs only on request. The owner must say "role team". Never start it for a plain "deliver" request.
+The role team runs only on request or when `devkit_tasks mode` prints `mode: role`. To ask for it, the owner says "role team". Never start it for a plain "deliver" request when the mode is `solo` or `team`.
 
 1. Ask the owner for the profile path. Copy `references/PROFILE.md` to the project plan folder if the project has no profile.
 2. Run the workflow `workflows/team-build.js` with the Workflow tool. Pass `tasks` (the task file) and `profile` (the profile path). Both are required. Also pass `pluginRoot` with the value `${CLAUDE_PLUGIN_ROOT}`, so that each agent runs the task commands from this plugin. When the project has no `devkit_context` on its Python path, also pass `contextRoot` with the folder of the plugin `house-rules`. Then each agent runs the context commands from that folder.

@@ -89,6 +89,7 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[evidence]` | `page`, `verdict`, `red_green`, `intent` | `out/evidence.md`, ... | Output paths of the evidence page |
 | `[evidence]` | `acceptance` | `{app}/spec/acceptance.yaml` | The acceptance file that `test-intent` reads. `{app}` is the app folder |
 | `[mutation]` | `threshold`, `target`, `report`, `stage`, `stage_files` | `80`, `90`, ... | Mutation score that fails, and the score you aim for |
+| `[team]` | `mode` | `solo` | The default mode of `team-run` for a deliver request: `solo`, `team` (opt in to the delivery team) or `role` (opt in to the role team). The words of the owner override it |
 
 An unknown key in `[regcheck]` gives an error. The kit reads `devkit.toml` only.
 
