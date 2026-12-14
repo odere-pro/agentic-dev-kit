@@ -6,9 +6,10 @@ timestamp: 2026-12-14T12:00:00Z
 
 # TODO: devkit_context
 
-**Bottom line:** 2 open items. Remove an item when it is done.
+**Bottom line:** 3 open items. Remove an item when it is done.
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| The commands `find`, `for`, `validate`, `new-feature` and `check` | Parts B, C and D of the scoped context card add them | owner |
+| The command `new-feature` | Part B of the scoped context card adds it in a parallel change | owner |
 | A package cycle with `devkit_lints` | `devkit_lints` reads the parser here, and the commands here read the settings and the file list of `devkit_lints`. The import rules of part B find such a cycle | owner |
+| Move the feature map parser and add the file table check to `validate` | `pack.feature_map` is a private copy until `devkit_lints.structure_tables.feature_map` exists. Then `pack.py` imports it, and `validate` of an `AGENTS.md` also runs `file_table_problems` (CT-09) | owner |

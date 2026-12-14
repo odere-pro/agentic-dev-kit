@@ -114,6 +114,10 @@ lint-code: ## No comments and no docstrings in Python code
 lint-structure: ## Feature folders have AGENTS.md, TODO.md and tests
 	$(UV) python -m devkit_lints.lint_structure
 
+.PHONY: lint-context
+lint-context: ## Front matter, structure and context layer lints in one run (devkit_context check)
+	$(UV) python -m devkit_context check
+
 lint-size: ## Module lines and function complexity under the [lints] limits
 	$(UV) python -m devkit_lints.lint_size
 
@@ -170,7 +174,7 @@ skill-standard: ## Report each skill that is not at the skill standard: make ski
 skills-render: ## Rewrite the regulation skills from the rule registry
 	$(UV) python -m devkit_regcheck.skills --write
 
-check: lint lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general lint-imports lint-shared type test coverage-files skills-lint slice-report pii-scan secrets validate check-summary ## The gate before every commit
+check: lint lint-code lint-structure lint-context lint-size lint-tests lint-links lint-style lint-general lint-imports lint-shared type test coverage-files skills-lint slice-report pii-scan secrets validate check-summary ## The gate before every commit
 
 check-summary:
 	@command -v gitleaks >/dev/null || echo "check: WARN secrets skipped (gitleaks not installed)"

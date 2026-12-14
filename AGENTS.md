@@ -33,6 +33,7 @@ This repo is a public Claude Code marketplace. It ships six plugins for work wit
 - `make lint-imports`: standard library only, `python3` hooks and a test for each plugin module.
 - `make coverage-files`: 80% coverage or more for each plugin module, after `make test`.
 - `make check`: the gate before every commit.
+- `make lint-context`: the front matter, structure and context layer lints in one run of `python -m devkit_context check`.
 - `make skills-render`: rewrite the regulation skills from the rule registry.
 - `make skill-new SPEC=<file>`, `make skill-standard`: make a skill at the skill standard, and report each skill that is not. The project skill [`.claude/skills/skill-new`](.claude/skills/skill-new/README.md) tells the model how.
 - `make slice-check`, `make evidence`, `make test-intent`: checks for one slice and one app.

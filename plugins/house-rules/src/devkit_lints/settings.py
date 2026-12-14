@@ -114,3 +114,16 @@ def frontmatter_table(root: Path, required: bool = True) -> dict[str, Any] | Non
     if required and not has_table(root, "frontmatter"):
         return None
     return checked_frontmatter(typed_table(root, "frontmatter", FRONTMATTER_DEFAULTS))
+
+
+CONTEXT_DEFAULTS: dict[str, Any] = {"max_root_lines": 120, "max_folder_lines": 80, "max_pack_lines": 600}
+
+
+def context_table(root: Path, required: bool = True) -> dict[str, Any] | None:
+    if required and not has_table(root, "context"):
+        return None
+    table = typed_table(root, "context", CONTEXT_DEFAULTS)
+    for key in CONTEXT_DEFAULTS:
+        if not isinstance(table[key], int) or isinstance(table[key], bool) or table[key] < 1:
+            raise ConfigError(f"devkit.toml [context] {key} must be a whole number of 1 or more")
+    return table
