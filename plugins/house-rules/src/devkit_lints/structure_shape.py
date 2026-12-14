@@ -100,10 +100,19 @@ def row_problems(rows: list[list[str]]) -> list[str]:
     return out
 
 
-def todo_problems(text: str, name: str, kind: str | None = None) -> tuple[list[str], str | None]:
+def todo_heading_problem(heading: str | None, name: str | None) -> str | None:
+    if name is not None:
+        return None if heading == f"# TODO: {name}" else f"the first heading is not '# TODO: {name}'"
+    if heading is None or not heading.startswith("# TODO: ") or not heading[len("# TODO: ") :].strip():
+        return "the first heading is not '# TODO: <name>'"
+    return None
+
+
+def todo_problems(text: str, name: str | None, kind: str | None = None) -> tuple[list[str], str | None]:
     out, body = front_problems(text.splitlines(), kind)
-    if first_heading(body) != f"# TODO: {name}":
-        out.append(f"the first heading is not '# TODO: {name}'")
+    heading = todo_heading_problem(first_heading(body), name)
+    if heading:
+        out.append(heading)
     count = todo_count(body)
     if count is None:
         out.append(f"no line '{BOTTOM} N open items. Remove an item when it is done.'")

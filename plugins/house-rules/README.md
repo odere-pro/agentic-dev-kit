@@ -76,7 +76,7 @@ Test modules count only when `[lints] size_tests = true`. `lint_code` bans comme
 | `FS-01` | A feature folder, a feature root or a fixed folder has no `AGENTS.md` |
 | `FS-02` | An `AGENTS.md` has no front matter with `description`, `tags` and `timestamp`, no `# <folder>` heading, no `**Bottom line:**` line, or no `## Why` or `## How` heading |
 | `FS-03` | A feature folder has no `TODO.md` |
-| `FS-04` | A `TODO.md` has no front matter, no `# TODO: <folder>` heading, no bottom line or no table, or a row has no value under Who decides |
+| `FS-04` | A `TODO.md` has no front matter, no `# TODO: <folder>` heading (at the repo root, any `# TODO: <name>`), no bottom line or no table, or a row has no value under Who decides |
 | `FS-05` | The count in the bottom line of a `TODO.md` is not the count of table rows |
 | `FS-06` | A `TODO.md` outside a feature folder has no `AGENTS.md` in the same folder. In a feature folder, FS-01 gives this finding |
 | `FS-07` | A feature folder has no `test_*.py` file |
