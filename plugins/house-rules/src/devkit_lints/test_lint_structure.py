@@ -42,6 +42,7 @@ def feature(root: Path, name: str, rows: int = 1, tests: str = "tests") -> Path:
 
 
 def repo(tmp_path: Path, config: str = "") -> Path:
+    tmp_path.mkdir(parents=True, exist_ok=True)
     (tmp_path / "devkit.toml").write_text(config)
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "AGENTS.md").write_text(agents_md("src"))
@@ -217,3 +218,18 @@ def test_frontmatter_kinds_are_checked_only_with_a_frontmatter_table(tmp_path: P
     assert before == []
     (root / "devkit.toml").write_text('[structure]\nroots = ["src"]\n\n[frontmatter]\n')
     assert run(root) == ["src/merge/TODO.md: FS-04 the first tag is not the kind todo"]
+
+
+@pytest.mark.parametrize("heading", ["root", "my-project"])
+def test_the_root_todo_heading_does_not_depend_on_the_clone_folder_name(tmp_path: Path, heading: str) -> None:
+    root = repo(tmp_path / "worktree-b7c2")
+    (root / "AGENTS.md").write_text(agents_md("root"))
+    (root / "TODO.md").write_text(todo_md("root", 1).replace("# TODO: root", f"# TODO: {heading}"))
+    assert [p for p in run(root) if p.startswith("TODO.md")] == []
+
+
+def test_the_root_todo_without_a_todo_heading_fails(tmp_path: Path) -> None:
+    root = repo(tmp_path / "clone")
+    (root / "AGENTS.md").write_text(agents_md("root"))
+    (root / "TODO.md").write_text(todo_md("root", 1).replace("# TODO: root", "# Open items"))
+    assert any(p.startswith("TODO.md: FS-04") and "TODO: <name>" in p for p in run(root))

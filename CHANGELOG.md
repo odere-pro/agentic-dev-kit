@@ -10,6 +10,10 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### house-rules 0.9.0: the root TODO.md heading
+
+- `lint_structure` FS-04 accepts any `# TODO: <name>` heading in the root `TODO.md`. Before, it wanted the name of the clone folder. A git worktree with another folder name failed, and a clone with the repo name passed. A feature folder still needs `# TODO: <folder>`.
+
 ### house-rules 0.9.0, reg-check 0.5.2: a test gate with a CPU time budget, and front matter in the rendered regulation docs
 
 - house-rules: new module `devkit_lints.time_budget`. It runs one command and fails when the CPU time of its processes is over `--cpu`, or its wall time is over `--wall`. A busy machine makes the wall time longer, but it does not change the CPU time much.

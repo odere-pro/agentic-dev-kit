@@ -127,7 +127,8 @@ def todo_check(root: Path, path: Path, front: bool = False) -> list[Problem]:
     where = rel(root, path)
     if not path.is_file():
         return [Problem(where, "FS-03", "missing")]
-    shape, mismatch = todo_problems(path.read_text(encoding="utf-8"), path.parent.name, "todo" if front else None)
+    name = None if path.parent == root else path.parent.name
+    shape, mismatch = todo_problems(path.read_text(encoding="utf-8"), name, "todo" if front else None)
     out = [Problem(where, "FS-04", text) for text in shape]
     if mismatch:
         out.append(Problem(where, "FS-05", mismatch))
