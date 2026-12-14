@@ -23,7 +23,7 @@ Bottom line: house-rules gets the `ste` skill, a checker for 6 STE finding types
 | HR-09 | Skill `build-step`: find the requirement ID in the spec, write a failing test with `@pytest.mark.req("<ID>")`, make the smallest change, then run `verify`. It never edits a test to pass |
 | HR-10 | Skill `verify`: map changed files to checks, print each command and its tail, use one report shape. It never says "passed" without a run |
 | HR-11 | Agent `reviewer` is read-only and returns one JSON verdict of 30 lines or less. Agent `tester` writes tests only, each with a requirement ID, and shows red first |
-| HR-12 | Each new skill and agent has an eval case. No case-study word in the plugin |
+| HR-12 | Each new skill and agent has an eval case. No project-specific word in the plugin |
 | HR-13 | `ste_check` reads the comments and docstrings of source files. It skips code lines, tool directives, licence lines and doctests. A TODO or FIXME without an owner or ticket gives a `todo-owner` finding |
 | HR-14 | `ste_check --commit-msg PATH\|-` and `make ste-commits RANGE=A..B` check commit messages. The subject kinds are subject-length, subject-mood, subject-full-stop and body-separator. Each finding prints the short SHA and the line |
 | HR-15 | `ste_check` routes each input by type: `.md` to the Markdown rules, source suffixes to `ste_source`, commit messages to `ste_commit`. `--format json` prints a list of findings with `path`, `line`, `rule`, `kind` and `detail`. Exit 1 on a finding, 2 on a bad argument |
@@ -42,7 +42,7 @@ Bottom line: house-rules gets the `ste` skill, a checker for 6 STE finding types
 
 Modules: `ste_import.py`, `ste_rules.py` (profiles, patterns, vocabulary parser), `ste_check.py` (scan and CLI). The vocabulary folder is `Path(__file__).parents[2] / "skills/ste/references"`. Fixtures go to `tests/fixtures/ste/`: `faults.md` (one finding of each type), `clean.md`, `wrapped.md`. `faults.md` starts with the lint-style off line.
 
-Ideas for `build-step`, `verify`, `reviewer` and `tester` come from the case-study versions. Write them new and general: no app names, no requirement prefixes of one project.
+Write `build-step`, `verify`, `reviewer` and `tester` general: no app names, no requirement prefixes of one project.
 
 ## Tasks
 
@@ -55,7 +55,7 @@ Ideas for `build-step`, `verify`, `reviewer` and `tester` come from the case-stu
 
 ## Gate
 
-`uv run pytest plugins/house-rules -q`; `uv run ruff check plugins/house-rules`; `uv run mypy plugins/house-rules/src`; `uv run python -m devkit_lints.skill_lint --root plugins/house-rules`; `uv run python -m devkit_lints.lint_style --root plugins/house-rules`; `uv run python -m devkit_lints.lint_code --root plugins/house-rules`; `uv run python -m devkit_lints.lint_tests --root plugins/house-rules`; `claude plugin validate plugins/house-rules`; `! grep -rnIiwE 'referral-check|ticket-radar|refcheck|caseshared|cgm|acme|rehearsal|[RT]-M[0-9]+' plugins/house-rules`.
+`uv run pytest plugins/house-rules -q`; `uv run ruff check plugins/house-rules`; `uv run mypy plugins/house-rules/src`; `uv run python -m devkit_lints.skill_lint --root plugins/house-rules`; `uv run python -m devkit_lints.lint_style --root plugins/house-rules`; `uv run python -m devkit_lints.lint_code --root plugins/house-rules`; `uv run python -m devkit_lints.lint_tests --root plugins/house-rules`; `claude plugin validate plugins/house-rules`; `uv run python -m devkit_lints.lint_general`.
 
 ## Integrate step adds
 
@@ -64,4 +64,4 @@ Ideas for `build-step`, `verify`, `reviewer` and `tester` come from the case-stu
 - `Makefile`: `ste-check` target (`$(UV) python -m devkit_lints.ste_check $(FILE) --profile $(PROFILE)`).
 - `marketplace.json`: the house-rules description names `ste`, `build-step` and `verify`.
 
-Out of this card: `slice-plan`, `req-trace`, hooks, `approval_guard.py` and the harness lints wait for the harness build.
+Out of this card: `slice-plan`, `req-trace`, hooks and the harness lints wait for the harness build.

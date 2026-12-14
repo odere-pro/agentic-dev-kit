@@ -154,7 +154,7 @@ make setup
 make check
 ```
 
-`make check` runs the lints, the type check, the tests and the plugin validation. Read [AGENTS.md](AGENTS.md) for the rules. To move from the older marketplace, read [docs/migration.md](docs/migration.md).
+`make check` runs the lints, the type check, the tests and the plugin validation. Read [AGENTS.md](AGENTS.md) for the rules.
 
 ## Licence
 

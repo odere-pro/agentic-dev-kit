@@ -12,17 +12,16 @@ Bottom line: house-rules gets the 6 harness tools, the `slice-plan` skill and th
 
 | ID | Must |
 |---|---|
-| HR-13 | `changed_files.py` and `slice_check.py` come from the case-study `scripts/` at `d916220`, with their tests. They import only `devkit_lints` and `devkit_config` |
+| HR-13 | `changed_files.py` and `slice_check.py` have tests. They import only `devkit_lints` and `devkit_config` |
 | HR-14 | `[slice] lines = 300`, `ids = 1`, `ref_pattern = "[A-Z]+-[MS]\d+"`, `plan = "out/slice-plan.md"` are defaults. A missing table uses them. A value of the wrong type gives exit 2 with the key name |
 | HR-15 | `slice_check --base REF`: over the budget and no `slice-override:` line gives exit 1. `--report` prints the counts and exits 0. A bad base gives exit 2 |
-| HR-16 | `evidence --base REF --app A` writes `[evidence] page` (default `out/evidence.md`). It reads `[evidence] verdict` and `red_green`, and `[worklog] log`. Exit 1 when a code file has no test |
-| HR-17 | `evidence` gets the acceptance rows from a child `python -m devkit_worklog.acceptance --app A`. When `importlib.util.find_spec` finds no `devkit_worklog`, the page says "verify is not available" |
+| HR-16 | `evidence --base REF` writes `[evidence] page` (default `out/evidence.md`). It reads `[evidence] verdict` and `red_green`. Exit 1 when a code file has no test |
 | HR-18 | `red_green.py` is a pytest plugin (`-p devkit_lints.red_green`). It writes `[evidence] red_green` (default `out/red-green.jsonl`), one record per marked test, with UTC stamps |
-| HR-19 | `intent.py` (source `test_intent.py`, renamed so pytest does not collect it) reads `[worklog] acceptance` (default `{app}/spec/acceptance.yaml`). It writes `[evidence] intent` (default `{app}/docs/test-intent.md`) |
+| HR-19 | `intent.py` (source `test_intent.py`, renamed so pytest does not collect it) reads `[evidence] acceptance` (default `{app}/spec/acceptance.yaml`). It writes `[evidence] intent` (default `{app}/docs/test-intent.md`) |
 | HR-20 | `mutation.py` reads `[mutation] threshold = 80`, `target = 90`, `report = "{app}/docs/mutation.md"`, `stage = "out/mutate"`. Below the threshold: exit 1. Below the target: a warning, exit 0. A value outside 0 to 100: exit 2 |
 | HR-21 | Each tool runs as `python -m devkit_lints.<tool>`: `slice_check`, `changed_files`, `evidence`, `red_green` (help only), `intent`, `mutation`. Exit 0 pass, 1 finding, 2 bad input |
-| HR-22 | Skill `slice-plan` from the case-study `.claude/skills/slice-plan/SKILL.md`. It reads `devkit.toml [slice]` and writes the `plan` path only. Example IDs use `AB-M3` |
-| HR-23 | Evals `evals/slice-plan-large-feature` and `evals/slice-plan-small-fix` from the case-study `claude-evals/`. Fixtures use `app/src/app/` and a `devkit.toml`. No case-study word |
+| HR-22 | Skill `slice-plan`. It reads `devkit.toml [slice]` and writes the `plan` path only. Example IDs use `AB-M3` |
+| HR-23 | Evals `evals/slice-plan-large-feature` and `evals/slice-plan-small-fix`. Fixtures use `app/src/app/` and a `devkit.toml`. No project word |
 | HR-24 | `rules/subtly-wrong.md` holds 4 items: dates and time zones, empty lists, label drift (prompt and model labels), key fallback. No project file or function name |
 | HR-25 | `session_rules.py` prints `subtly-wrong.md` with the other rules. A test checks the 4 item names in its output |
 | HR-26 | `rules/working.md` section 5, `build-step` and `tester` forbid comments and docstrings in code. Each names 3 ways out for an old comment: do the work, move the text to the folder `AGENTS.md` or an ADR, add a `TODO.md` item. Runtime text goes in an explicit `description=` argument. `reviewer` flags a new comment or docstring. `lint_code` counts each docstring and each docstring line. It allows licence and encoding lines, as `ste_source` does |
@@ -51,4 +50,3 @@ Bottom line: house-rules gets the 6 harness tools, the `slice-plan` skill and th
 - `Makefile`: `slice-check` (`BASE`, `REPORT`), `evidence` (`BASE`, `APP`), `test-intent` (`APP`), `mutation` (`APP`); `check` runs `slice-check REPORT=1 BASE=HEAD`.
 - `devkit.toml`: `[slice] lines = 300`, `ids = 1`; `[mutation] threshold = 80`, `target = 90`.
 - `marketplace.json`: house-rules version 0.4.0; description names `slice-plan`.
-- `docs/migration.md`: the phase H rows `slice-plan`, `slice-check`, `evidence` and `test-intent` move to house-rules.

@@ -12,7 +12,7 @@ Bottom line: eval-kit runs an eval on one model or one model pair. team-build sh
 
 | ID | Must |
 |---|---|
-| EK-01 | `devkit_evals` holds `cases`, `labels`, `metrics`, `report`, `runner`, `calls`, `cost`, `run`, ported with their tests. It imports no other plugin. Paths come from `--root`, `--app` and `--models` |
+| EK-01 | `devkit_evals` holds `cases`, `labels`, `metrics`, `report`, `runner`, `calls`, `cost`, `run`, with their tests. It imports no other plugin. Paths come from `--root`, `--app` and `--models` |
 | EK-02 | `run` takes `--pair N` or `--model REF`. Both, or neither, gives exit 2 before any call. An unknown pair number gives exit 2 |
 | EK-03 | Pair N is entry N (from 1) of `pairs: [{default, fallback}]` in `models.yaml`, the same shape that reg-check reads |
 | EK-04 | A pair run writes `RESULTS.pair-<n>.md` and `calls.pair-<n>.jsonl`. A model run writes `RESULTS.md` |
@@ -39,14 +39,14 @@ Bottom line: eval-kit runs an eval on one model or one model pair. team-build sh
 
 | Task | Files | Acceptance |
 |---|---|---|
-| KIT-T1 eval port | `plugins/eval-kit/.claude-plugin/plugin.json`, `src/devkit_evals/*.py` with tests, `README.md` | `PYTHONPATH=plugins/eval-kit/src uv run pytest plugins/eval-kit -q`; `uv run python -m devkit_lints.lint_tests --root plugins/eval-kit`; `uv run python -m devkit_lints.lint_code --root plugins/eval-kit` |
+| KIT-T1 eval package | `plugins/eval-kit/.claude-plugin/plugin.json`, `src/devkit_evals/*.py` with tests, `README.md` | `PYTHONPATH=plugins/eval-kit/src uv run pytest plugins/eval-kit -q`; `uv run python -m devkit_lints.lint_tests --root plugins/eval-kit`; `uv run python -m devkit_lints.lint_code --root plugins/eval-kit` |
 | KIT-T2 pairs and skills | `selection.py`, `run.py`, `report.py`, `calls.py`, `test_selection.py`, `tests/fixtures/pairs/models.yaml`, `skills/dataset/`, `skills/eval-run/`, evals | `PYTHONPATH=plugins/eval-kit/src uv run pytest plugins/eval-kit -q -k "pair or selection or router_key"`; `uv run python -m devkit_lints.skill_lint --root plugins/eval-kit`; `claude plugin validate plugins/eval-kit` |
 | KIT-T3 team agents and skill | `plugins/team-build/.claude-plugin/plugin.json`, `agents/*.md` (4), `skills/team-run/`, `README.md`, evals | `uv run python -m devkit_lints.skill_lint --root plugins/team-build`; `grep -q '^model: haiku' plugins/team-build/agents/collector.md`; `claude plugin validate plugins/team-build` |
 | KIT-T4 workflow | `workflows/deliver.js`, `workflows/deliver.test.mjs` | `node --check plugins/team-build/workflows/deliver.js`; `node --test plugins/team-build/workflows/` |
 
 ## Gate
 
-`PYTHONPATH=plugins/eval-kit/src uv run pytest plugins/eval-kit -q`; `MYPYPATH=plugins/eval-kit/src uv run mypy plugins/eval-kit/src`; `uv run ruff check plugins/eval-kit`; `node --test plugins/team-build/workflows/`; for `P` in `plugins/eval-kit` and `plugins/team-build`: `uv run python -m devkit_lints.skill_lint --root P`, `lint_style`, `lint_code`, `lint_tests` with `--root P`, `claude plugin validate P`; `! grep -rnIiwE 'referral-check|ticket-radar|refcheck|caseshared|cgm|acme|rehearsal|[RT]-M[0-9]+' plugins/eval-kit plugins/team-build`.
+`PYTHONPATH=plugins/eval-kit/src uv run pytest plugins/eval-kit -q`; `MYPYPATH=plugins/eval-kit/src uv run mypy plugins/eval-kit/src`; `uv run ruff check plugins/eval-kit`; `node --test plugins/team-build/workflows/`; for `P` in `plugins/eval-kit` and `plugins/team-build`: `uv run python -m devkit_lints.skill_lint --root P`, `lint_style`, `lint_code`, `lint_tests` with `--root P`, `claude plugin validate P`; `uv run python -m devkit_lints.lint_general`.
 
 ## Integrate step adds
 

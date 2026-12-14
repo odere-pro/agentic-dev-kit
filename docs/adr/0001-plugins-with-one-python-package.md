@@ -10,7 +10,7 @@ timestamp: 2026-12-08T00:26:40Z
 
 ## Context
 
-The regulation skills, PII hooks and house rules were first built inside one project repo. The owner wants to reuse them in other repos and keep one copy.
+The owner wants to use the regulation skills, PII hooks and house rules in many projects and keep one copy.
 
 Claude Code plugins can ship skills, agents and hooks. They cannot ship `.claude/rules`. A Makefile cannot find the folder of an installed plugin. Hook scripts run with `python3`, without a project environment.
 

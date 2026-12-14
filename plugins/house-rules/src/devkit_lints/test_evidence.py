@@ -79,7 +79,6 @@ def test_page_has_each_section_and_exits_0_when_covered(repo: Path) -> None:
     assert all(f"## {title}" in text for title in SECTIONS)
     assert "AB-M1: red then green 1" in text
     assert "## Verify rows" not in text
-    assert "## Work log rows" not in text
 
 
 def test_untracked_code_file_without_test_shows_and_exits_1(repo: Path) -> None:

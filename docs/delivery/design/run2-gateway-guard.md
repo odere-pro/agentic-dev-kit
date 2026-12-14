@@ -16,7 +16,7 @@ Bottom line: a new hooks-only plugin blocks a model call outside the gateway at 
 | GG-02 | `hooks.json`: `PreToolUse` matcher `Write\|Edit\|MultiEdit` runs `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gateway_guard.py"`. Matcher `Bash` runs `command_guard.py`. Timeout 10 s |
 | GG-03 | Hooks use the standard library only and import only from this `scripts/` folder. The root is `GATEWAY_GUARD_ROOT`, else `CLAUDE_PROJECT_DIR`, else the current folder |
 | GG-04 | The hooks read `devkit.toml` only. `[regcheck] allowed_hosts` defaults to the reg-check default. `gateway_factory` and `models` default to `""` |
-| GG-05 | `[imports]` keys `provider_pattern`, `models_allowlist`, `http_client_pattern`, `http_call_pattern`, `http_client_exempt_paths` default to the case-study values (exempt: `[]`). No file or no table uses the defaults |
+| GG-05 | `[imports]` keys `provider_pattern`, `models_allowlist`, `http_client_pattern`, `http_call_pattern`, `http_client_exempt_paths` have defaults (exempt: `[]`). No file or no table uses the defaults |
 | GG-06 | A key of the wrong type or a regex that does not compile blocks one time only. The message names the key and `devkit.toml`, never a value |
 | GG-07 | `route_hosts.py` reads the `routes:` block of the `[regcheck] models` file line by line and returns each `base_url` host. Block and flow mappings both work |
 | GG-08 | The allowed hosts are `allowed_hosts` plus each route host. Each chain model uses a declared route, so each chain host passes. A host in no route and not on the list is blocked |
@@ -31,10 +31,7 @@ Reason for the route rules: a hook cannot parse full YAML with the standard libr
 
 - Input: one Claude Code hook event as JSON on stdin. Output: nothing (allow) or `{"decision": "block", "reason": ...}` on stdout, exit 0.
 - Messages say "one model door" and name `devkit.toml`. They hold no project rule number.
-- Sources (case study at `d916220`): `.claude/hooks/gateway_guard.py`, `command_guard.py`, `hooklib.py`, their `*_test.py`, and `scripts/import_rules.py`.
-- Not copied: `.claude/hooks/tests/fixtures/verdict_*.json`. Only `verdict_schema_test.py` reads them, a reviewer check. Owner point.
 - Tests feed JSON on stdin to a child `python3`. A test that imports a hook in process removes `hooklib` from `sys.modules` first and puts this `scripts/` first on `sys.path`. Each test has `@pytest.mark.req("GG-nn")`.
-- Tests that read the case-study `settings.json` or a migration row are dropped. A test checks `hooks.json` instead.
 
 ## Acceptance
 
@@ -47,6 +44,5 @@ Reason for the route rules: a hook cannot parse full YAML with the standard libr
 ## Integrate step adds
 
 - `marketplace.json`: entry `gateway-guard`, version 0.3.0, source `./plugins/gateway-guard`.
-- `pyproject.toml` mypy: the `hooklib` clash rule of the work-log card covers this plugin too.
-- `docs/migration.md`: rows `gateway_guard`, `command_guard` and `import_rules` move to gateway-guard.
+- `pyproject.toml` mypy: each plugin keeps its own `hooklib`, so mypy checks the plugins one at a time.
 - `devkit.toml`: no key for this repo. `pyproject.toml` packages and `Makefile`: no change.

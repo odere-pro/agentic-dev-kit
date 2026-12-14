@@ -55,7 +55,7 @@ Medium and low rules of the new documents are review rules in version 1. Each sk
 
 ## Gate
 
-`uv run pytest plugins/reg-check -q`; `uv run ruff check plugins/reg-check`; `uv run mypy plugins/reg-check/src`; `uv run python -m devkit_regcheck.skills`; `uv run python -m devkit_lints.skill_lint --root plugins/reg-check`; `uv run python -m devkit_lints.lint_style --root plugins/reg-check`; `uv run python -m devkit_lints.lint_code --root plugins/reg-check`; `uv run python -m devkit_lints.lint_tests --root plugins/reg-check`; `! grep -rnIiwE 'referral-check|ticket-radar|refcheck|caseshared|cgm|acme|rehearsal|[RT]-M[0-9]+' plugins/reg-check`.
+`uv run pytest plugins/reg-check -q`; `uv run ruff check plugins/reg-check`; `uv run mypy plugins/reg-check/src`; `uv run python -m devkit_regcheck.skills`; `uv run python -m devkit_lints.skill_lint --root plugins/reg-check`; `uv run python -m devkit_lints.lint_style --root plugins/reg-check`; `uv run python -m devkit_lints.lint_code --root plugins/reg-check`; `uv run python -m devkit_lints.lint_tests --root plugins/reg-check`; `uv run python -m devkit_lints.lint_general`.
 
 ## Integrate step adds
 

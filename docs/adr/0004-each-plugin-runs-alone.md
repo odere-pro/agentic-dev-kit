@@ -12,7 +12,7 @@ timestamp: 2026-12-13T22:21:48Z
 
 The Claude Code plugin cache holds each plugin in its own folder. A plugin cannot reach a sibling plugin by a stable path.
 
-`reg-check`, `house-rules`, `eval-kit` and `work-log` import `devkit_config`. `reg-check`, `house-rules` and `work-log` also import `devkit_privacy`. Both packages lived only in `pii-guard`. So `PYTHONPATH=<plugin>/src python3 -m devkit_<package>` failed when only that plugin folder existed. `house-rules` and `eval-kit` did not declare a `pii-guard` dependency.
+`reg-check`, `house-rules` and `eval-kit` import `devkit_config`. `reg-check` and `house-rules` also import `devkit_privacy`. Both packages lived only in `pii-guard`. So `PYTHONPATH=<plugin>/src python3 -m devkit_<package>` failed when only that plugin folder existed. `house-rules` and `eval-kit` did not declare a `pii-guard` dependency.
 
 All code uses the standard library only (ADR 0003), so a copy needs no install step.
 
@@ -37,11 +37,11 @@ All code uses the standard library only (ADR 0003), so a copy needs no install s
 Option 1.
 
 - `plugins/pii-guard/src/devkit_config` and `plugins/pii-guard/src/devkit_privacy` are the source.
-- `reg-check`, `house-rules` and `work-log` hold a copy of both folders. `eval-kit` holds a copy of `devkit_config`.
+- `reg-check` and `house-rules` hold a copy of both folders. `eval-kit` holds a copy of `devkit_config`.
 - `make lint-shared` (`devkit_lints.shared_copies`) fails when a copy has a missing, a changed or an extra file (SC-01 to SC-03). It also fails when a plugin imports a shared package and holds no copy (SC-04).
 - `test_run_alone.py` copies one plugin folder to a temporary folder. It imports each module and runs `--help` of each command with `python -S` and `PYTHONPATH=<copy>/src`, so no installed package and no sibling plugin can help.
 - The copy list is in `pyproject.toml` for pytest, mypy and coverage. A new copy needs a line in each of the three places.
-- `pii-guard` keeps the source, so the plugin dependency `pii-guard` of `reg-check` and `work-log` stays a choice about the plugin set, not a code need.
+- `pii-guard` keeps the source, so the plugin dependency `pii-guard` of `reg-check` stays a choice about the plugin set, not a code need.
 
 ## Consequences
 
@@ -49,7 +49,3 @@ Option 1.
 - A copy adds about 2 000 lines for each plugin. The tests of a copy do not run, so the cost in run time is small.
 - Hook scripts still import only from their own plugin. This now holds for the shared packages as well.
 - A new plugin that imports a shared package fails `make lint-shared` until it holds a copy.
-
-## Note, 2026-12-13
-
-The `work-log` plugin was removed on 2026-12-13. Git history keeps its code. The text above stays as the record of the decision.

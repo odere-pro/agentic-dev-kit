@@ -49,7 +49,7 @@ def test_score_at_the_threshold_exits_0(tmp_path: Path) -> None:
     assert code == 0
 
 
-def test_threshold_from_regkit_toml_changes_the_exit_code(tmp_path: Path) -> None:
+def test_threshold_from_devkit_toml_changes_the_exit_code(tmp_path: Path) -> None:
     codes = []
     for name, threshold in (("low", 70), ("high", 90)):
         folder = tmp_path / name

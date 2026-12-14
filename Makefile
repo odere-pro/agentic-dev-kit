@@ -136,7 +136,7 @@ lint-links: ## Docs point at real links, fences, make targets, modules and paths
 lint-style: ## Simplified Technical English on every Markdown file
 	$(UV) python -m devkit_lints.lint_style
 
-lint-general: ## No case-study words in plugins/ and docs/
+lint-general: ## No project-specific words in plugins/ and docs/
 	$(UV) python -m devkit_lints.lint_general
 
 lint-shared: ## Each plugin holds byte-equal copies of devkit_config and devkit_privacy, so it runs from its own folder
