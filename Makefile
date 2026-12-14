@@ -28,9 +28,12 @@ type: type-hooks ## mypy strict
 
 HOOK_PATH := $(CURDIR)/plugins/pii-guard/src:$(CURDIR)/plugins/reg-check/src:$(CURDIR)/plugins/house-rules/src:$(CURDIR)/plugins/eval-kit/src
 
-type-hooks: ## mypy strict, once per plugin scripts folder (each has its own hooklib)
-	@for d in plugins/*/scripts; do \
+HOOK_DIRS = $(sort $(patsubst %/,%,$(dir $(wildcard plugins/*/scripts/*.py))))
+
+type-hooks: ## mypy strict, once per plugin scripts folder that holds a .py file (each has its own hooklib)
+	@for d in $(HOOK_DIRS); do \
 	  (cd $$d && MYPYPATH=$(HOOK_PATH) $(CURDIR)/.venv/bin/mypy --config-file $(CURDIR)/pyproject.toml \
+	    --cache-dir $(CURDIR)/.mypy_cache/type-hooks/$$(basename $$(dirname $$d)) \
 	    --explicit-package-bases --exclude 'x^' . >/dev/null) || { echo "type-hooks: $$d failed"; exit 1; }; \
 	done; echo "type-hooks: ok"
 

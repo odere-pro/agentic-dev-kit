@@ -20,6 +20,12 @@ GDPR_COUNT = re.compile(r"\b(PASS|REVIEW|FAIL)\s+(\d+)")
 GITLEAKS = ["gitleaks", "dir", ".", "--no-banner", "--redact"]
 HIDDEN = ["git", "ls-files", "-ci", "--exclude-standard"]
 REGCHECK_ARGS = ["-m", "devkit_regcheck", "--reg", "gdpr", "--app", "all"]
+REGCHECK_PLUGIN = "reg-check"
+FROM_SOURCE = (
+    "import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); "
+    "runpy.run_module('devkit_regcheck', run_name='__main__', alter_sys=True)"
+)
+VERSION_PART = re.compile(r"\d+")
 REGULATIONS = {"regulations": "{app}/spec/regulations.yaml"}
 DISCLAIMER = "This is not a compliance statement."
 
@@ -69,25 +75,57 @@ def has_regulations(root: Path) -> bool:
     return any((root / pattern.replace("{app}", app)).is_file() for app in devkit_config.apps(root))
 
 
-def gdpr_counts(run: Run, root: Path) -> tuple[dict[str, int] | None, str]:
-    _, text = run([sys.executable, *REGCHECK_ARGS], root)
+def plugin_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def version_key(folder: Path) -> tuple[list[int], str]:
+    return [int(part) for part in VERSION_PART.findall(folder.name)], folder.name
+
+
+def sibling_src(own_root: Path, name: str) -> Path | None:
+    repo = own_root.parent / name / "src"
+    if repo.is_dir():
+        return repo
+    versions = [folder for folder in (own_root.parent.parent / name).glob("*") if (folder / "src").is_dir()]
+    return max(versions, key=version_key) / "src" if versions else None
+
+
+def regcheck_argv(src: Path | None) -> list[str]:
+    if src is None:
+        return [sys.executable, *REGCHECK_ARGS]
+    return [sys.executable, "-c", FROM_SOURCE, str(src), *REGCHECK_ARGS[2:]]
+
+
+def gdpr_counts(run: Run, root: Path, src: Path | None) -> tuple[dict[str, int] | None, str]:
+    _, text = run(regcheck_argv(src), root)
     counts = {kind: int(n) for kind, n in GDPR_COUNT.findall(text.splitlines()[-1] if text.strip() else "")}
     if not counts:
         return None, f"regcheck gave no summary line: {text.strip().splitlines()[-1:] or ['no output']}"
     return {kind: counts.get(kind, 0) for kind in ("PASS", "REVIEW", "FAIL")}, ""
 
 
-def gdpr_step(run: Run, root: Path, has_module: Callable[[str], bool]) -> tuple[dict[str, int] | str, str]:
-    if not has_module("devkit_regcheck"):
+@dataclass(frozen=True)
+class Finders:
+    has_tool: Callable[[str], bool]
+    has_module: Callable[[str], bool]
+    find_regcheck: Callable[[], Path | None]
+
+
+def gdpr_step(run: Run, root: Path, finders: Finders) -> tuple[dict[str, int] | str, str]:
+    on_path = finders.has_module("devkit_regcheck")
+    src = None if on_path else finders.find_regcheck()
+    if not on_path and src is None:
         return "skipped: reg-check not installed", ""
     if not has_regulations(root):
         return "skipped: no regulations file", ""
-    counts, error = gdpr_counts(run, root)
+    counts, error = gdpr_counts(run, root, src)
     return (counts, "") if counts is not None else ("error: no summary line", error)
 
 
-def build_report(root: Path, run: Run, has_tool: Callable[[str], bool], has_module: Callable[[str], bool]) -> Report:
-    gdpr, bad = gdpr_step(run, root, has_module)
+def build_report(root: Path, run: Run, finders: Finders) -> Report:
+    has_tool = finders.has_tool
+    gdpr, bad = gdpr_step(run, root, finders)
     return Report(
         pii=scan.scan(root),
         leaks=leak_count(run, root) if has_tool("gitleaks") else None,
@@ -128,6 +166,7 @@ def main(
     run: Run = run_command,
     has_tool: Callable[[str], bool] = lambda name: shutil.which(name) is not None,
     has_module: Callable[[str], bool] = lambda name: importlib.util.find_spec(name) is not None,
+    find_regcheck: Callable[[], Path | None] = lambda: sibling_src(plugin_root(), REGCHECK_PLUGIN),
 ) -> int:
     ap = argparse.ArgumentParser(
         description="Run the counts-only privacy checks: PII scan, secrets, hidden tracked files and GDPR rules."
@@ -138,7 +177,7 @@ def main(
     if not root.is_dir():
         print(f"check-privacy: root is not a folder: {root}")
         return 2
-    report = build_report(root, run, has_tool, has_module)
+    report = build_report(root, run, Finders(has_tool, has_module, find_regcheck))
     print("\n".join(render(report)))
     if report.bad_run:
         print(f"check-privacy: {report.bad_run}")

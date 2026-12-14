@@ -37,7 +37,9 @@ def project(tmp_path: Path, regulations: bool = False) -> Path:
 
 
 def run_main(root: Path, run: check.Run, tools: bool = True, reg: bool = True) -> int:
-    return check.main(["--root", str(root)], run=run, has_tool=lambda _n: tools, has_module=lambda _n: reg)
+    return check.main(
+        ["--root", str(root)], run=run, has_tool=lambda _n: tools, has_module=lambda _n: reg, find_regcheck=lambda: None
+    )
 
 
 def test_clean_repo_prints_the_sample_shape_and_exits_0(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

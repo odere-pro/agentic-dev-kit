@@ -4,6 +4,11 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### pii-guard 0.5.1, reg-check 0.5.1, house-rules 0.8.1: check-privacy finds reg-check, and type-hooks skips empty folders
+
+- `check-privacy` in the plugin form finds an installed `reg-check` next to its own plugin. It looks in this repo layout and in the plugin cache layout, and runs the GDPR step from that source folder. Before, the step printed `skipped: reg-check not installed` when `reg-check` was installed. The skip line stays when `reg-check` is not found. reg-check and house-rules hold the same copy of `devkit_privacy`.
+- `make type-hooks` checks only a `scripts` folder that holds a `.py` file. A folder with only a cache, from a removed plugin, does not stop the gate now. The mypy cache of each plugin goes to the root `.mypy_cache/type-hooks/<plugin>`.
+
 ### house-rules 0.8.0: verify and ste in a user project
 
 - `verify`: the default commands are the lints of the plugin, such as `python3 -m devkit_lints.lint_style`. They need no Makefile. The command runs them with the plugin source on the Python path. The old defaults were make targets that a user project does not have.
