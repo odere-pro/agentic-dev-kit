@@ -1,3 +1,9 @@
+---
+description: "Design card: house-rules gets the ste skill, a style checker, two general skills and two agents."
+tags: [design, docs]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Design card: house-rules
 
 Bottom line: house-rules gets the `ste` skill, a checker for 6 STE finding types, two generic skills and two agents. Stream folder: `plugins/house-rules`. Tasks run in order.

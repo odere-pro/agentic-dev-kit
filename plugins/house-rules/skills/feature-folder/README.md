@@ -1,3 +1,9 @@
+---
+description: "The guide to the feature-folder skill of house-rules."
+tags: [readme, house-rules, skills]
+timestamp: 2026-12-14T10:26:24Z
+---
+
 # feature-folder
 
 Code makes each feature folder and checks the folder docs, the feature map and the imports. The model writes the text of the rows.

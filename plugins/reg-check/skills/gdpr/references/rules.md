@@ -1,3 +1,9 @@
+---
+description: "A reference of the gdpr skill: GDPR: rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # GDPR: rules
 
 **Law:** EU General Data Protection Regulation 2016/679.

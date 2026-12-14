@@ -1,3 +1,9 @@
+---
+description: "The template of the team profile: copy it to the plan folder of a project and fill each section."
+tags: [reference, team-build, skills]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Team profile (template)
 
 Bottom line: copy this file to the plan folder of your project and fill each section. Each role agent reads the copy first and takes every project fact from it.
@@ -53,6 +59,14 @@ List the files that state the product, the users and the scope. One path on each
 ## Design sources
 
 List the files that state the design, the decisions and the hard rules. One path on each line.
+
+## Context
+
+Give the pack budget and the command of the pack. The engineering manager fills the `reads` list of each task with the pack command. Each builder reads that list first.
+
+- Pack budget: 600 lines. Set the same value as `max_pack_lines` in the `[context]` table of `devkit.toml`.
+- Pack command: `python3 -m devkit_context for <paths of the task> --req <ID>`
+- Context command: `python3 -m devkit_context`
 
 ## Frozen files
 

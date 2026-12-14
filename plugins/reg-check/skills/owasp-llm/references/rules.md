@@ -1,3 +1,9 @@
+---
+description: "A reference of the owasp-llm skill: OWASP Top 10 for LLM applications: rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T05:25:39Z
+---
+
 # OWASP Top 10 for LLM applications: rules
 
 **Law or standard:** OWASP Top 10 for LLM Applications 2025.

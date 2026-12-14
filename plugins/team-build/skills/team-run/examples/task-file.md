@@ -1,3 +1,9 @@
+---
+description: "An example of the team-run skill: a task file and a blocked task."
+tags: [example, team-build, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Example: a task file and a blocked task
 
 A task file has one row for each task. A task is done when each acceptance command exits with code 0.

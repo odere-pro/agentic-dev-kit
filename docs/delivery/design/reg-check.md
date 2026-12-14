@@ -1,3 +1,9 @@
+---
+description: "Design card: the engine gets 4 severities, a router and 12 document modules."
+tags: [design, docs]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Design card: reg-check
 
 Bottom line: the engine gets 4 severities, a router and 12 document modules. Code finds each violation. A person answers each review rule. Stream folder: `plugins/reg-check`. Tasks run in order.

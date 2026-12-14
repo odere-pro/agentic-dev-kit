@@ -1,3 +1,9 @@
+---
+description: "The guide to the build-step skill of house-rules."
+tags: [readme, house-rules, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # build-step
 
 Builds one requirement the test-first way.

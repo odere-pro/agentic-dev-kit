@@ -1,3 +1,9 @@
+---
+description: "A reference of the hslf-fs skill: HSLF-FS 2016:40 audit and access log rules: rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T05:25:39Z
+---
+
 # HSLF-FS 2016:40 audit and access log rules: rules
 
 **Law or standard:** Socialstyrelsen regulation HSLF-FS 2016:40 on record keeping and personal data in health care.

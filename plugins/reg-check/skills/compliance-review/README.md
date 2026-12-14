@@ -1,3 +1,9 @@
+---
+description: "The guide to the compliance-review skill of reg-check."
+tags: [readme, reg-check, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # compliance-review
 
 Checks a change against every regulation document that its app declares.

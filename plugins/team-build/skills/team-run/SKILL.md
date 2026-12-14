@@ -31,8 +31,8 @@ No shell runs a command. A command is one program with its arguments, and `&&` o
 
 Team mode runs only on request. The owner must say "team mode" or ask for the agents.
 
-1. Run the workflow `workflows/deliver.js` with the Workflow tool. Pass `pluginRoot` with the value `${CLAUDE_PLUGIN_ROOT}`.
-2. The `orchestrator` hands each task card to the `designer`, the `worker` and the `collector`.
+1. Run the workflow `workflows/deliver.js` with the Workflow tool. Pass `pluginRoot` with the value `${CLAUDE_PLUGIN_ROOT}`. When the project has no `devkit_context` on its Python path, also pass `contextRoot` with the folder of the plugin `house-rules`. Then each agent runs the context commands from that folder.
+2. The `orchestrator` hands each task card to the `designer`, the `worker` and the `collector`. The `designer` fills the `reads` list of the card from `devkit_context for`, and the `worker` reads that list first.
 3. Code decides pass or fail from exit codes. Prose never decides.
 
 ## Role team
@@ -40,7 +40,7 @@ Team mode runs only on request. The owner must say "team mode" or ask for the ag
 The role team runs only on request. The owner must say "role team". Never start it for a plain "deliver" request.
 
 1. Ask the owner for the profile path. Copy `references/PROFILE.md` to the project plan folder if the project has no profile.
-2. Run the workflow `workflows/team-build.js` with the Workflow tool. Pass `tasks` (the task file) and `profile` (the profile path). Both are required. Also pass `pluginRoot` with the value `${CLAUDE_PLUGIN_ROOT}`, so that each agent runs the task commands from this plugin.
+2. Run the workflow `workflows/team-build.js` with the Workflow tool. Pass `tasks` (the task file) and `profile` (the profile path). Both are required. Also pass `pluginRoot` with the value `${CLAUDE_PLUGIN_ROOT}`, so that each agent runs the task commands from this plugin. When the project has no `devkit_context` on its Python path, also pass `contextRoot` with the folder of the plugin `house-rules`. Then each agent runs the context commands from that folder.
 3. Pass `approvals` as `[{ "stop": "after the plan", "person": "<name>" }]` only when the owner names the person. Never invent a name.
 4. The run ends with "waiting for owner: <stop>" at each of its stops. Report that status and ask the owner. The stops are "after the plan", "before the close" and "after a replan".
 5. The run looks for a change at its start and before each build round. A change is an edit of the task file, a product or design source of the profile, or code that the team did not write. Then it pauses, the product manager (PM) and the engineering manager (EM) replan the affected tasks, and the plan version goes up. `PLAN-CHANGES.md` next to the task file holds one entry for each version. Each agent prompt names the version.
@@ -52,7 +52,7 @@ The role team runs only on request. The owner must say "role team". Never start 
 
    A task that waits on a blocked task ends the run with "blocked on owner". Report each blocked task to the owner.
 8. Pass `budget` only when the owner asks for a limit. Use `low` for 10 tasks or less, `medium` for 25 or less, and `large` for 40 or less. The run can end with "budget spent", "waiting for owner: replan limit N" or "waiting for owner: code keeps changing". Report the status and the `units_spent` value, then ask the owner.
-9. Agents: `product-manager`, `engineering-manager`, `developer`, `document-author`, `qa`, `privacy-officer`. Each agent reads the profile first.
+9. Agents: `product-manager`, `engineering-manager`, `developer`, `document-author`, `qa`, `privacy-officer`. Each agent reads the profile first. The `engineering-manager` fills the `reads` list of each task from `devkit_context for`. Each answer gives `pack_reads`, `extra_reads` and `stale_cited`, and the run returns `needed_read_share` in its numbers.
 10. If the session does not load plugin workflows, give the script path `plugins/team-build/workflows/team-build.js` to the Workflow tool.
 
 ## Rules

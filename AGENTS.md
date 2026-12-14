@@ -1,3 +1,9 @@
+---
+description: "The goal, the hard rules, the commands and the map of this repo."
+tags: [agents, root]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # AGENTS.md: agentic-dev-kit
 
 ## Goal
@@ -48,3 +54,15 @@ plugins/          pii-guard, reg-check, house-rules, gateway-guard, eval-kit, te
 docs/adr/         architecture decisions
 devkit.toml       settings for this repo
 ```
+
+## Context layers
+
+Read the layers in order, and stop at the first file that answers. `uv run python -m devkit_context for <paths>` gives the files for one change.
+
+| Layer | What | Where | When |
+|---|---|---|---|
+| L0 | The hard rules of this repo | `AGENTS.md` | Always, at the start of a task |
+| L1 | The rules of the kit | `plugins/house-rules/rules` | Always. The session hook prints them |
+| L2 | The rules of one folder | The `AGENTS.md` of each folder, such as `plugins/house-rules/src/devkit_context/AGENTS.md` | Before a change in that folder |
+| L3 | The decisions and the designs | `docs/adr` and `docs/delivery/design` | Only when L0 to L2 do not answer |
+| L4 | The skills | `plugins/house-rules/skills` and the skills of the other plugins | Only when a step needs the procedure |

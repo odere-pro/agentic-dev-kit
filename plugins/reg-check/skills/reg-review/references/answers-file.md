@@ -1,3 +1,9 @@
+---
+description: "A reference of the reg-review skill: the answers file."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # The answers file
 
 The path is the key `answers` in `devkit.toml`, table `[regcheck]`. The default is `<app>/docs/reg-review.md`.

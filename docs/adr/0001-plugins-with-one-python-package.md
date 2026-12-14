@@ -1,3 +1,9 @@
+---
+description: "Decision record: Three plugins, one Python package, one project file."
+tags: [adr, docs]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # ADR 0001: Three plugins, one Python package, one project file
 
 **Status:** accepted, 2026-12-02. [ADR 0003](0003-standard-library-only-plugin-code.md) replaces the dependency part: all plugin code now uses the standard library only.

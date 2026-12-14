@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
 
 from devkit_lints.eval_scaffolds import SCRIPT_KEY
-from devkit_lints.eval_snapshot import PLUGINS, SNAPSHOT, case_id, record, script_of, tree_of
+from devkit_lints.eval_snapshot import PLUGINS, SNAPSHOT, case_id, files_of, record, script_of, tree_of
 
 pytestmark = pytest.mark.req("HR-31")
 COMMIT_MESSAGE = "commit-faults.txt"
@@ -53,3 +54,25 @@ def test_record_adds_a_new_case_once_and_keeps_the_others(tmp_path: Path) -> Non
     assert record(case, snapshot) is True
     assert json.loads(snapshot.read_text(encoding="utf-8")) == held
     assert record(case, snapshot) is False
+
+
+def test_a_copied_plugin_package_is_one_entry_and_a_local_package_is_walked(tmp_path: Path) -> None:
+    for name in ("devkit_context", "devkit_local"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "src" / "devkit_context").mkdir(parents=True)
+    (tmp_path / "src" / "devkit_context" / "one.py").write_text("", encoding="utf-8")
+    shutil.copy(PLUGINS / "house-rules/src/devkit_context/__init__.py", tmp_path / "devkit_context/__init__.py")
+    files = files_of(CASES[0], tmp_path)
+    assert files["devkit_context"] == "copy:devkit_context"
+    assert "devkit_context/__init__.py" not in files
+    assert "devkit_local/__init__.py" in files
+    assert "src/devkit_context/one.py" in files
+
+
+def test_a_changed_copy_of_a_plugin_package_is_walked_file_by_file(tmp_path: Path) -> None:
+    (tmp_path / "devkit_context").mkdir()
+    (tmp_path / "devkit_context" / "__init__.py").write_text("CHANGED = 1\n", encoding="utf-8")
+    files = files_of(CASES[0], tmp_path)
+    assert "devkit_context" not in files
+    assert files["devkit_context/__init__.py"] != "fixture"

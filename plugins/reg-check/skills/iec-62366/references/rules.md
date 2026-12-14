@@ -1,3 +1,9 @@
+---
+description: "A reference of the iec-62366 skill: IEC 62366-1 usability: rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T05:25:39Z
+---
+
 # IEC 62366-1 usability: rules
 
 **Law or standard:** IEC 62366-1 application of usability engineering to medical devices. The rows paraphrase the standard.

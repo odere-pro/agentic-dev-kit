@@ -512,3 +512,53 @@ test('TB-36 each command that the orchestrator runs is one devkit_tasks call wit
     assert.doesNotMatch(unquoted(cmd), /[|&;<>()$`\n]/, cmd)
   }
 })
+
+const READ_TASK = { ...TASK, reads: ['AGENTS.md', 'src/pay/AGENTS.md', 'docs/spec/pay.md'] }
+const READ_PICK = { ...DONE, finished: false, open_count: 1, next: [READ_TASK] }
+
+test('AT-03 the EM fills the reads list of each task from the context pack', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', approvals: [], contextRoot: '/opt/house-rules/' },
+    { orchestrator: PROFILE, pm: { decisions: [], handover: false } },
+  )
+  const em = r.calls.find(c => c.opts.label === 'em:validate')
+  assert.ok(em, labels(r).join())
+  assert.match(em.prompt, /reads list/)
+  assert.ok(em.prompt.includes(`"PYTHONPATH='/opt/house-rules/src' python3 -m devkit_context for <files of the task> --req <requirement ID>"`), em.prompt)
+  assert.deepEqual(em.opts.schema.properties.tasks.items.required.slice(-1), ['reads'])
+})
+
+test('AT-04 the builder prompt gives the reads list first and the QA prompt asks for validate and check', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    { orchestrator: orch({ print: () => printText('1', '1'), picks: [READ_PICK, DONE] }), developer: { ...BUILT, files: ['docs/x.md'] }, qa: { pass: true, failures: [], handover: false }, pm: { decisions: [], handover: false } },
+  )
+  const build = r.calls.find(c => c.opts.label === 'developer:T-1')
+  assert.match(build.prompt, /Reads \(read these first, in order\): AGENTS\.md, src\/pay\/AGENTS\.md, docs\/spec\/pay\.md\n/)
+  const qa = r.calls.find(c => c.opts.label === 'qa:T-1')
+  assert.match(qa.prompt, /python3 -m devkit_context validate <path>/)
+  assert.match(qa.prompt, /python3 -m devkit_context check/)
+  assert.match(qa.prompt, /Changed files: \["docs\/x\.md"\]/)
+})
+
+test('AT-05 the run reports the share of needed reads from the read counts of the answers', async () => {
+  const r = await runScript(
+    { tasks: 'T.md', profile: 'P.md', resumed: true, approvals: PASSED },
+    {
+      orchestrator: orch({ print: () => printText('1', '1'), picks: [READ_PICK, DONE] }),
+      developer: { ...BUILT, pack_reads: 3, extra_reads: 1, stale_cited: 1 },
+      qa: { pass: true, failures: [], handover: false, pack_reads: 3, extra_reads: 1 },
+      pm: { decisions: [], handover: false },
+    },
+  )
+  const s = r.result.stats
+  assert.deepEqual([s.pack_reads, s.extra_reads, s.stale_cited, s.needed_read_share], [6, 2, 1, 0.75])
+  const build = r.calls.find(c => c.opts.label === 'developer:T-1')
+  assert.deepEqual(build.opts.schema.required.slice(-3), ['pack_reads', 'extra_reads', 'stale_cited'])
+})
+
+test('AT-05 a run with no read counts has no share', async () => {
+  const r = await runScript({ tasks: 'T.md', profile: 'P.md', approvals: [] }, { orchestrator: PROFILE })
+  assert.equal(r.result.stats.needed_read_share, null)
+  assert.equal(r.result.stats.pack_reads, 0)
+})

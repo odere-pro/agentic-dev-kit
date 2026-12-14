@@ -1,3 +1,9 @@
+---
+description: "A reference of the nis2 skill: NIS2 / Swedish Cybersecurity Act: rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # NIS2 / Swedish Cybersecurity Act: rules
 
 **Law:** Directive (EU) 2022/2555 and Cybersäkerhetslagen (2025:1506), in force 15 Jan 2026.

@@ -1,3 +1,9 @@
+---
+description: "The task file of the delivery runs of this repo."
+tags: [plan, docs]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Delivery tasks
 
 Each task has the status "open" or "done". Run the acceptance commands from the repo root. A task is done when all its commands exit with code 0.

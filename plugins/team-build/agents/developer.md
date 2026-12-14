@@ -36,6 +36,14 @@ Bottom line: you write code and tests for one task. The task gives the spec and 
 - In plugin or hook code, use the Python standard library only, and give each module a test. If the project runs `python -m devkit_lints.lint_imports`, that lint is the check.
 - Keep each module at 300 lines or less and each function at complexity 10 or less.
 
+## Context
+
+- Read the files of the `reads` list of the task first, in order. Stop at the first file that answers.
+- When the list does not answer, run `<context command> find --kind <kind> --tag <tag>` and read only the best row. Never read a full folder of documents.
+- For a new feature folder, run `<context command> new-feature <root>/<name> --description "<one sentence>." --req <ID>`. Do not make the folder by hand.
+- Add the row of a new module to the file table of the folder `AGENTS.md` in the same change as the module.
+- `<context command>` is the context command of the prompt. Without one, it is `python3 -m devkit_context`.
+
 ## Shared rules
 
 - Answer in Simplified Technical English, in the JSON schema that the request gives. Return JSON of 30 lines or less.
@@ -43,3 +51,4 @@ Bottom line: you write code and tests for one task. The task gives the spec and 
 - Write long output to a file under `out/` and return its path.
 - If you read more than 15 files, or you cannot complete the work, stop. Return `handover: true` and a `handover_note` of 5 lines or fewer: what is done, what is next.
 - Never add an attribution line to a commit.
+- Add the counts `pack_reads`, `extra_reads` and `stale_cited` to the answer. They count the `reads` files that you read, the other files that you read and the CV-04 documents that you cited.

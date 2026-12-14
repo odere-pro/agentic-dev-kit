@@ -1,3 +1,9 @@
+---
+description: "An example dry run of the project skill skill-new on the sample spec."
+tags: [example, skills]
+timestamp: 2026-12-14T01:53:12Z
+---
+
 # Example: a dry run of the sample spec
 
 The sample spec is in [../references/spec.md](../references/spec.md). The model saves it as `out/style-report.toml` and runs `make skill-new SPEC=out/style-report.toml ARGS=--dry-run`. The command writes nothing. A test runs it again and compares the output with this page.

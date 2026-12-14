@@ -1,3 +1,9 @@
+---
+description: "An example of the check-privacy skill: the scan on this repo."
+tags: [example, pii-guard, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Example: the scan on this repo
 
 A test runs the same command on this repo and compares the output with this file.

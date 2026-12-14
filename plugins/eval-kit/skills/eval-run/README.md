@@ -1,3 +1,9 @@
+---
+description: "The guide to the eval-run skill of eval-kit."
+tags: [readme, eval-kit, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # eval-run
 
 Runs the eval set of an app against one model or one model chain.

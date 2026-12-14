@@ -1,3 +1,9 @@
+---
+description: "The guide to the ste skill of house-rules."
+tags: [readme, house-rules, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # ste
 
 Writes, rewrites, audits or fixes software documentation in Simplified Technical English.

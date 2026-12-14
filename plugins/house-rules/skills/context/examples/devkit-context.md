@@ -1,3 +1,9 @@
+---
+description: "An example of the context skill: the pack of one change in the good fixture."
+tags: [example, house-rules, skills]
+timestamp: 2026-12-14T10:23:29Z
+---
+
 # Example: `python3 -m devkit_context for src/alpha/one.py --root tests/fixtures/context/good`
 
 A test runs `python3 -m devkit_context for src/alpha/one.py --root tests/fixtures/context/good` from the plugin folder. It compares the output with this page.

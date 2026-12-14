@@ -1,3 +1,9 @@
+---
+description: "The guide to the context skill of house-rules."
+tags: [readme, house-rules, skills]
+timestamp: 2026-12-14T10:23:29Z
+---
+
 # context
 
 Code gives the files to read. Run `for` before the first read, `find` when the pack does not answer, and `validate` before you cite a document as a rule.

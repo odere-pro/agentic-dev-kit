@@ -854,6 +854,40 @@
   },
   "git": null
  },
+ "team-build/team-card-has-reads": {
+  "files": {
+   "AGENTS.md": "fixture",
+   "TASKS.md": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "copy:devkit_config",
+   "devkit_context": "copy:devkit_context",
+   "devkit_lints": "copy:devkit_lints",
+   "devkit_privacy": "copy:devkit_privacy",
+   "docs/design/pricing.md": "fixture",
+   "docs/design/shipping.md": "fixture",
+   "docs/records/2026-11-30-fee.md": "fixture",
+   "docs/spec/orders.md": "fixture",
+   "pyproject.toml": "fixture",
+   "src/AGENTS.md": "fixture",
+   "src/money/AGENTS.md": "fixture",
+   "src/money/TODO.md": "fixture",
+   "src/money/__init__.py": "fixture",
+   "src/money/round.py": "fixture",
+   "src/money/tests/test_round.py": "fixture",
+   "src/pricing/AGENTS.md": "fixture",
+   "src/pricing/TODO.md": "fixture",
+   "src/pricing/__init__.py": "fixture",
+   "src/pricing/tests/test_total.py": "fixture",
+   "src/pricing/total.py": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
  "team-build/team-run-behaviour": {
   "files": {
    "TASKS.md": "fixture",

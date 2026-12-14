@@ -1,3 +1,9 @@
+---
+description: "The guide to the dataset skill of eval-kit."
+tags: [readme, eval-kit, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # dataset
 
 Makes the synthetic data and the eval cases of an app with a seeded generator.

@@ -1,3 +1,9 @@
+---
+description: "A reference of the build-step skill: the outcome test."
+tags: [reference, house-rules, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # The outcome test
 
 An outcome test asserts what a caller observes. It runs the entry point from end to end.

@@ -1,3 +1,9 @@
+---
+description: "An example of the reg-review skill: answer and drift on a copy of the demo app."
+tags: [example, reg-check, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Example: answer and drift on a copy of the demo app
 
 The commands run on a copy of the synthetic app in the folder `tests/fixtures/demo` of this plugin. Run them in a temporary copy, so the fixture stays clean. A test runs the same commands and compares the output with this file.

@@ -1,3 +1,9 @@
+---
+description: "The guide to the plugin eval-kit: it runs an eval set against a model and writes counts, Wilson intervals and each miss."
+tags: [readme, eval-kit]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # eval-kit
 
 Bottom line: eval-kit runs an eval set against a model and writes counts, Wilson intervals and every miss.

@@ -1,0 +1,16 @@
+[structure]
+roots = ["src"]
+tests = "folder"
+marker = "__init__.py"
+file_table = true
+feature_map = true
+
+[lints]
+skip = ["devkit_lints", "devkit_context", "devkit_config", "devkit_privacy"]
+ste_level = 1
+
+[frontmatter]
+scopes = ["docs", "src"]
+
+[context]
+max_pack_lines = 600

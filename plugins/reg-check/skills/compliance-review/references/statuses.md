@@ -1,3 +1,9 @@
+---
+description: "A reference of the compliance-review skill: severity, status and exit code."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Severity, status and exit code
 
 | Severity or kind | Status | Exit code |

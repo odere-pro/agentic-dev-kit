@@ -149,6 +149,17 @@ function writeCommand(runner, path, lines, append) {
   return [runner, 'write', ...[...(append ? ['--append'] : []), '--', path, ...lines].map(shq)].join(' ')
 }
 
+function contextRunner(contextRoot) {
+  return typeof contextRoot === 'string' && contextRoot.trim() ? `PYTHONPATH=${shq(contextRoot.trim().replace(/\/+$/, '') + '/src')} python3 -m devkit_context` : 'python3 -m devkit_context'
+}
+
+const countOf = v => (Number.isInteger(v) && v >= 0 ? v : 0)
+function addReads(into, answer) {
+  for (const k of ['pack_reads', 'extra_reads', 'stale_cited']) into[k] += countOf(answer[k])
+  const all = into.pack_reads + into.extra_reads
+  into.needed_read_share = all ? Math.round((into.pack_reads / all) * 100) / 100 : null
+}
+
 const A = args || {}
 const missingArgs = ['tasks', 'profile'].filter(k => !named(A[k]))
 if (missingArgs.length) return { status: 'error', message: `missing required arg: ${missingArgs.join(', ')}. Pass tasks (task file path) and profile (PROFILE.md path).` }
@@ -172,6 +183,7 @@ const WEIGHT = Object.freeze({ haiku: 1, sonnet: 3, opus: 5 })
 const TASKS = A.tasks
 const PROFILE = A.profile
 const RUNNER = tasksRunner(A.pluginRoot)
+const CONTEXT = contextRunner(A.contextRoot)
 const MAX_ROUNDS = A.maxRounds || 30
 const APPROVALS = A.approvals || []
 const SKIP_PLAN = !!A.resumed || !!A.skipPlan
@@ -185,7 +197,7 @@ const STATE = named(A.state) ? A.state : `${PLAN_DIR}.team-run/plan-state.txt`
 const CHANGES = `${PLAN_DIR}PLAN-CHANGES.md`
 const BLOCKED = `${PLAN_DIR}BLOCKED.md`
 const IGNORE = [STATE.includes('/') ? STATE.slice(0, STATE.lastIndexOf('/') + 1) : STATE, CHANGES, BLOCKED]
-const stats = { runs: 0, handovers: 0, sendbacks: 0, rounds: 0, blocked: 0, stale: 0, replans: 0, followups_added: 0, sync_rounds: 0, unresolved: 0, units_spent: 0, budget: BUDGET }
+const stats = { runs: 0, handovers: 0, sendbacks: 0, rounds: 0, blocked: 0, stale: 0, replans: 0, followups_added: 0, sync_rounds: 0, unresolved: 0, units_spent: 0, budget: BUDGET, pack_reads: 0, extra_reads: 0, stale_cited: 0, needed_read_share: null }
 const ROLE_MODEL = { orchestrator: 'sonnet', 'product-manager': 'opus', 'engineering-manager': 'opus', 'compliance-officer': 'opus', 'privacy-officer': 'opus', developer: 'sonnet', 'document-author': 'sonnet', qa: 'haiku', reviewer: 'opus', tester: 'sonnet' }
 const ROLE_TYPE = { 'compliance-officer': 'reg-check:compliance-officer', reviewer: 'house-rules:reviewer', tester: 'house-rules:tester' }
 const typeOf = role => ROLE_TYPE[role] || `team-build:${role}`
@@ -194,14 +206,14 @@ const missingTypes = new Set()
 let audience = ''
 let version = 0
 let lastChanges = null
-const common = () => `Profile: ${PROFILE}. Task file: ${TASKS}.` + (audience ? ` Audience: ${audience}.` : '') + (version ? ` ${planHeader(version, lastChanges, CHANGES)}` : '') + ` Task commands: ${RUNNER}. Run a gate, a proof or the log command of the profile only as "${RUNNER} run-gate --profile ${PROFILE} --lane <lane>", "run-proof --line <line>" or "run-log <text>" with the same prefix and --profile, never directly.` + ' Answer in Simplified Technical English. Never put a fixture or data value in a message; use counts and paths.'
+const common = () => `Profile: ${PROFILE}. Task file: ${TASKS}.` + (audience ? ` Audience: ${audience}.` : '') + (version ? ` ${planHeader(version, lastChanges, CHANGES)}` : '') + ` Task commands: ${RUNNER}. Run a gate, a proof or the log command of the profile only as "${RUNNER} run-gate --profile ${PROFILE} --lane <lane>", "run-proof --line <line>" or "run-log <text>" with the same prefix and --profile, never directly. Context command: ${CONTEXT}.` + ' Answer in Simplified Technical English. Never put a fixture or data value in a message; use counts and paths.'
 
-const HO = { handover: { type: 'boolean' }, handover_note: { type: 'string' } }
-const S = (props, req) => ({ type: 'object', properties: { ...props, ...HO }, required: [...req, 'handover'] })
+const HO = { handover: { type: 'boolean' }, handover_note: { type: 'string' }, pack_reads: { type: 'integer' }, extra_reads: { type: 'integer' }, stale_cited: { type: 'integer' } }
+const S = (props, req) => ({ type: 'object', properties: { ...props, ...HO }, required: [...req, 'handover', 'pack_reads', 'extra_reads', 'stale_cited'] })
 const STRS = { type: 'array', items: { type: 'string' } }
 const LANE = { type: 'string', enum: ['code', 'docs', 'qa'] }
 const FOLLOW = { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, lane: LANE, reason: { type: 'string' }, ac: STRS }, required: ['title', 'lane', 'reason', 'ac'] } }
-const TASK = { type: 'object', properties: { id: { type: 'string' }, lane: LANE, phase: { type: 'string' }, title: { type: 'string' }, spec: { type: 'string' }, ac: STRS }, required: ['id', 'lane', 'phase', 'title', 'spec', 'ac'] }
+const TASK = { type: 'object', properties: { id: { type: 'string' }, lane: LANE, phase: { type: 'string' }, title: { type: 'string' }, spec: { type: 'string' }, ac: STRS, reads: STRS }, required: ['id', 'lane', 'phase', 'title', 'spec', 'ac', 'reads'] }
 const PROFILE_INFO = S({ audience: { type: 'string' }, log_command: { type: 'string' }, product_sources: STRS, design_sources: STRS }, ['audience', 'log_command'])
 const BUILD = S({ done: { type: 'boolean' }, summary: { type: 'string' }, files: STRS, follow_ups: FOLLOW }, ['done', 'summary', 'files', 'follow_ups'])
 const QA = S({ pass: { type: 'boolean' }, failures: { type: 'array', items: { type: 'object', properties: { ac: { type: 'string' }, command: { type: 'string' }, tail: { type: 'string' }, fix: { type: 'string' } }, required: ['ac', 'fix'] } }, needs_tester: { type: 'boolean' } }, ['pass', 'failures'])
@@ -232,6 +244,7 @@ async function run(role, prompt, schema, label, ph) {
     stats.runs++
     stats.units_spent += WEIGHT[opts.model] || 0
     if (!r) return null
+    addReads(stats, r)
     if (!r.handover) return r
     stats.handovers++
     log(`${label}: context handover to a new ${role} copy`)
@@ -257,7 +270,9 @@ async function takePrint(label, ph, save) {
   return p
 }
 
+const READS_ASK = `Fill the reads list of each task from "${CONTEXT} for <files of the task> --req <requirement ID>": the path of each row, in the order of the output.`
 const acList = t => '- ' + (t.ac || []).join('\n- ')
+const readList = t => (Array.isArray(t.reads) && t.reads.length ? t.reads.join(', ') : `none; run "${CONTEXT} for <files of the task>"`)
 const BUILDER = { code: 'developer', docs: 'document-author' }
 const noResult = who => [{ ac: 'agent result', command: '', tail: '', fix: `the ${who} returned no result; read the log, then run the task again` }]
 const blockedLines = b => [`- ${b.id} ${b.title}: blocked after ${b.failedChecks} failed QA checks (lane ${b.lane}, plan v${version}).`, ...(b.blocked || []).map(f => `  - ${f.ac}: ${f.fix}`)]
@@ -274,15 +289,15 @@ async function runTask(t) {
     }
     if (builder) {
       const bp = round === 0
-        ? `Build task ${t.id}: ${t.title}.\nSpec: ${t.spec}\nAcceptance criteria:\n${acList(t)}`
-        : `Fix round ${round} for task ${t.id}: ${t.title}. QA sent it back. Fix each failure, then run the checks again.\nFailures: ${JSON.stringify(fails)}\nAcceptance criteria:\n${acList(t)}`
+        ? `Build task ${t.id}: ${t.title}.\nSpec: ${t.spec}\nReads (read these first, in order): ${readList(t)}\nAcceptance criteria:\n${acList(t)}`
+        : `Fix round ${round} for task ${t.id}: ${t.title}. QA sent it back. Fix each failure, then run the checks again.\nFailures: ${JSON.stringify(fails)}\nReads (read these first, in order): ${readList(t)}\nAcceptance criteria:\n${acList(t)}`
       const b = await run(builder, bp, BUILD, `${builder}:${t.id}`, 'Build')
       if (!b) { fails = noResult(builder); lost = true; break }
       res.summary = b.summary
       res.files.push(...(b.files || []))
       res.follow_ups.push(...(b.follow_ups || []))
     }
-    const q = await run('qa', `Check task ${t.id}: ${t.title} (lane ${t.lane}).\nAcceptance criteria:\n${acList(t)}`, QA, `qa:${t.id}`, 'Build')
+    const q = await run('qa', `Check task ${t.id}: ${t.title} (lane ${t.lane}). Run "${CONTEXT} validate <path>" on each document of the changed files and "${CONTEXT} check" on the tree; a FAIL finding fails the task.\nChanged files: ${JSON.stringify(res.files)}\nAcceptance criteria:\n${acList(t)}`, QA, `qa:${t.id}`, 'Build')
     if (!q) { fails = noResult('qa'); lost = true; break }
     if (q.pass) {
       res.done = true
@@ -364,7 +379,7 @@ async function planTasks(pmAsk, emAsk, tag) {
     if (rev) specs = rev
   }
   if (!agreed) { stats.unresolved++; log(`${tag}: pm and em did not fully agree; the last EM specs stand`) }
-  const note = `Apply the PM decisions and replace each task's Do and AC with the EM spec. Write "plan v${version + 1}" on each task that you change. Open again a done task whose AC changed.\nPM: ${JSON.stringify(decisions)}\nEM: ${JSON.stringify(specs ? specs.tasks || [] : [])}`
+  const note = `Apply the PM decisions and replace each task's Do, AC and Reads with the EM spec. Write "plan v${version + 1}" on each task that you change. Open again a done task whose AC changed.\nPM: ${JSON.stringify(decisions)}\nEM: ${JSON.stringify(specs ? specs.tasks || [] : [])}`
   await run('orchestrator', `Apply this plan to ${TASKS}. Pick no task. Return done: true.\n${note}`, DONE_ROW, `orchestrator:apply:${tag}`, 'Plan')
   version++
   return decisions
@@ -393,7 +408,7 @@ async function replan(why, changes, now) {
   const head = `The plan changed ${why}. Changed paths: ${JSON.stringify(changes)}.`
   const decisions = await planTasks(
     `${head}\nRead the changed paths and ${TASKS}. Triage only the tasks, open or done, that a changed path touches. For each: keep, cut, split or add, and name the changed path in the reason. Set red_line: true when the change touches a red line of the profile.`,
-    `${head}\nRespec only the tasks that the PM decisions below name. Give each the files, the requirement IDs, the entry point and the full acceptance criteria.`, 'replan')
+    `${head}\nRespec only the tasks that the PM decisions below name. Give each the files, the requirement IDs, the entry point, the full acceptance criteria and the reads list. ${READS_ASK}`, 'replan')
   lastChanges = changes
   pending = isLargeReplan(decisions, [...doneIds]) ? 'after a replan' : ''
   await shell(writeCommand(RUNNER, CHANGES, planEntry(version, why, changes, decisions), true), 'write', 'Plan')
@@ -454,7 +469,7 @@ version = saved ? saved.version : 0
 if (!SKIP_PLAN) {
   const decisions = await planTasks(
     `Validate the initial task list in ${TASKS}. For each task: keep, cut, split, or add a missing task. Check that each task lists all its acceptance criteria; give the missing ones.`,
-    `Read ${TASKS} and the PM decisions below. For each open task, write the spec (files, requirement IDs, entry point) and the full acceptance criteria. Name each decision or hard rule that you checked.`, 'validate')
+    `Read ${TASKS} and the PM decisions below. For each open task, write the spec (files, requirement IDs, entry point), the full acceptance criteria and the reads list. ${READS_ASK} Name each decision or hard rule that you checked.`, 'validate')
   await shell(writeCommand(RUNNER, CHANGES, planEntry(version, 'full plan of the task file', { requirements: [TASKS], design: [], code: [] }, decisions), true), 'write', 'Plan')
   lastPrint = await takePrint('print', 'Plan', true)
 } else {
@@ -487,7 +502,7 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
     `Results of the last round: ${JSON.stringify(results.map(r => ({ id: r.id, done: r.done, blocked: r.blocked || null, stale: r.stale || null })))}\n` +
     `Blocked ids (the script wrote them to ${BLOCKED}; never pick one): ${JSON.stringify([...blockedIds])}\n` +
     `Accepted follow-ups (add each as a new task): ${JSON.stringify(accepted)}\n` +
-    'Steps: remove each done task; remove each blocked task, because it is in ' + BLOCKED + '; keep a stale task open, because its source changed and the plan was updated; a qa task whose check failed waits on its fix tasks, so keep it open and do not pick it until they are done; add the accepted follow-ups with a new id each, never a blocked id; pick at most one ready task per lane of the profile. A task is ready when each task it waits on is done. A task that waits on a blocked task is not ready: name it in blocked_on_owner. open_count counts every open task. Set finished: true only when the task file holds no open task. ' +
+    'Steps: remove each done task; remove each blocked task, because it is in ' + BLOCKED + '; keep a stale task open, because its source changed and the plan was updated; a qa task whose check failed waits on its fix tasks, so keep it open and do not pick it until they are done; add the accepted follow-ups with a new id each, never a blocked id; pick at most one ready task per lane of the profile, with its reads list from the task file. A task is ready when each task it waits on is done. A task that waits on a blocked task is not ready: name it in blocked_on_owner. open_count counts every open task. Set finished: true only when the task file holds no open task. ' +
     'Return closed_phases: each phase that had tasks before this update and has none now. If a ready task waits on an owner step, say so in blocked_on_owner.',
     ORCH, 'orchestrator', 'Build')
   accepted = []

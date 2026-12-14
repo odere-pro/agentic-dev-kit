@@ -1,3 +1,9 @@
+---
+description: "The guide to the reg-router skill of reg-check."
+tags: [readme, reg-check, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # reg-router
 
 Selects which regulation documents apply to an app.

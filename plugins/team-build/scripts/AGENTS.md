@@ -6,7 +6,7 @@ timestamp: 2026-12-14T10:20:28Z
 
 # scripts
 
-**Bottom line:** One PreToolUse hook lets seven team agents: collector, developer, document-author, orchestrator, privacy-officer, qa and worker run only Python, `make` and git reads.
+**Bottom line:** One PreToolUse hook limits the Bash of the team agents. Seven run only Python, `make` and git reads. Three run only the reads of `devkit_context`.
 
 ## Why
 
@@ -16,7 +16,7 @@ Hard rule 8 says that plugin work runs as Python, with no shell. An agent file c
 
 | File | What it holds |
 |---|---|
-| `team_bash_guard.py` | PreToolUse on Bash. `RESTRICTED_AGENTS` lists the agents. For such an agent, the hook denies a command that is not `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, and a command with shell syntax. Other agents and the main session pass. It blocks when it fails. `make lint-imports` reads `RESTRICTED_AGENTS` |
+| `team_bash_guard.py` | PreToolUse on Bash. `RESTRICTED_AGENTS` lists the agents. For such an agent, the hook denies a command that is not `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, and a command with shell syntax. `CONTEXT_AGENTS` (designer, engineering-manager, product-manager) may run only `python3 -m devkit_context` or `uv run python -m devkit_context` with `find`, `for`, `validate`, `tags` or `check`, after `--root` or `--json`. Other agents and the main session pass. It blocks when it fails. `make lint-imports` reads `RESTRICTED_AGENTS` |
 | `hook_io.py` | A byte-equal copy of the shared hook edge from `house-rules`, with `guard_bash` and `bash_form_problem` |
 | `conftest.py` | Puts this folder on the import path of the tests |
 

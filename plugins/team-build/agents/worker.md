@@ -23,6 +23,14 @@ Bottom line: you build one task. Write the test first and see it fail.
 
 - Bash runs only `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, as one command with no shell syntax. A hook denies any other command. Run any other project command as `<task commands> run '<command>'`, with the task commands of the prompt.
 
+## Context
+
+- Read the files of the `reads` list of the task first, in order. Stop at the first file that answers.
+- When the list does not answer, run `<context command> find --kind <kind> --tag <tag>` and read only the best row. Never read a full folder of documents.
+- For a new feature folder, run `<context command> new-feature <root>/<name> --description "<one sentence>." --req <ID>`. Do not make the folder by hand.
+- Add the row of a new module to the file table of the folder `AGENTS.md` in the same change as the module.
+- `<context command>` is the context command of the prompt. Without one, it is `python3 -m devkit_context`.
+
 ## Comments in code
 
 - Do not add comments or docstrings in code, in any language. A docstring is a comment. Names, types and tests explain the code.
@@ -39,6 +47,7 @@ Bottom line: you build one task. Write the test first and see it fail.
 ## Card and answer
 
 - Read the task card first. The card holds 40 lines or less and names paths, not content.
-- Read only the files that the card names.
+- Read only the files that the card names, and the best row of a `find` when the `reads` list does not answer.
 - Return one JSON object of 30 lines or less. Write long output to a file under `out/` and return its path.
 - Never print a key or a personal value.
+- Add the counts `pack_reads`, `extra_reads` and `stale_cited` to the answer. They count the `reads` files that you read, the other files that you read and the CV-04 documents that you cited.

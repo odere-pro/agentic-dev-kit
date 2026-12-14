@@ -1,3 +1,9 @@
+---
+description: "An example of the frontmatter skill: the tags of the good fixture."
+tags: [example, house-rules, skills]
+timestamp: 2026-12-14T09:31:20Z
+---
+
 # Example: `python3 -m devkit_context tags --root tests/fixtures/frontmatter/good`
 
 A test runs `python3 -m devkit_context tags --root tests/fixtures/frontmatter/good` from the plugin folder. It compares the output with this page.

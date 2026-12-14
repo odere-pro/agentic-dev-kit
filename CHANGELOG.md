@@ -1,8 +1,24 @@
+---
+description: "The changes of each plugin, for each version."
+tags: [changelog, root]
+timestamp: 2026-12-12T02:25:05Z
+---
+
 # Changelog
 
 This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
+
+### house-rules 0.9.0, team-build 0.6.0: scoped context
+
+- house-rules: new package `devkit_context` with the commands `find`, `for`, `validate`, `tags`, `check`, `stamp`, `restore` and `new-feature`. Run `python3 -m devkit_context --help`. The commands print paths, codes, counts and front matter values, never a line of a file body.
+- house-rules: new skills `frontmatter`, `feature-folder` and `context`. New lints `lint_frontmatter` (FB-01 to FB-07) and `lint_context` (CX-01 to CX-04), and the structure codes FS-08 to FS-14. Each check is off until its table exists in `devkit.toml`: `[frontmatter]`, `[context]`, or the new keys of `[structure]`.
+- house-rules: the rule text has a part "Context layers", and a hook gives the folder `AGENTS.md` for the first edit in a feature folder. The `reviewer` flags a record that a change cites as a rule, and a document with CV-04 that a change cites without a note.
+- team-build: the task card has a `reads` list from `devkit_context for`. Each builder reads it first and runs `find` for more. Each answer gives `pack_reads`, `extra_reads` and `stale_cited`, and a run gives `needed_read_share`. `qa` runs `validate` and `check`. The workflows take `contextRoot`, the folder of `house-rules`.
+- team-build: the `designer`, the `engineering-manager` and the `product-manager` get the `Bash` tool. The Bash hook lets them run only the read commands of `devkit_context`. The profile template has a part "Context".
+- This repo uses the parts: `devkit.toml` has `[frontmatter]`, `[context]` and `file_table = true`. Each Markdown file that is not exempt has a front matter block, and the root `AGENTS.md` has the layer table. `make check` runs `make lint-context`.
+- New eval case `team-card-has-reads`. An eval scaffold can copy a `devkit_*` package of a plugin, and the snapshot records each copy as one entry.
 
 ### pii-guard 0.5.1, reg-check 0.5.1, house-rules 0.8.1: check-privacy finds reg-check, and type-hooks skips empty folders
 

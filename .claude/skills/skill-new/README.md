@@ -1,3 +1,9 @@
+---
+description: "The guide to the project skill skill-new."
+tags: [readme, skills]
+timestamp: 2026-12-14T01:53:12Z
+---
+
 # skill-new
 
 Makes a skill of this marketplace at the skill standard, or adds the missing parts to an old skill.

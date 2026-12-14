@@ -1,3 +1,9 @@
+---
+description: "An example of the feature-folder skill: lint_structure on the bad fixture."
+tags: [example, house-rules, skills]
+timestamp: 2026-12-14T10:26:24Z
+---
+
 # Example: `python3 -m devkit_lints.lint_structure --root tests/fixtures/structure/bad`
 
 A test runs `python3 -m devkit_lints.lint_structure --root tests/fixtures/structure/bad` from the plugin folder. It compares the output with this page.

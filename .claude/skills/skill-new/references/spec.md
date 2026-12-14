@@ -1,3 +1,9 @@
+---
+description: "The spec file of a new skill for the project skill skill-new."
+tags: [reference, skills]
+timestamp: 2026-12-14T01:53:12Z
+---
+
 # The skill spec
 
 The model writes one file in Tom's Obvious Minimal Language (TOML) for each skill. The command `devkit_lints.skill_new` reads it and refuses a bad key with exit code 2 and the name of the key.

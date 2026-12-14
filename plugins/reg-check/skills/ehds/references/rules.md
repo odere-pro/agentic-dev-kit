@@ -1,3 +1,9 @@
+---
+description: "A reference of the ehds skill: European Health Data Space: rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # European Health Data Space: rules
 
 **Law:** Regulation (EU) 2025/327 (electronic health record (EHR) system duties from 2029/2031).

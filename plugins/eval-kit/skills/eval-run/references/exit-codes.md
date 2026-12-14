@@ -1,3 +1,9 @@
+---
+description: "A reference of the eval-run skill: exit codes and output files."
+tags: [reference, eval-kit, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Exit codes and output files
 
 | Exit code | Meaning |

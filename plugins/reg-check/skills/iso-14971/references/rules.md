@@ -1,3 +1,9 @@
+---
+description: "A reference of the iso-14971 skill: ISO 14971 risk management: rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T05:25:39Z
+---
+
 # ISO 14971 risk management: rules
 
 **Law or standard:** ISO 14971:2019 application of risk management to medical devices. The rows paraphrase the standard.

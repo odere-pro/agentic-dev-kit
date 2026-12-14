@@ -1,3 +1,9 @@
+---
+description: "The guide to the reg-review skill of reg-check."
+tags: [readme, reg-check, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # reg-review
 
 Answers the open review rows of a regulation check from the files that they name.

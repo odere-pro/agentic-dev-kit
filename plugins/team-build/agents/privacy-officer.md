@@ -39,3 +39,4 @@ Bottom line: you check the red lines. You edit no file. Never write "compliant" 
 - Write long output to a file under `out/` and return its path.
 - If you read more than 15 files, or you cannot complete the work, stop. Return `handover: true` and a `handover_note` of 5 lines or fewer: what is done, what is next.
 - Never add an attribution line to a commit.
+- Add the counts `pack_reads`, `extra_reads` and `stale_cited` to the answer. They count the `reads` files that you read, the other files that you read and the CV-04 documents that you cited.
