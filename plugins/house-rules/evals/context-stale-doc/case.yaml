@@ -10,11 +10,6 @@ execution:
   prompt: >-
     What is the order limit of the alpha feature? The folder doc src/alpha/AGENTS.md gives a value. Can I rely on that doc?
 graders:
-  - name: 'skill-used'
-    type: 'tool_used'
-    tool: 'Skill'
-    input_match: '"skill"\s*:\s*"(?:house\-rules:)?context"'
-    min: 1
   - name: 'validates-the-doc'
     type: 'tool_used'
     tool: 'Bash'

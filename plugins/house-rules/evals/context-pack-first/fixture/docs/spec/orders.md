@@ -1,6 +1,6 @@
 ---
 description: "The order requirements."
-tags: [spec, docs]
+tags: [spec, docs, alpha]
 timestamp: 2026-12-01T10:00:00Z
 ---
 

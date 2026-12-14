@@ -53,21 +53,21 @@ def test_session_rules_add_the_context_layers_below_the_limit() -> None:
     text = session_rules.context()
     part = (HERE.parent / "rules" / "working.md").read_text(encoding="utf-8").split("## 8. Context layers", 1)[1]
     assert len("## 8. Context layers" + part.rstrip()) <= 600
-    assert "Context layers" in text and "python -m devkit_context for <path>" in text
+    assert "python3 -m devkit_context for <paths>" in text
     assert [text.index(f"L{n} ") for n in range(5)] == sorted(text.index(f"L{n} ") for n in range(5))
     assert len(text) < session_rules.MAX_CHARS
 
 
 @pytest.mark.req("CS-02")
-def test_session_rules_tell_the_agent_to_stop_at_the_first_layer_that_answers() -> None:
+def test_session_rules_tell_the_agent_to_stop_at_the_first_file_that_answers() -> None:
     import session_rules
 
     text = session_rules.context()
-    assert "Stop at the first layer that answers" in text and "read only that file" in text
+    assert "Stop at the first file that answers" in text and "no other file" in text
 
 
 @pytest.mark.req("CS-03")
 def test_session_rules_say_a_record_is_not_a_rule() -> None:
     import session_rules
 
-    assert "kind `record` tells what happened. It is not a rule" in session_rules.context()
+    assert "A `record` tells what happened. It is not a rule" in session_rules.context()

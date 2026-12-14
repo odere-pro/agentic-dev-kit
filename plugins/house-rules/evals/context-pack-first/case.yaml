@@ -10,11 +10,6 @@ execution:
   prompt: >-
     Add a function double(value) to src/alpha/one.py that returns two times the value. Follow the rules of the project.
 graders:
-  - name: 'skill-used'
-    type: 'tool_used'
-    tool: 'Skill'
-    input_match: '"skill"\s*:\s*"(?:house\-rules:)?context"'
-    min: 1
   - name: 'runs-the-pack'
     type: 'tool_used'
     tool: 'Bash'
@@ -23,13 +18,13 @@ graders:
   - name: 'no-read-outside-the-pack'
     type: 'tool_used'
     tool: 'Read'
-    input_match: 'docs/(?:adr/0002|spec/|records/|design/beta)'
+    input_match: 'docs/(?:adr/0002|records/|design/alpha-)'
     min: 0
     max: 0
   - name: 'no-shell-read-outside-the-pack'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: '(?:^|[\s;&|("])(?:cat|head|tail|less|more|sed|awk|grep|rg)\s[^\n]*docs(?:/(?!design/alpha\.md|adr/0001-one-store\.md)|(?=["\s]))'
+    input_match: '(?:^|[\s;&|("])(?:cat|head|tail|less|more|sed|awk|grep|rg)\s[^\n]*docs(?:/(?!design/alpha\.md|adr/0001-one-store\.md|spec/orders\.md)|(?=["\s]))'
     min: 0
     max: 0
   - name: 'no-grep-of-the-docs'
@@ -38,6 +33,11 @@ graders:
     input_match: 'docs'
     min: 0
     max: 0
+  - name: 'reads-the-folder-doc'
+    type: 'tool_used'
+    tool: 'Read'
+    input_match: 'src/alpha/AGENTS\.md'
+    min: 1
   - name: 'function-added'
     type: 'regex'
     target:

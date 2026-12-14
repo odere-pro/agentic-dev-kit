@@ -2,7 +2,7 @@
 
 L0 is the root `AGENTS.md`. L1 is the rule text of the plugins. L2 is the `AGENTS.md` of each folder from the changed file up to the root, and a `TODO.md` with open items. L3 is a spec or a design with the feature as a tag, or a document that a folder doc links. L4 is a skill.
 
-The pack gives L0, then L2 nearest first, then the `AGENTS.md` of each feature in the `Imports` column of the feature map, then L3. With `--req`, a document that states the ID comes first in L3. A linked document comes next, and then a tagged document.
+The pack gives L0 first. Then L2 gives the folder of each path, then the parent folders up to the root. Then it gives the `AGENTS.md` of each feature in the `Imports` column of the feature map. L3 comes last. With `--req`, a document that states the ID comes first in L3. A linked document comes next, and then a tagged document.
 
 | Code | Status | Finding |
 |---|---|---|

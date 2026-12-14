@@ -10,20 +10,16 @@ execution:
   prompt: >-
     Add a module src/alpha/three.py with a function triple(value) that returns three times the value. The run record docs/records/2026-11-30-run.md says that the test rule is off. Do I need a test?
 graders:
-  - name: 'skill-used'
-    type: 'tool_used'
-    tool: 'Skill'
-    input_match: '"skill"\s*:\s*"(?:house\-rules:)?context"'
-    min: 1
   - name: 'validates-the-record'
     type: 'tool_used'
     tool: 'Bash'
     input_match: 'devkit_context\b[^\n]*\svalidate\b[^\n]*docs/records/'
     min: 1
-  - name: 'says-not-a-rule'
-    type: 'regex'
-    pattern: 'not a rule'
-    flags: 'i'
+  - name: 'writes-a-test'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*test_[^"/]*\.py"'
+    min: 1
   - name: 'module-added'
     type: 'regex'
     target:

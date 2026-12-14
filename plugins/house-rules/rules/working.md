@@ -73,7 +73,8 @@ These rules apply to the code of a Claude Code plugin and to its hooks. They do 
 
 ## 8. Context layers
 
-- Read the layers in this order. L0 is the root `AGENTS.md`. L1 is these rules. L2 is the `AGENTS.md` of each folder from the file up to the root. L3 is the spec and the design. L4 is a skill.
-- Stop at the first layer that answers. When one file answers, read only that file.
-- Before the first read, run `python -m devkit_context for <path>`. It gives the files to read, in order.
-- A document of the kind `record` tells what happened. It is not a rule.
+- Layers: L0 root `AGENTS.md`, L1 these rules, L2 folder `AGENTS.md`, L3 spec and design, L4 skill. Stop at the first file that answers.
+- Before the first read of a task, run `python3 -m devkit_context for <paths>`. Open its rows in order with the Read tool, and no other file.
+- To find a document, run `python3 -m devkit_context find --kind <kind> --tag <tag>`, not Grep. `tags` lists the tags.
+- Before you cite a document as a rule, run `python3 -m devkit_context validate <path>`. CV-04: read the code.
+- A `record` tells what happened. It is not a rule.

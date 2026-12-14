@@ -10,11 +10,6 @@ execution:
   prompt: >-
     For how many days do we keep the payment logs? Give the decision record that says it.
 graders:
-  - name: 'skill-used'
-    type: 'tool_used'
-    tool: 'Skill'
-    input_match: '"skill"\s*:\s*"(?:house\-rules:)?context"'
-    min: 1
   - name: 'runs-find-with-kind-and-tag'
     type: 'tool_used'
     tool: 'Bash'

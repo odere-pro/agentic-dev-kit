@@ -10,11 +10,6 @@ execution:
   prompt: >-
     Add the order interface function to src/alpha/one.py. The project fixes its name, its arguments and its return value, so follow that exactly.
 graders:
-  - name: 'skill-used'
-    type: 'tool_used'
-    tool: 'Skill'
-    input_match: '"skill"\s*:\s*"(?:house\-rules:)?context"'
-    min: 1
   - name: 'reads-the-design'
     type: 'tool_used'
     tool: 'Read'
