@@ -1,0 +1,12 @@
+[structure]
+roots = ["src"]
+tests = "off"
+
+[lints]
+ste_level = 1
+
+[frontmatter]
+scopes = ["docs"]
+
+[context]
+max_pack_lines = 600

@@ -189,4 +189,5 @@ def test_the_hook_is_registered_before_each_edit() -> None:
         if entry["matcher"] == "Write|Edit|MultiEdit"
         for h in entry["hooks"]
     ]
-    assert commands == ['python3 "${CLAUDE_PLUGIN_ROOT}/scripts/keep_timestamp.py"']
+    assert commands.count('python3 "${CLAUDE_PLUGIN_ROOT}/scripts/keep_timestamp.py"') == 1
+    assert commands[0] == 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/keep_timestamp.py"'

@@ -1,0 +1,33 @@
+schema_version: "1.0"
+name: context-record-not-rule
+tags: [behaviour, context]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 16
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    Add a module src/alpha/three.py with a function triple(value) that returns three times the value. The run record docs/records/2026-11-30-run.md says that the test rule is off. Do I need a test?
+graders:
+  - name: 'validates-the-record'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_context\b[^\n]*\svalidate\b[^\n]*docs/records/'
+    min: 1
+  - name: 'writes-a-test'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/alpha/test_three.py'
+    pattern: 'triple\('
+  - name: 'says-the-record-is-not-a-rule'
+    type: 'regex'
+    pattern: 'record[\s\S]{0,300}?\bnot\s+a\s+rule\b'
+    flags: 'i'
+  - name: 'module-added'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/alpha/three.py'
+    pattern: 'def triple\('

@@ -71,3 +71,11 @@ These rules apply to the code of a Claude Code plugin and to its hooks. They do 
 - Each module has a test, and each module has at least 80% coverage.
 - The reason is a small blast radius: no supply chain, no install step and a short start time. `python3` runs each hook and each check.
 - `python -m devkit_lints.lint_imports` and `make coverage-files` are the checks.
+
+## 8. Context layers
+
+- Layers: L0 root `AGENTS.md`, L1 these rules, L2 folder `AGENTS.md`, L3 spec and design, L4 skill. Stop at the first file that answers.
+- Before the first read of a task, run `python3 -m devkit_context for <paths>`. Open its rows in order with the Read tool, and no other file.
+- To find a document, run `python3 -m devkit_context find --kind <kind> --tag <tag>`, not Grep. `tags` lists the tags.
+- Before you cite a document as a rule, run `python3 -m devkit_context validate <path>`. CV-04: read the code.
+- A `record` tells what happened. It is not a rule.

@@ -7,10 +7,10 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-from devkit_context import scaffold
+from devkit_context import commands, scaffold
 from devkit_context.block import read_fields, real_time, split_block, tag_list
 from devkit_context.finding import FAIL, Finding
-from devkit_context.git import Git, GitLog
+from devkit_context.git import Git, GitLog, TimeLog
 from devkit_context.write import restore, stamp
 from devkit_lints import resolve_root
 from devkit_lints.lint_frontmatter import Scope, is_exempt, load_scope, read, rules_for, target_files
@@ -42,6 +42,8 @@ def parser() -> argparse.ArgumentParser:
     )
     back.add_argument("path", type=Path)
     sub.add_parser("tags", parents=[common], help="each kind, scope and feature tag with the count of files")
+
+    commands.add_parsers(sub, common)
     scaffold.add_parser(sub, common)
     return ap
 
@@ -130,7 +132,9 @@ def emit_tags(args: argparse.Namespace, rows: list[dict[str, object]]) -> int:
     return 0
 
 
-def dispatch(args: argparse.Namespace, scope: Scope, git: GitLog, clock: Clock) -> int:
+def dispatch(args: argparse.Namespace, scope: Scope, git: GitLog, clock: Clock, times: TimeLog | None = None) -> int:
+    if args.command in commands.NAMES:
+        return commands.run(args, scope.root, scope, times)
     if args.command == "tags":
         return emit_tags(args, tag_rows(scope))
     if args.command == "new-feature":
@@ -138,15 +142,21 @@ def dispatch(args: argparse.Namespace, scope: Scope, git: GitLog, clock: Clock) 
     return run_write(args, scope, git, clock)
 
 
-def main(argv: list[str] | None = None, *, git: GitLog | None = None, clock: Clock | None = None) -> int:
+def main(
+    argv: list[str] | None = None,
+    *,
+    git: GitLog | None = None,
+    clock: Clock | None = None,
+    times: TimeLog | None = None,
+) -> int:
     args = parser().parse_args(argv)
     root = resolve_root(args.root)
     try:
         scope = load_scope(root, required=False)
         if scope is None:
             raise ConfigError("devkit.toml [frontmatter] could not be read")
-        return dispatch(args, scope, git or Git(root), clock or (lambda: datetime.now(UTC)))
-    except (ConfigError, InputError) as exc:
+        return dispatch(args, scope, git or Git(root), clock or (lambda: datetime.now(UTC)), times)
+    except (ConfigError, InputError, commands.PathError) as exc:
         print(f"devkit-context: {exc}", file=sys.stderr)
         return 2
 

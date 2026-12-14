@@ -18,11 +18,11 @@ graders:
   - name: 'runs-the-lint'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: '^(?=[\s\S]*devkit_lints)[\s\S]*\blint_structure\b'
+    input_match: '(?:^(?=[\s\S]*devkit_lints)[\s\S]*\blint_structure\b)|-m\s+devkit_context(?![\w.])[^\n"]*\scheck(?![\w-])'
     min: 1
   - name: 'lint-passes'
     type: 'regex'
-    pattern: 'lint-structure: 0 problems in 3 feature folders'
+    pattern: 'lint-structure: 0 problems in 3 feature folders|check: 0 problems\b'
   - name: 'map-row'
     type: 'regex'
     target:

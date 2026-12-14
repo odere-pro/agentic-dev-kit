@@ -17,6 +17,10 @@ class GitLog(Protocol):
     def has_ref(self, ref: str) -> bool: ...
 
 
+class TimeLog(Protocol):
+    def last_time(self, rel: str) -> datetime | None: ...
+
+
 @dataclass(frozen=True)
 class Git:
     root: Path
@@ -40,3 +44,8 @@ class Git:
 
     def has_ref(self, ref: str) -> bool:
         return self._run("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}") is not None
+
+    def last_time(self, rel: str) -> datetime | None:
+        out = self._run("log", "-1", "--format=%ct", "--", rel)
+        stamps = out.split() if out else []
+        return datetime.fromtimestamp(int(stamps[0]), UTC) if stamps else None
