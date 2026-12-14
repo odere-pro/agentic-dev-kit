@@ -10,6 +10,12 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### house-rules 0.9.0, reg-check 0.5.2: a test gate with a CPU time budget, and front matter in the rendered regulation docs
+
+- house-rules: new module `devkit_lints.time_budget`. It runs one command and fails when the CPU time of its processes is over `--cpu`, or its wall time is over `--wall`. A busy machine makes the wall time longer, but it does not change the CPU time much.
+- This repo: `make test` runs the tests on `TEST_WORKERS` (6) workers in `time_budget`. `TEST_CPU_BUDGET` (180 s) replaces the wall-time budget `TEST_BUDGET` (30 s), and `TEST_WALL_CEILING` (120 s) stops a hang. Two tests that measured wall time now measure CPU time.
+- reg-check: the templates of the README and `examples/demo.md` of each regulation skill have a front matter block of kind `generated`. `make skills-render` writes it, so these 24 files are off the `[frontmatter] exempt` list. `devkit_context find` shows them only with `--records`.
+
 ### house-rules 0.9.0, team-build 0.6.0: scoped context
 
 - house-rules: new package `devkit_context` with the commands `find`, `for`, `validate`, `tags`, `check`, `stamp`, `restore` and `new-feature`. Run `python3 -m devkit_context --help`. The commands print paths, codes, counts and front matter values, never a line of a file body.

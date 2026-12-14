@@ -1,3 +1,9 @@
+---
+description: "The guide to the iec-62304 skill of reg-check, rendered from the rule registry."
+tags: [generated, reg-check, skills]
+timestamp: 2026-12-14T00:00:00Z
+---
+
 # iec-62304
 
 The IEC 62304 software life cycle rules as one skill with a code checker.

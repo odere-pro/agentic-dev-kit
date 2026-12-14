@@ -1,3 +1,9 @@
+---
+description: "The guide to the iec-62366 skill of reg-check, rendered from the rule registry."
+tags: [generated, reg-check, skills]
+timestamp: 2026-12-14T00:00:00Z
+---
+
 # iec-62366
 
 The IEC 62366-1 usability rules as one skill with a code checker.

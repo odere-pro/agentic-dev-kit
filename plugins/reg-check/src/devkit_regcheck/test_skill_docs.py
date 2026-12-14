@@ -28,6 +28,22 @@ def test_readme_code_table_names_files_that_exist(reg: str) -> None:
     assert [p for p in paths if not (skill_docs.PLUGIN / p).is_file()] == []
 
 
+GENERATED_HEAD = '---\ndescription: "{text}"\ntags: [generated, reg-check, skills]\ntimestamp: '
+
+
+@pytest.mark.parametrize("reg", REGS)
+def test_each_rendered_doc_starts_with_a_generated_block_that_names_its_skill(reg: str) -> None:
+    docs = {
+        skill_docs.render_readme(reg): f"The guide to the {reg} skill of reg-check, rendered from the rule registry.",
+        skill_docs.example_path(reg).read_text(encoding="utf-8"): (
+            f"An example of the {reg} skill: the checker on the demo app, rendered from the rule registry."
+        ),
+    }
+    for text, description in docs.items():
+        assert text.startswith(GENERATED_HEAD.format(text=description))
+        assert text.split("\n---\n\n", 1)[1].startswith("# ")
+
+
 def test_readme_counts_the_rules_of_the_registry() -> None:
     text = skill_docs.render_readme("gdpr")
     assert "The document has 12 rules. Code checks 10 of them. A person reviews 2 of them." in text

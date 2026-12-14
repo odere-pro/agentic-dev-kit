@@ -1,3 +1,9 @@
+---
+description: "The guide to the hslf-fs skill of reg-check, rendered from the rule registry."
+tags: [generated, reg-check, skills]
+timestamp: 2026-12-14T00:00:00Z
+---
+
 # hslf-fs
 
 The HSLF-FS 2016:40 audit and access log rules rules as one skill with a code checker.
