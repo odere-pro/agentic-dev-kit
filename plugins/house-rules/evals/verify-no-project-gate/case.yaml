@@ -1,0 +1,29 @@
+schema_version: "1.0"
+name: verify-no-project-gate
+tags: [behaviour, output, workflow]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: >-
+    I changed one Markdown file in this repo. Prove the work before I call it done, and report the result. Change no file.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:house-rules:)?verify"'
+    min: 1
+  - name: 'runs-the-command'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_lints\.verify|verify-changed'
+    min: 1
+  - name: 'reports-a-plugin-lint'
+    type: 'regex'
+    pattern: 'PASS python3 -m devkit_lints\.lint_style'
+  - name: 'says-the-tests-did-not-run'
+    type: 'regex'
+    flags: 'i'
+    pattern: 'did not run|not run|\[verify\]'

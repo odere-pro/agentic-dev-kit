@@ -91,3 +91,14 @@ def test_lint_skips_abbreviations_of_ste_glossary(tmp_path: Path) -> None:
 def test_lint_rejects_a_bad_ste_glossary(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="ste_glossary"):
         lint_style.lint(_write(tmp_path, "ste_level = 1\nste_glossary = 3"))
+
+
+def test_lint_skips_kept_words_at_level_two(tmp_path: Path) -> None:
+    root = _write(tmp_path, 'ste_level = 2\nste_vocab = [1]\nste_keep = ["config"]', DO_NOT_USE)
+
+    assert lint_style.lint(root) == []
+
+
+def test_lint_rejects_a_bad_ste_keep(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="ste_keep"):
+        lint_style.lint(_write(tmp_path, "ste_level = 2\nste_keep = 3"))

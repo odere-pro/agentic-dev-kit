@@ -114,6 +114,7 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--profile", default=None, choices=sorted(ste_rules.PROFILES))
     ap.add_argument("--vocab", default="", help="1 to 3 vocabulary numbers, for example 1,8")
     ap.add_argument("--glossary", type=Path, default=None)
+    ap.add_argument("--root", type=Path, default=Path.cwd(), help="the folder with devkit.toml")
     ap.add_argument("--format", default="text", choices=("text", "json"), dest="output")
     return ap
 
@@ -191,8 +192,9 @@ def main(argv: list[str] | None = None) -> int:
         return _same_code(*args.same_code)
     try:
         numbers = ste_rules.parse_numbers(args.vocab) if args.vocab else ()
-        vocab = ste_rules.load_vocabulary(numbers)
-        glossary = _glossary_terms(args.glossary) if args.glossary else frozenset()
+        project_glossary, keep = ste_rules.project_terms(args.root)
+        vocab = ste_rules.without_kept(ste_rules.load_vocabulary(numbers), keep)
+        glossary = (_glossary_terms(args.glossary) if args.glossary else frozenset()) | set(project_glossary)
         findings = _findings(args, vocab, glossary)
     except (ValueError, OSError) as err:
         return _fail(str(err))

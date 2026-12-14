@@ -122,3 +122,43 @@ def test_git_error_text_reaches_stderr(monkeypatch: pytest.MonkeyPatch, capsys: 
 
     assert ste_commit.main(["--range", "x..y"]) == 2
     assert "bad revision 'x..y'" in capsys.readouterr().err
+
+
+def _project(tmp_path: Path, lints: str, text: str) -> Path:
+    (tmp_path / "devkit.toml").write_text(f"[lints]\n{lints}\n", encoding="utf-8")
+    doc = tmp_path / "doc.md"
+    doc.write_text(text, encoding="utf-8")
+    return doc
+
+
+@pytest.mark.req("HR-15")
+def test_checker_reads_the_glossary_of_devkit_toml(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    doc = _project(tmp_path, 'ste_glossary = ["QZX"]', "Open the QZX queue.\n")
+
+    with_toml = ste_check.main([str(doc), "--root", str(tmp_path)])
+    without = ste_check.main([str(doc), "--root", str(tmp_path / "elsewhere")])
+
+    assert (with_toml, without) == (0, 1)
+    assert "undefined-abbreviation 'QZX'" in capsys.readouterr().out
+
+
+@pytest.mark.req("HR-15")
+def test_a_kept_word_is_not_a_do_not_use_finding(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    doc = _project(tmp_path, 'ste_keep = ["check"]', "Run the check before a merge.\n")
+
+    kept = ste_check.main([str(doc), "--vocab", "8", "--root", str(tmp_path)])
+    kept_out = capsys.readouterr().out
+    plain = ste_check.main([str(doc), "--vocab", "8", "--root", str(tmp_path / "elsewhere")])
+
+    assert (kept, kept_out) == (0, "")
+    assert plain == 1
+    assert "do-not-use 'check'" in capsys.readouterr().out
+
+
+@pytest.mark.req("HR-15")
+@pytest.mark.parametrize("lints", ["ste_keep = 3", 'ste_keep = [""]', "ste_glossary = 3"])
+def test_a_bad_project_term_list_exits_2(tmp_path: Path, lints: str, capsys: pytest.CaptureFixture[str]) -> None:
+    doc = _project(tmp_path, lints, "Run the check.\n")
+
+    assert ste_check.main([str(doc), "--root", str(tmp_path)]) == 2
+    assert "ste_" in capsys.readouterr().err

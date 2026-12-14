@@ -28,3 +28,14 @@ tests = "beside"
 
 [skills]
 trigger_only = ["ai-act", "ehds", "hslf-fs", "iec-62304", "iec-62366", "iso-14971", "nis2", "osl", "owasp-llm", "pdl"]
+
+[privacy]
+allowed_paths = ["uv.lock"]
+
+[verify]
+python = ["make test", "make lint", "make type", "make lint-code", "make lint-size", "make lint-imports"]
+test = ["make lint-tests"]
+markdown = ["make lint-style", "make lint-links"]
+skill = ["make skills-lint"]
+data = ["make pii-scan", "make secrets"]
+full = "make check"

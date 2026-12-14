@@ -51,6 +51,7 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[lints]` | `ste_level` | `0` | 0 gives sentence and layout rules. 1 adds the STE word rules. 2 adds the strict set |
 | `[lints]` | `ste_glossary` | `[]` | Abbreviations that need no definition at level 1 and above |
 | `[lints]` | `ste_vocab` | `[]` | Numbers of the vocabulary files that the STE check loads |
+| `[lints]` | `ste_keep` | `[]` | Words that keep their meaning in the project. The STE check gives no "do not use" finding for them |
 | `[hooks]` | `python_fix`, `stop_check` | `false`, `false` | Turn on the ruff fix after an edit and the ruff check at Stop |
 | `[hooks]` | `fix_exclude` | `[]` | `fnmatch` patterns of paths that both hooks skip |
 | `[commit]` | `types`, `scope_required`, `subject_words` | common types, `false`, `20` | Header shape that `commit_lint` accepts. `0` words turns the word check off |
@@ -74,7 +75,7 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[regcheck]` | `loader_paths`, `ai_inventory`, `gateway_call` | `[]`, `docs/ai-inventory.md`, `gateway.run` | Import paths of the models loader, the AI inventory file and the gateway call name |
 | `[imports]` | `provider_pattern`, `models_allowlist`, `http_client_pattern`, `http_call_pattern`, `http_client_exempt_paths` | common SDKs and clients | Patterns of the gateway guard |
 | `[slice]` | `lines`, `ids` | `300`, `1` | Production lines and requirement IDs that one slice can hold |
-| `[verify]` | `python`, `test`, `markdown`, `skill`, `data`, `full` | make targets of this kit | Commands that `verify` runs for each kind of changed file. `full` is the full gate |
+| `[verify]` | `python`, `test`, `markdown`, `skill`, `data`, `full` | lints of `house-rules`, no `full` | Commands that `verify` runs for each kind of changed file. `full` is the full gate. Set the project test command in `python` and `full` |
 | `[evidence]` | `page`, `verdict`, `red_green`, `intent` | `out/evidence.md`, ... | Output paths of the evidence page |
 | `[evidence]` | `acceptance` | `{app}/spec/acceptance.yaml` | The acceptance file that `test-intent` reads. `{app}` is the app folder |
 | `[mutation]` | `threshold`, `target`, `report`, `stage`, `stage_files` | `80`, `90`, ... | Mutation score that fails, and the score you aim for |
