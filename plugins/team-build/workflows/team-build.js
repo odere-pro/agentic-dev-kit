@@ -1,7 +1,7 @@
 export const meta = {
   name: 'team-build',
   description: 'Role team (orchestrator, product manager, engineering manager, compliance, privacy, developer, author, QA) works a task file until no task is open',
-  whenToUse: 'Start it only from the team-run skill, which asks for the profile and the owner approvals. Args: tasks (task file path) and profile (PROFILE.md path) are required.',
+  whenToUse: 'Start it only from the team-run skill, which asks for the profile and the owner approvals. Args: tasks (task file path) and profile (PROFILE.md path) are required. pluginRoot (the team-build plugin folder) makes the task commands run from it.',
   phases: [
     { title: 'Plan', detail: 'PM validates tasks, EM writes specs and AC, both agree' },
     { title: 'Build', detail: 'one task for each lane: build, QA, fix rounds' },
@@ -43,18 +43,14 @@ function sourcePaths(list) {
   return (Array.isArray(list) ? list : []).filter(ok).map(norm).slice(0, 50)
 }
 
-function printCommand({ files = [], state = '', base = '', version = 0, pending = '', save = false }) {
-  const hash = tag => `if [ -f "$f" ]; then printf '${tag} %s %s\\n' "$(git hash-object -- "$f")" "$f"; else printf '${tag} gone %s\\n' "$f"; fi`
-  const body = [
-    `h=$(git rev-parse HEAD 2>/dev/null || echo none); printf 'HEAD %s\\n' "$h"`,
-    `git status --porcelain=v1 -z -uall 2>/dev/null | tr '\\0' '\\n' | cut -c4- | while IFS= read -r f; do ${hash('DIRTY')}; done`,
-    ...(HEX.test(base) ? [`if [ "$h" != ${shq(base)} ]; then git diff --name-only -z ${shq(base)} HEAD 2>/dev/null | tr '\\0' '\\n' | sed 's/^/COMMITTED /'; fi`] : []),
-    ...(files.length ? [`for f in ${files.map(shq).join(' ')}; do ${hash('FILE')}; done`] : []),
-  ].join('; ')
-  const read = state ? [`if [ -f ${shq(state)} ]; then sed 's/^/SAVED /' ${shq(state)}; fi`] : []
-  if (!save || !state) return [...read, body].join('; ')
-  const head = [`printf 'VERSION %s\\n' ${Number(version) || 0}`, ...(pending ? [`printf 'PENDING %s\\n' ${shq(pending)}`] : [])]
-  return [...read, `out=$(${body})`, `printf '%s\\n' "$out"`, `mkdir -p "$(dirname ${shq(state)})"`, `{ ${head.join('; ')}; printf '%s\\n' "$out"; } > ${shq(state)}`].join('; ')
+function tasksRunner(pluginRoot) {
+  return typeof pluginRoot === 'string' && pluginRoot.trim() ? `PYTHONPATH=${shq(pluginRoot.trim().replace(/\/+$/, '') + '/src')} python3 -m devkit_tasks` : 'python3 -m devkit_tasks'
+}
+
+function printCommand({ runner = tasksRunner(''), files = [], state = '', base = '', version = 0, pending = '', save = false }) {
+  const saving = save && state ? ['--version', String(Number(version) || 0), ...(pending ? ['--pending', pending] : []), '--save'] : []
+  const opts = [...(state ? ['--state', state] : []), ...(HEX.test(base) ? ['--base', base] : []), ...saving]
+  return [runner, 'print', ...[...opts, '--', ...files].map(shq)].join(' ')
 }
 
 function readLine(line, into) {
@@ -149,8 +145,8 @@ function printLines(print, version, pending) {
   ]
 }
 
-function writeCommand(path, lines, append) {
-  return `mkdir -p "$(dirname ${shq(path)})"; printf '%s\\n' ${lines.map(shq).join(' ')} ${append ? '>>' : '>'} ${shq(path)}`
+function writeCommand(runner, path, lines, append) {
+  return [runner, 'write', ...[...(append ? ['--append'] : []), '--', path, ...lines].map(shq)].join(' ')
 }
 
 const A = args || {}
@@ -175,6 +171,7 @@ const WEIGHT = Object.freeze({ haiku: 1, sonnet: 3, opus: 5 })
 
 const TASKS = A.tasks
 const PROFILE = A.profile
+const RUNNER = tasksRunner(A.pluginRoot)
 const MAX_ROUNDS = A.maxRounds || 30
 const APPROVALS = A.approvals || []
 const SKIP_PLAN = !!A.resumed || !!A.skipPlan
@@ -197,7 +194,7 @@ const missingTypes = new Set()
 let audience = ''
 let version = 0
 let lastChanges = null
-const common = () => `Profile: ${PROFILE}. Task file: ${TASKS}.` + (audience ? ` Audience: ${audience}.` : '') + (version ? ` ${planHeader(version, lastChanges, CHANGES)}` : '') + ' Answer in Simplified Technical English. Never put a fixture or data value in a message; use counts and paths.'
+const common = () => `Profile: ${PROFILE}. Task file: ${TASKS}.` + (audience ? ` Audience: ${audience}.` : '') + (version ? ` ${planHeader(version, lastChanges, CHANGES)}` : '') + ` Task commands: ${RUNNER}. Run a gate, a proof or the log command of the profile only as "${RUNNER} run-gate --profile ${PROFILE} --lane <lane>", "run-proof --line <line>" or "run-log <text>" with the same prefix and --profile, never directly.` + ' Answer in Simplified Technical English. Never put a fixture or data value in a message; use counts and paths.'
 
 const HO = { handover: { type: 'boolean' }, handover_note: { type: 'string' } }
 const S = (props, req) => ({ type: 'object', properties: { ...props, ...HO }, required: [...req, 'handover'] })
@@ -254,7 +251,7 @@ const blockedIds = new Set()
 const qaFails = new Map()
 async function takePrint(label, ph, save) {
   const files = [...kinds.requirements, ...kinds.design]
-  const r = await shell(printCommand({ files, state: STATE, base: lastPrint ? lastPrint.head : '', version, pending, save }), label, ph)
+  const r = await shell(printCommand({ runner: RUNNER, files, state: STATE, base: lastPrint ? lastPrint.head : '', version, pending, save }), label, ph)
   const p = parsePrint(r && r.stdout)
   if (!p) log(`${label}: no fingerprint; the change check is skipped`)
   return p
@@ -376,7 +373,7 @@ async function planTasks(pmAsk, emAsk, tag) {
 let logCommand = ''
 const logStop = async approval => {
   if (!named(logCommand)) return
-  await run('orchestrator', `Run this log command of the profile with the stop name as its last argument: ${logCommand} "owner approval: ${approval.stop}". The person is ${approval.person}. Return done: true.`, DONE_ROW, `orchestrator:log:${approval.stop}`, 'Plan')
+  await shell([RUNNER, 'run-log', '--profile', shq(PROFILE), shq(`owner approval: ${approval.stop} (${approval.person})`)].join(' '), `log:${approval.stop}`, 'Plan')
 }
 const atStop = async stop => {
   const d = await passStop(stop, APPROVALS, logStop)
@@ -399,8 +396,8 @@ async function replan(why, changes, now) {
     `${head}\nRespec only the tasks that the PM decisions below name. Give each the files, the requirement IDs, the entry point and the full acceptance criteria.`, 'replan')
   lastChanges = changes
   pending = isLargeReplan(decisions, [...doneIds]) ? 'after a replan' : ''
-  const entry = writeCommand(CHANGES, planEntry(version, why, changes, decisions), true)
-  await shell(`${entry}; ${writeCommand(STATE, printLines(now, version, pending), false)}`, 'write', 'Plan')
+  await shell(writeCommand(RUNNER, CHANGES, planEntry(version, why, changes, decisions), true), 'write', 'Plan')
+  await shell(writeCommand(RUNNER, STATE, printLines(now, version, pending), false), 'write', 'Plan')
   log(`replan v${version}: ${why}${pending ? ' (large: waits for the owner)' : ''}`)
   lastPrint = null
   return pending ? replanStop() : null
@@ -458,7 +455,7 @@ if (!SKIP_PLAN) {
   const decisions = await planTasks(
     `Validate the initial task list in ${TASKS}. For each task: keep, cut, split, or add a missing task. Check that each task lists all its acceptance criteria; give the missing ones.`,
     `Read ${TASKS} and the PM decisions below. For each open task, write the spec (files, requirement IDs, entry point) and the full acceptance criteria. Name each decision or hard rule that you checked.`, 'validate')
-  await shell(writeCommand(CHANGES, planEntry(version, 'full plan of the task file', { requirements: [TASKS], design: [], code: [] }, decisions), true), 'write', 'Plan')
+  await shell(writeCommand(RUNNER, CHANGES, planEntry(version, 'full plan of the task file', { requirements: [TASKS], design: [], code: [] }, decisions), true), 'write', 'Plan')
   lastPrint = await takePrint('print', 'Plan', true)
 } else {
   lastPrint = saved ? saved.print : null
@@ -531,7 +528,7 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
   let follow = results.flatMap(r => r.follow_ups).concat(reviewFollow)
   const blocked = results.filter(r => r.blocked)
   blocked.forEach(b => { blockedIds.add(b.id); log(`${b.id}: blocked; moved to ${BLOCKED}`) })
-  if (blocked.length) await shell(writeCommand(BLOCKED, blocked.flatMap(blockedLines), true), 'write', 'Build')
+  if (blocked.length) await shell(writeCommand(RUNNER, BLOCKED, blocked.flatMap(blockedLines), true), 'write', 'Build')
   if (blocked.length) follow = follow.concat(blocked.map(b => ({ title: `Blocked after ${b.failedChecks} failed QA checks: task ${b.id} ${b.title}`, lane: b.lane, from: 'blocked', reason: `It is in ${BLOCKED} and out of the task file. Split it into smaller tasks or add a changed task, each with a new id, or cut it by the cut order of the profile`, ac: [] })))
   const decisions = await triage(follow, 'follow-ups from the builders, QA and the reviews')
   accepted = decisions.filter(d => d.action === 'add' || d.action === 'split')

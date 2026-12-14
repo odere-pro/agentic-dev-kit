@@ -110,6 +110,15 @@ def system_run(command: str, root: Path, timeout: float) -> Ran:
         steps = split_command(command)
     except CommandError as exc:
         return Ran(BAD_COMMAND_CODE, f"{exc}\n")
+    return run_steps(steps, root, timeout)
+
+
+def with_last_argument(steps: tuple[Step, ...], argument: str) -> tuple[Step, ...]:
+    last = steps[-1]
+    return (*steps[:-1], Step((*last.argv, argument), last.env))
+
+
+def run_steps(steps: Sequence[Step], root: Path, timeout: float) -> Ran:
     deadline = time.monotonic() + timeout
     output = ""
     for step in steps:

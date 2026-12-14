@@ -6,7 +6,7 @@ timestamp: 2026-12-13T12:00:00Z
 
 # devkit_tasks
 
-**Bottom line:** `devkit_tasks` does the bookkeeping of solo mode. It picks the next task, finds a change and runs the acceptance commands. It also counts fix rounds, marks a task done and writes `BLOCKED.md`.
+**Bottom line:** `devkit_tasks` does the bookkeeping of solo mode. It picks the next task, finds a change and runs the acceptance commands. It also counts fix rounds, marks a task done and writes `BLOCKED.md`. For the team workflows it takes the change print, writes plan files and runs project commands with no shell.
 
 ## Why
 
@@ -22,6 +22,8 @@ The model must not decide pass or fail, count rounds or edit the task table by h
 | `state.py` | The state file `out/tasks-state.json`: the saved print, the failed rounds of each task and the last check of each task with a hash of its row |
 | `runners.py` | The real git and command runners. The command runner uses no shell. It splits a command with `shlex` and runs each part as an argument list. It keeps stdout and stderr together. It stops a command at the timeout (default 600 seconds) and gives exit code 124. A program that is not found gives exit code 127. A test injects fakes |
 | `commands.py` | The five commands. Each returns an exit code and the lines to print |
+| `drift.py` | The commands `print` and `write` of the team workflow. `print` gives the `HEAD`, `DIRTY`, `COMMITTED` and `FILE` lines and the saved state as `SAVED` lines. With `--save` it writes the state file. `write` writes or appends lines and makes the folder. Git runs as an argument list |
+| `profile.py`, `tool_cli.py` | The commands `run`, `run-gate`, `run-proof` and `run-log`. `run` runs one project command and gives its exit code. The others take the gate command of a lane or a gate, the proof command of a red line, or the log command from the profile and run it with the runner. `run-log` adds its text as one last argument. A profile cell with no command is bad input and exits 2 |
 | `cli.py` | Command `python -m devkit_tasks <command> [--tasks TASKS.md] [--root .] [--state out/tasks-state.json] [--timeout 600]`. Exit 0 pass, 1 refused or failed, 2 bad input, 3 no open task |
 
 - **Row hash:** a check stores a hash of the row without its status. `done` refuses when the row changed after the check.

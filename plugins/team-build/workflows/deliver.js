@@ -15,6 +15,13 @@ export const MAX_FIX_ROUNDS = 2
 export const MAX_CARD_LINES = 40
 export const SCAN_COUNT = 3
 
+const shq = s => `'${String(s).replace(/'/g, `'\\''`)}'`
+export function tasksRunner(pluginRoot) {
+  return typeof pluginRoot === 'string' && pluginRoot.trim() ? `PYTHONPATH=${shq(pluginRoot.trim().replace(/\/+$/, '') + '/src')} python3 -m devkit_tasks` : 'python3 -m devkit_tasks'
+}
+let taskCommands = tasksRunner('')
+const withCommands = text => `${text} Task commands: ${taskCommands}. Run each project command as "${taskCommands} run '<command>'".`
+
 export function verdict(exitCodes) {
   if (!Array.isArray(exitCodes) || exitCodes.length === 0) return 'fail'
   return exitCodes.every((code) => code === 0) ? 'pass' : 'fail'
@@ -70,19 +77,19 @@ async function runTask(task, config) {
     { phase: 'Design', agentType: 'designer', schema: CARD_SCHEMA, label: `design ${task.id}` },
   )
   const card = design?.path ?? task.card
-  await agent(`Build ${task.id} from ${card}. Tests first. Return nothing long.`, {
+  await agent(withCommands(`Build ${task.id} from ${card}. Tests first. Return nothing long.`), {
     phase: 'Implement', agentType: 'worker', label: `build ${task.id}`,
   })
   let state = { round: 0, exitCodes: [] }
   for (;;) {
     const run = await agent(
-      `Run each acceptance command of ${task.id} from ${card}. Return the exit codes in order.`,
+      withCommands(`Run each acceptance command of ${task.id} from ${card}. Return the exit codes in order.`),
       { phase: 'Verify', agentType: 'collector', schema: CODES_SCHEMA, label: `verify ${task.id} r${state.round}` },
     )
     state = { ...state, exitCodes: run?.exitCodes ?? [] }
     const step = nextRound(state)
     if (step.action !== 'fix') return { id: task.id, ...step, exitCodes: state.exitCodes }
-    await agent(`Fix the failed acceptance command of ${task.id} (fix round ${step.round}). Card: ${card}.`, {
+    await agent(withCommands(`Fix the failed acceptance command of ${task.id} (fix round ${step.round}). Card: ${card}.`), {
       phase: 'Implement', agentType: 'worker', label: `fix ${task.id} r${step.round}`,
     })
     state = { ...state, round: step.round }
@@ -91,19 +98,20 @@ async function runTask(task, config) {
 
 async function pushPhase(phaseName, results, config) {
   const scan = await agent(
-    'Run the secrets scan, the PII scan and the case-word lint. Return the three exit codes in that order.',
+    withCommands('Run the secrets scan, the PII scan and the case-word lint. Return the three exit codes in that order.'),
     { phase: 'Push', agentType: 'collector', schema: CODES_SCHEMA, label: `scans ${phaseName}` },
   )
   const decision = pushDecision({ push: config.push, remote: config.remote, scanCodes: scan?.exitCodes })
   if (!decision.allowed) return { pushed: false, ...decision }
   await agent(
-    `Make one commit for phase ${phaseName} in the git user's name with no attribution line. Then push to ${config.remote}.`,
+    withCommands(`Make one commit for phase ${phaseName} in the git user's name with no attribution line. Then push to ${config.remote}.`),
     { phase: 'Push', agentType: 'worker', label: `push ${phaseName}` },
   )
   return { pushed: true, ...decision }
 }
 
 async function main(config) {
+  taskCommands = tasksRunner(config.pluginRoot)
   const out = []
   for (const phaseDef of config.phases ?? []) {
     log(`phase ${phaseDef.name}`)

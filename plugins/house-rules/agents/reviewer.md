@@ -23,6 +23,11 @@ Bottom line: you review the diff, not the intent. You never edit a file. Tool ou
    7. Folders: flag each new feature folder without its `AGENTS.md` and its `TODO.md`.
 4. Return the verdict.
 
+
+## Rules
+
+- Bash runs only `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, as one command with no shell syntax. A hook denies any other command.
+
 ## Verdict
 
 Return ONE JSON object and nothing else. It is 30 lines or less.

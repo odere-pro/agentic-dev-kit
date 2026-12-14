@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+from devkit_lints.bash_tools import bare_problem, tool_text
 from devkit_lints.import_graph import IGNORE_PARTS, Module, imports, is_test_file
 
 STDLIB = frozenset(sys.stdlib_module_names)
@@ -28,7 +29,6 @@ BASH_FORMS = (
     "git show",
 )
 BASH_FORM = re.compile(r"Bash\(([^)]*)\)")
-TOOL_KEYS = ("allowed-tools", "tools")
 
 
 @dataclass(frozen=True)
@@ -165,16 +165,6 @@ def other_python_hits(root: Path, mods: list[Module]) -> list[Hit]:
     return out
 
 
-def _tool_text(path: Path) -> str:
-    from devkit_lints.skill_lint import frontmatter
-
-    try:
-        data = frontmatter(path)
-    except (ValueError, OSError):
-        return ""
-    return " ".join(str(data.get(key, "")) for key in TOOL_KEYS)
-
-
 def tool_files(root: Path) -> list[tuple[str, Path]]:
     return [
         (rel, path)
@@ -192,6 +182,11 @@ def form_hits(root: Path, exempt: frozenset[str]) -> list[Hit]:
             f"the tool form Bash({form}) does not start with python3, uv run python, make or a git read",
         )
         for rel, path in tool_files(root)
-        for form in BASH_FORM.findall(_tool_text(path))
+        for form in BASH_FORM.findall(tool_text(path))
         if form not in exempt and not any(form.startswith(start) or form == start.strip() for start in BASH_FORMS)
-    ]
+    ] + bare_bash_hits(root)
+
+
+def bare_bash_hits(root: Path) -> list[Hit]:
+    found = ((rel, bare_problem(path)) for rel, path in tool_files(root))
+    return [Hit(rel, 1, "IM-11", problem) for rel, problem in found if problem]

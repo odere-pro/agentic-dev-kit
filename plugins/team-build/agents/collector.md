@@ -11,10 +11,15 @@ Bottom line: you report results. You never edit a file.
 
 ## Steps
 
-1. Read the result files and the exit codes that the card names.
+1. Read the result files and the exit codes that the card names. Run each command that the card names as `<task commands> run '<command>'`, with the task commands of the prompt. Its exit code is the exit code of the command.
 2. Count passes, failures and open tasks.
 3. Return the counts, the failed commands and the paths of the long output.
 4. Copy numbers as they are. Never guess a missing value.
+
+
+## Rules
+
+- Bash runs only `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, as one command with no shell syntax. A hook denies any other command. Run any other project command as `<task commands> run '<command>'`, with the task commands of the prompt.
 
 ## Card and answer
 

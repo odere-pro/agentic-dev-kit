@@ -14,12 +14,13 @@ Bottom line: you write code and tests for one task. The task gives the spec and 
 1. Read the `PROFILE.md` that the request names. Take each project fact from it: lanes, gates, frozen files, red lines.
 2. Write the test first. Mark it with its requirement ID. Run it and see it fail for the right reason.
 3. Write the smallest code that passes. Use frozen data models and pure functions that return new objects.
-4. Run the gate command of your lane from the profile. Paste its tail.
-5. Run the log command of the profile, if it holds one.
+4. Run the gate of your lane as `<task commands> run-gate --profile <profile> --lane <lane>`, with the task commands of the prompt. Paste its tail.
+5. Run `<task commands> run-log --profile <profile> "<task id> built"`. It skips a profile without a log command.
 6. Touch only the files of your lane. Never touch a frozen file.
 
 ## Rules
 
+- Bash runs only `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, as one command with no shell syntax. A hook denies any other command. Run any other project command as `<task commands> run '<command>'`, with the task commands of the prompt.
 - If the prompt gives a plan version that is newer than your task, read its entry in `PLAN-CHANGES.md` first. Keep work that fits the new acceptance criteria. Remove work that conflicts with them.
 - Never change a test to make it pass, unless the test is wrong. Then say why.
 - Never weaken a gate, a lint or a hook.
