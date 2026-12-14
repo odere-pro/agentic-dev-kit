@@ -64,10 +64,19 @@ def _entry(case: Path, rel: str, path: Path) -> str:
     return ("fixture" if copied else digest(data)) + mode
 
 
+def _same_tree(copy: Path, source: Path) -> bool:
+    files = [f for f in copy.rglob("*") if f.is_file() and "__pycache__" not in f.parts]
+    return bool(files) and all(
+        (source / f.relative_to(copy)).is_file() and (source / f.relative_to(copy)).read_bytes() == f.read_bytes()
+        for f in files
+    )
+
+
 def package_copy(work: Path, path: Path) -> str | None:
     if path.parent != work or path.is_symlink() or not path.name.startswith(PACKAGE_PREFIX):
         return None
-    return f"copy:{path.name}" if any(p.is_dir() for p in PLUGINS.glob(f"*/src/{path.name}")) else None
+    sources = sorted(PLUGINS.glob(f"*/src/{path.name}"))
+    return f"copy:{path.name}" if any(_same_tree(path, s) for s in sources) else None
 
 
 def files_of(case: Path, work: Path) -> dict[str, str]:
