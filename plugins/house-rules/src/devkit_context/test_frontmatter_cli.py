@@ -25,6 +25,9 @@ class FakeGit:
     def first_time(self, rel: str) -> datetime | None:
         return self.first
 
+    def has_ref(self, ref: str) -> bool:
+        return True
+
 
 @pytest.fixture
 def tree(tmp_path: Path) -> Path:
@@ -132,3 +135,15 @@ def test_frontmatter_cli_tags_counts_each_kind_scope_and_feature(
 def test_frontmatter_cli_takes_root_and_json_after_the_command(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["tags", "--root", str(tree), "--json"], git=FakeGit(), clock=lambda: CLOCK) == 0
     assert json.loads(capsys.readouterr().out)["command"] == "tags"
+
+
+@pytest.mark.req("FM-10")
+def test_frontmatter_cli_restore_on_a_file_with_a_block_reports_no_change(
+    tree: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    before = (tree / "README.md").read_text()
+    assert run(tree, "restore", str(tree / "README.md")) == 0
+    assert capsys.readouterr().out == "restore: README.md unchanged\n"
+    assert run(tree, "--json", "restore", str(tree / "README.md")) == 0
+    assert json.loads(capsys.readouterr().out)["changed"] is False
+    assert (tree / "README.md").read_text() == before

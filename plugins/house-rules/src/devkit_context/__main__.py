@@ -96,16 +96,27 @@ def tag_rows(scope: Scope) -> list[dict[str, object]]:
     return rows
 
 
-def emit(args: argparse.Namespace, rel: str, findings: list[Finding]) -> int:
+def emit(args: argparse.Namespace, rel: str, findings: list[Finding], changed: bool) -> int:
     failed = any(f.status == FAIL for f in findings)
     if args.json:
-        payload = {"schema": SCHEMA, "command": args.command, "path": rel, "changed": not findings}
+        payload = {"schema": SCHEMA, "command": args.command, "path": rel, "changed": changed}
         print(json.dumps({**payload, "findings": [f.as_dict() for f in findings]}, sort_keys=True))
     else:
         for finding in findings:
             print(finding)
-        print(f"{args.command}: {rel} {'unchanged' if findings else 'written'}")
+        print(f"{args.command}: {rel} {'written' if changed else 'unchanged'}")
     return 1 if failed else 0
+
+
+def text_of(path: Path) -> str | None:
+    return path.read_text(encoding="utf-8") if path.is_file() else None
+
+
+def run_write(args: argparse.Namespace, scope: Scope, git: GitLog, clock: Clock) -> int:
+    target = scope.root / relative(scope.root, args.path)
+    before = text_of(target)
+    rel, findings = run_stamp(args, scope, git, clock) if args.command == "stamp" else run_restore(args, scope, git)
+    return emit(args, rel, findings, text_of(target) != before)
 
 
 def emit_tags(args: argparse.Namespace, rows: list[dict[str, object]]) -> int:
@@ -120,9 +131,7 @@ def emit_tags(args: argparse.Namespace, rows: list[dict[str, object]]) -> int:
 def dispatch(args: argparse.Namespace, scope: Scope, git: GitLog, clock: Clock) -> int:
     if args.command == "tags":
         return emit_tags(args, tag_rows(scope))
-    if args.command == "stamp":
-        return emit(args, *run_stamp(args, scope, git, clock))
-    return emit(args, *run_restore(args, scope, git))
+    return run_write(args, scope, git, clock)
 
 
 def main(argv: list[str] | None = None, *, git: GitLog | None = None, clock: Clock | None = None) -> int:

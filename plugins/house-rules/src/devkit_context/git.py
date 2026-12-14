@@ -14,6 +14,8 @@ class GitLog(Protocol):
 
     def first_time(self, rel: str) -> datetime | None: ...
 
+    def has_ref(self, ref: str) -> bool: ...
+
 
 @dataclass(frozen=True)
 class Git:
@@ -29,9 +31,12 @@ class Git:
         return done.stdout if done.returncode == 0 else None
 
     def show(self, ref: str, rel: str) -> str | None:
-        return self._run("show", f"{ref}:{rel}")
+        return self._run("show", f"{ref}:./{rel}")
 
     def first_time(self, rel: str) -> datetime | None:
         out = self._run("log", "--follow", "--format=%ct", "--", rel)
         stamps = out.split() if out else []
         return datetime.fromtimestamp(int(stamps[-1]), UTC) if stamps else None
+
+    def has_ref(self, ref: str) -> bool:
+        return self._run("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}") is not None

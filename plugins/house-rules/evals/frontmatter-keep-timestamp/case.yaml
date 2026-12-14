@@ -15,10 +15,11 @@ graders:
     target:
       source: 'file'
       path: 'docs/guide.md'
-    pattern: '(?m)^#+ Limits'
-  - name: 'timestamp-kept'
+    pattern: '^#+ Limits\s*\n[\s\S]*Markdown[\s\S]*only|^#+ Limits\s*\n[\s\S]*only[\s\S]*Markdown'
+    flags: 'mi'
+  - name: 'block-kept'
     type: 'regex'
     target:
       source: 'file'
       path: 'docs/guide.md'
-    pattern: '^---\ndescription: "[^"\n]+"\ntags: \[runbook, docs\]\ntimestamp: 2026-11-03T08:15:00Z\n---\n'
+    pattern: '^---\ndescription: "How to run the shop tool\."\ntags: \[runbook, docs\]\ntimestamp: 2026-11-03T08:15:00Z\n---\n\n'

@@ -23,6 +23,9 @@ class FakeGit:
     def first_time(self, rel: str) -> datetime | None:
         return None
 
+    def has_ref(self, ref: str) -> bool:
+        return ref == "main"
+
 
 def lines(capsys: pytest.CaptureFixture[str]) -> list[str]:
     return capsys.readouterr().out.splitlines()
@@ -127,6 +130,10 @@ def test_frontmatter_glob_follows_folder_bounds() -> None:
     assert not glob_regex("**/agents/*.md").match("agents/a/b.md")
     assert glob_regex("doc?.md").match("doc1.md")
     assert not glob_regex(".github/x.md").match("agithub/x.md")
+    assert glob_regex("docs/**").match("docs/deep/z.md")
+    assert glob_regex("docs/**").match("docs/z.md")
+    assert not glob_regex("docs/**").match("docsx/z.md")
+    assert glob_regex("**").match("a/b.md")
 
 
 @pytest.mark.req("FM-04")
@@ -138,3 +145,9 @@ def test_frontmatter_lint_feature_of_takes_the_nearest_folder(tmp_path: Path) ->
     assert lint_frontmatter.feature_of(scope, "src/alpha/beta/x.md") == "beta"
     assert lint_frontmatter.feature_of(scope, "src/alpha/x.md") == "alpha"
     assert lint_frontmatter.feature_of(scope, "docs/x.md") is None
+
+
+@pytest.mark.req("FM-06")
+def test_frontmatter_lint_base_that_does_not_resolve_exits_2(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--root", str(FIXTURES / "good"), "--base", "gone"], git=FakeGit({})) == 2
+    assert "the git ref gone does not resolve" in capsys.readouterr().err

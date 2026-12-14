@@ -19,8 +19,8 @@ def _value(key: str, value: str) -> object:
     return value[1:-1] if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'" else value
 
 
-def front_matter(lines: list[str]) -> tuple[dict[str, object] | None, list[str]]:
-    split = split_block("\n".join(lines))
+def front_matter(lines: list[str], strict: bool = False) -> tuple[dict[str, object] | None, list[str]]:
+    split = split_block("\n".join(lines), strict)
     if split is None:
         return None, lines
     head, rest = split
@@ -39,7 +39,7 @@ def _yaml_fields(head: list[str]) -> dict[str, object]:
 
 
 def front_problems(lines: list[str], kind: str | None = None) -> tuple[list[str], list[str]]:
-    data, body = front_matter(lines)
+    data, body = front_matter(lines, strict=kind is not None)
     if data is None:
         return ["no front matter"], body
     missing = [key for key in FRONT_KEYS if data.get(key) in (None, "", [])]

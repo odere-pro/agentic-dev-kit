@@ -12,7 +12,7 @@ KEYS = ("description", "tags", "timestamp")
 TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 DESCRIPTION = re.compile(r'^"([^"\\]*)"$')
 TAGS = re.compile(r"^\[([^\[\]]*)\]$")
-TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+TIMESTAMP = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
 
 
 @dataclass(frozen=True)
@@ -27,12 +27,16 @@ class BlockRules:
     feature: str | None = None
 
 
-def split_block(text: str) -> tuple[list[str], str] | None:
+def _fence(line: str, strict: bool) -> bool:
+    return line == FENCE if strict else line.strip() == FENCE
+
+
+def split_block(text: str, strict: bool = True) -> tuple[list[str], str] | None:
     lines = text.split("\n")
-    if lines[0] != FENCE:
+    if not _fence(lines[0], strict):
         return None
     for end in range(1, len(lines)):
-        if lines[end] == FENCE:
+        if _fence(lines[end], strict):
             return lines[1:end], "\n".join(lines[end + 1 :])
     return None
 

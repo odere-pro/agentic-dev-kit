@@ -23,6 +23,9 @@ class FakeGit:
     def first_time(self, rel: str) -> datetime | None:
         return None
 
+    def has_ref(self, ref: str) -> bool:
+        return True
+
 
 @pytest.mark.req("FM-09")
 def test_frontmatter_stamp_adds_a_block_with_the_clock_time(tmp_path: Path) -> None:

@@ -98,3 +98,13 @@ def test_main_exits_zero_on_clean_cases(tmp_path: Path, capsys: pytest.CaptureFi
     _problems(tmp_path)
     assert eval_graders.main(["--plugin", str(tmp_path)]) == 0
     assert "0 problems" in capsys.readouterr().out
+
+
+@pytest.mark.req("FM-01")
+def test_frontmatter_grader_with_an_inline_flag_is_gr04(tmp_path: Path) -> None:
+    inline = "  - name: 'flagged'\n    type: 'regex'\n    pattern: '(?m)^# Limits'\n"
+    keyed = "  - name: 'keyed'\n    type: 'regex'\n    pattern: '^# Limits'\n    flags: 'm'\n"
+    _case(tmp_path, "c", "Report it.", "Read, Skill", SKILL_USED + inline + keyed)
+    assert _problems(tmp_path) == [
+        "p:c: GR-04 grader 'flagged' has an inline flag: the grader engine is JavaScript, use the flags key"
+    ]

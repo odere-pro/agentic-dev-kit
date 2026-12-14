@@ -34,6 +34,7 @@ uv run python -m devkit_context tags --root tests/fixtures/frontmatter/good
 
 ## Limits
 
+- The report gives the path, the code and the message of each finding only. It never quotes a line of a file body.
 - The lint is off until `devkit.toml` has a `[frontmatter]` table. The commands then use the default kinds.
 - The command `devkit_context stamp` refuses a file that has a block (WR-01) and a block that is not good. Then the file does not change.
 - The code FB-07 needs a git reference: `--base <ref>`. Without it, the lint does not compare timestamps.

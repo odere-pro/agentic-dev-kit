@@ -66,6 +66,16 @@ def test_the_behaviour_case_is_valid_yaml_with_a_folded_prompt(marketplace: Path
     assert re.search(case["graders"][1]["input_match"], '{"command": "make tool-run"}')
 
 
+@pytest.mark.req("FM-01")
+def test_frontmatter_runs_grader_needs_the_module_call_not_the_folder_name(marketplace: Path) -> None:
+    spec = _spec(marketplace, "and report the result.", "and report the result: one line.")
+    runs = load_yaml(eval_render.render_evals(spec)["evals/tool-run-behaviour/case.yaml"])["graders"][1]["input_match"]
+    assert re.search(runs, '{"command": "uv run python -m devkit_demo.tool --count 2"}')
+    assert re.search(runs, '{"command": "PYTHONPATH=src python3 -m  devkit_demo.tool"}')
+    assert not re.search(runs, '{"command": "ls src/devkit_demo/tool.py"}')
+    assert not re.search(runs, '{"command": "python3 -m devkit_demo.toolbox"}')
+
+
 def test_the_make_target_is_added_only_when_it_is_missing(marketplace: Path) -> None:
     spec = _spec(marketplace)
     assert eval_render.make_target(spec, "tool-run: ## held\n") == ""

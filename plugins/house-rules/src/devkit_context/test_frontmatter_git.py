@@ -38,3 +38,17 @@ def test_frontmatter_git_outside_a_repo_knows_no_file(tmp_path: Path) -> None:
     git = Git(tmp_path / "missing")
     assert git.first_time("doc.md") is None
     assert git.show("HEAD", "doc.md") is None
+
+
+@pytest.mark.req("FM-06")
+def test_frontmatter_git_reads_paths_from_a_root_below_the_repo_top(tmp_path: Path) -> None:
+    run_git(tmp_path, "init", "-q", "-b", "main")
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "doc.md").write_text("one\n")
+    run_git(tmp_path, "add", "-A")
+    run_git(tmp_path, "commit", "-q", "-m", "one")
+    git = Git(tmp_path / "sub")
+    assert git.show("HEAD", "doc.md") == "one\n"
+    assert git.first_time("doc.md") == datetime(2026, 12, 8, 15, 23, 51, tzinfo=UTC)
+    assert git.has_ref("HEAD")
+    assert not git.has_ref("no-such-ref")

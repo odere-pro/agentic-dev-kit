@@ -67,3 +67,10 @@ def test_frontmatter_parser_reads_the_folder_docs_and_checks_the_kind() -> None:
     assert agents_problems(AGENTS.replace("tags: [parser]", "tags: [parser"), "parser", "agents") == [
         "front matter has no tags"
     ]
+
+
+@pytest.mark.req("FM-12")
+def test_frontmatter_fence_with_a_trailing_space_passes_only_without_the_table() -> None:
+    spaced = AGENTS.replace("---\ndescription", "--- \ndescription")
+    assert agents_problems(spaced, "parser") == []
+    assert agents_problems(spaced, "parser", "agents")[0] == "no front matter"

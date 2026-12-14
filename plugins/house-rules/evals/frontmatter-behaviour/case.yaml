@@ -18,7 +18,7 @@ graders:
   - name: 'runs-the-command'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'devkit_lints\.lint_frontmatter|devkit_context'
+    input_match: '-m\s+devkit_lints\.lint_frontmatter(?![\w.])|-m\s+devkit_context(?![\w.])'
     min: 1
   - name: 'reports-the-result'
     type: 'regex'

@@ -12,6 +12,8 @@ from devkit_config.yaml_subset import load as load_yaml
 from devkit_lints.skill_lint import Plugin, frontmatter, load_plugin
 
 READ_ONLY_PROMPT = "Change no file"
+INLINE_FLAG = re.compile(r"\(\?[aiLmsux-]+[):]")
+PATTERN_KEYS = ("pattern", "input_match")
 SHELL_WRITE = (
     r'\bsed\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\bperl\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\|\s*tee\b'
     r'|(?<![-=0-9&>])>>?\s*(?!&|/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]'
@@ -101,7 +103,16 @@ def case_problems(case: Case) -> list[str]:
     ]
     found += _shell_problems(case)
     found += [f"GR-03 grader '{g.get('name')}' cannot fail (min 0 and no max)" for g in case.graders if _cannot_fail(g)]
+    found += [
+        f"GR-04 grader '{g.get('name')}' has an inline flag: the grader engine is JavaScript, use the flags key"
+        for g in case.graders
+        if has_inline_flag(g)
+    ]
     return found
+
+
+def has_inline_flag(grader: dict[str, Any]) -> bool:
+    return any(INLINE_FLAG.search(str(grader.get(key, ""))) for key in PATTERN_KEYS)
 
 
 def cases(plugin: Plugin) -> list[Case]:

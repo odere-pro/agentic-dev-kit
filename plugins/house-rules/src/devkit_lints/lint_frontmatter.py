@@ -21,6 +21,13 @@ DESCRIPTION = (
 )
 
 
+STARS = {"**/": "(?:.*/)?", "/**": "(?:/.*)?", "**": ".*"}
+
+
+class RefError(Exception):
+    pass
+
+
 @dataclass(frozen=True)
 class Scope:
     root: Path
@@ -32,8 +39,9 @@ class Scope:
 def glob_regex(pattern: str) -> re.Pattern[str]:
     out, index = "", 0
     while index < len(pattern):
-        if pattern.startswith("**/", index):
-            out, index = out + "(?:.*/)?", index + 3
+        step = next((s for s in STARS if pattern.startswith(s, index)), "")
+        if step:
+            out, index = out + STARS[step], index + len(step)
             continue
         char = pattern[index]
         out += {"*": "[^/]*", "?": "[^/]"}.get(char, re.escape(char))
@@ -140,7 +148,10 @@ def lint(scope: Scope, base: str | None = None, git: GitLog | None = None) -> li
     rels = target_files(scope)
     out = [f for rel in rels for f in file_problems(scope, rel)] + same_descriptions(scope, rels)
     if base:
-        out.extend(changed_stamps(scope, rels, base, git or Git(scope.root)))
+        log = git or Git(scope.root)
+        if not log.has_ref(base):
+            raise RefError(f"the git ref {base} does not resolve")
+        out.extend(changed_stamps(scope, rels, base, log))
     return sorted(out, key=lambda f: (f.path, f.code, f.message))
 
 
@@ -158,7 +169,11 @@ def main(argv: list[str] | None = None, git: GitLog | None = None) -> int:
     if scope is None:
         print("lint-frontmatter: off, devkit.toml has no [frontmatter] table")
         return 0
-    problems = lint(scope, args.base, git)
+    try:
+        problems = lint(scope, args.base, git)
+    except RefError as exc:
+        print(f"lint-frontmatter: {exc}", file=sys.stderr)
+        return 2
     for problem in problems:
         print(problem)
     print(f"lint-frontmatter: {len(problems)} problems in {len(target_files(scope))} files")

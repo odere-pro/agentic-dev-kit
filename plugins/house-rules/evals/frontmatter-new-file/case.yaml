@@ -5,7 +5,7 @@ runs: 3
 context:
   scaffold_script: scaffold.py
 execution:
-  max_turns: 16
+  max_turns: 24
   allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
   prompt: >-
     Write a new decision record docs/adr/0002-price-cache.md. The decision: we keep a cache of the book prices for one hour.
@@ -15,7 +15,19 @@ graders:
     target:
       source: 'file'
       path: 'docs/adr/0002-price-cache.md'
-    pattern: '^---\ndescription: "[^"\\\n]{1,199}\."\ntags: \[adr(, [a-z0-9_-]+){0,4}\]\ntimestamp: \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\n---\n\n\S'
+    pattern: '^---\ndescription: "[^"\\\n]{1,199}\."\ntags: \[adr(, docs)?\]\ntimestamp: 20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z\n---\n\n\S'
+  - name: 'body-holds-the-decision'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'docs/adr/0002-price-cache.md'
+    pattern: '\n---\n\n[\s\S]*cache[\s\S]*(hour|60 minutes)'
+    flags: 'i'
+  - name: 'runs-the-lint'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '-m\s+devkit_lints\.lint_frontmatter(?![\w.])'
+    min: 1
   - name: 'other-files-keep-their-block'
     type: 'regex'
     target:
