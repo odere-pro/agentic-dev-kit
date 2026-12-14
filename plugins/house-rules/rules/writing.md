@@ -2,9 +2,9 @@
 
 Applies to every Markdown file, docstring, commit message and answer to the user.
 
-Based on **ASD-STE100 Simplified Technical English** (the aerospace and defence standard for manuals) and the **bottom line up front** rule of US Army writing (AR 25-50). Rules are paraphrased here. The `lint_style` lint checks the mechanical ones (`python -m devkit_lints.lint_style`).
+Based on **ASD-STE100 Simplified Technical English** and the **bottom line up front** rule (AR 25-50). `python -m devkit_lints.lint_style` checks the mechanical rules.
 
-To write, rewrite, audit or fix a document in Simplified Technical English, load the `ste` skill first. Do not write it from these rules alone. The skill has the checker, the profiles and the rule IDs.
+To write or audit a document, load the `ste` skill first. Do not write it from these rules alone.
 
 ## Structure
 
@@ -33,6 +33,11 @@ To write, rewrite, audit or fix a document in Simplified Technical English, load
 ## Safety notes
 
 16. A warning starts with the command: "Do not read `.env`." Then one sentence why.
+
+## Facts
+
+17. **One home for each fact.** A number, count or list lives in one place: code, a generated file or a dated table. Other docs point at it.
+18. **Cite a symbol, not a line.** A line cite needs `path:N#<hash>` (`lint_drift`).
 
 ## Exceptions
 

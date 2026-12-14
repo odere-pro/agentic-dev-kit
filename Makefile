@@ -7,7 +7,7 @@ TEST_WORKERS ?= 6
 TEST_CPU_BUDGET ?= 180
 TEST_WALL_CEILING ?= 120
 
-.PHONY: help setup fmt lint type test test-run lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general lint-imports lint-shared coverage-files skills-lint pii-scan privacy-check secrets validate \
+.PHONY: help setup fmt lint type test test-run lint-code lint-structure lint-size lint-tests lint-links lint-drift lint-style lint-general lint-imports lint-shared coverage-files skills-lint pii-scan privacy-check secrets validate \
         skills-render check eval-plugin tag mutate mutation route ste-check ste-commits ste-suggest ste-amend-check ste-amend eval-ste test-workflows eval eval-chain eval-pair \
         type-hooks commit-lint verify-changed red-green slice-check slice-report evidence test-intent ai-inventory check-summary eval-record \
         skill-new skill-standard
@@ -133,6 +133,9 @@ lint-tests: ## Test determinism and requirement ids
 lint-links: ## Docs point at real links, fences, make targets, modules and paths
 	$(UV) python -m devkit_lints.lint_links
 
+lint-drift: ## Docs cite symbols or hashed lines, not bare line numbers
+	$(UV) python -m devkit_lints.lint_drift
+
 lint-style: ## Simplified Technical English on every Markdown file
 	$(UV) python -m devkit_lints.lint_style
 
@@ -180,7 +183,7 @@ skill-standard: ## Report each skill that is not at the skill standard: make ski
 skills-render: ## Rewrite the regulation skills from the rule registry
 	$(UV) python -m devkit_regcheck.skills --write
 
-check: lint lint-code lint-structure lint-context lint-size lint-tests lint-links lint-style lint-general lint-imports lint-shared type test coverage-files skills-lint slice-report pii-scan secrets validate check-summary ## The gate before every commit
+check: lint lint-code lint-structure lint-context lint-size lint-tests lint-links lint-drift lint-style lint-general lint-imports lint-shared type test coverage-files skills-lint slice-report pii-scan secrets validate check-summary ## The gate before every commit
 
 check-summary:
 	@command -v gitleaks >/dev/null || echo "check: WARN secrets skipped (gitleaks not installed)"
