@@ -70,10 +70,10 @@ def test_a_module_that_imports_an_exempt_module_is_found(tmp_path: Path, line: s
 
 
 @pytest.mark.req("SO-05")
-def test_the_kit_packages_of_other_plugins_count_as_kit_code(tmp_path: Path) -> None:
+def test_the_kit_packages_of_other_plugins_are_not_kit_code(tmp_path: Path) -> None:
     _plugin(tmp_path, "a")
     _plugin(tmp_path, "b", body="from pkg_a import mod\n")
-    assert _codes(tmp_path) == []
+    assert _codes(tmp_path) == [("plugins/b/src/pkg_b/mod.py", "IM-01")]
 
 
 @pytest.mark.req("SO-05")
@@ -155,7 +155,7 @@ def test_hook_code_may_import_its_own_plugin_only(tmp_path: Path) -> None:
     _hooks(tmp_path, "p", {"type": "command", "command": HOOK, "timeout": 10})
     assert _codes(tmp_path) == []
     _write(tmp_path, "plugins/p/scripts/hooklib.py", "from pkg_other import mod\n")
-    assert _codes(tmp_path) == [("plugins/p/scripts/hooklib.py", "IM-02")]
+    assert _codes(tmp_path) == [("plugins/p/scripts/hooklib.py", "IM-01"), ("plugins/p/scripts/hooklib.py", "IM-02")]
 
 
 @pytest.mark.req("SO-06")

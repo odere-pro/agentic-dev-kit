@@ -42,7 +42,8 @@ def _tools(spec: Spec) -> list[str]:
 def _behaviour_graders(spec: Spec) -> str:
     graders = [_grader("skill-used", type="tool_used", tool="Skill", input_match=_skill_match(spec), min=1)]
     if spec.commands:
-        names = [re.escape(c.module) for c in spec.commands] + [c.make_target for c in spec.commands if c.make_target]
+        names = [rf"-m\s+{re.escape(c.module)}(?![\w.])" for c in spec.commands]
+        names += [rf"make\s+{c.make_target}\b" for c in spec.commands if c.make_target]
         runs = "|".join(dict.fromkeys(names))
         graders.append(_grader("runs-the-command", type="tool_used", tool="Bash", input_match=runs, min=1))
     graders.append(_grader("reports-the-result", type="regex", pattern=spec.evals["expect"]))

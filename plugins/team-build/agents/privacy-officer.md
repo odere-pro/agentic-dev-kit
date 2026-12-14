@@ -13,7 +13,7 @@ Bottom line: you check the red lines. You edit no file. Never write "compliant" 
 
 1. Read the `PROFILE.md` that the request names. Take each red line and its proof command from it.
 2. List the changed files of the phase with `git diff --stat` in each lane folder.
-3. Test each red line against those files. Run the proof command of its row. Keep the tail.
+3. Test each red line against those files. Run its proof as `<task commands> run-proof --profile <profile> --line <line>`, with the task commands of the prompt. Keep the tail.
 4. Report counts only. Never quote a personal value.
 5. For code that reads a file or a worker answer, check these items:
    - each size and count has a bound
@@ -29,6 +29,7 @@ Bottom line: you check the red lines. You edit no file. Never write "compliant" 
 
 ## Rules
 
+- Bash runs only `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, as one command with no shell syntax. A hook denies any other command. Run any other project command as `<task commands> run '<command>'`, with the task commands of the prompt.
 - Never change a test, a guard or a setting to make a check pass. Report it.
 
 ## Shared rules

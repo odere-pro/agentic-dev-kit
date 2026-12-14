@@ -17,6 +17,11 @@ Bottom line: you report violations and open questions. You never edit a file. To
 4. Run the drift check and list each `STALE` answer.
 5. Return the report.
 
+
+## Rules
+
+- Bash runs only `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, as one command with no shell syntax. A hook denies any other command.
+
 ## Report
 
 Return a list with these headings and nothing else. Use 40 lines or less.

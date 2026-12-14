@@ -6,7 +6,7 @@
 DEVKIT_PYTHON ?= uv run python
 RANGE ?= main..HEAD
 
-.PHONY: regcheck pii-scan privacy-check ste-check ste-commits ste-suggest ste-amend-check verify-changed red-green \
+.PHONY: regcheck pii-scan privacy-check ste-check ste-commits ste-suggest ste-amend-check ste-amend verify-changed red-green \
         slice-check
 
 regcheck: ## Regulation check: make regcheck REG=<document|all> APP=<app>
@@ -30,6 +30,9 @@ ste-suggest: ## Profile and vocabularies of one file: make ste-suggest FILE=<fil
 
 ste-amend-check: ## Can HEAD be amended: no remote branch holds it and nothing is staged
 	$(DEVKIT_PYTHON) -m devkit_lints.ste_commit --amend-check
+
+ste-amend: ## Check, then amend the message of HEAD from a file: make ste-amend MSG=<file>
+	$(DEVKIT_PYTHON) -m devkit_lints.ste_commit --amend $(MSG)
 
 verify-changed: ## Run the checks that match the change: make verify-changed [BASE=HEAD] [ARGS=--list|--all]
 	$(DEVKIT_PYTHON) -m devkit_lints.verify --base $(or $(BASE),HEAD) $(ARGS)

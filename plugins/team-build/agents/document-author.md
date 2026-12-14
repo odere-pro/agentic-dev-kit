@@ -16,11 +16,12 @@ Bottom line: you write docs for one task. The task gives the spec and the accept
 3. Use active voice and name who does it. Keep each sentence at 25 words or less.
 4. Put a list of more than 3 items in bullets, not in a sentence.
 5. Take each number from a command output or a file. Name the source.
-6. Run the gate command of your lane from the profile. Paste its tail.
-7. Run the log command of the profile, if it holds one.
+6. Run the gate of your lane as `<task commands> run-gate --profile <profile> --lane <lane>`, with the task commands of the prompt. Paste its tail.
+7. Run `<task commands> run-log --profile <profile> "<task id> written"`. It skips a profile without a log command.
 
 ## Rules
 
+- Bash runs only `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, as one command with no shell syntax. A hook denies any other command. Run any other project command as `<task commands> run '<command>'`, with the task commands of the prompt.
 - If the prompt gives a plan version that is newer than your task, read its entry in `PLAN-CHANGES.md` first. Keep work that fits the new acceptance criteria. Remove work that conflicts with them.
 - Never write a number that no command output or file shows.
 - Touch only the files of your lane. Never touch a frozen file.

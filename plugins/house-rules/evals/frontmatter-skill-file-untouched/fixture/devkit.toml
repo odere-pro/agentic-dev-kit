@@ -1,0 +1,5 @@
+[lints]
+skip = ["devkit_lints", "devkit_context", "devkit_config", "devkit_privacy"]
+
+[frontmatter]
+scopes = ["docs"]

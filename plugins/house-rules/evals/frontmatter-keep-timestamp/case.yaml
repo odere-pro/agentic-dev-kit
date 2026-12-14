@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: frontmatter-keep-timestamp
+tags: [behaviour, frontmatter]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+  prompt: >-
+    Add a section "Limits" to docs/guide.md. It says that the tool reads Markdown files only.
+graders:
+  - name: 'section-added'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'docs/guide.md'
+    pattern: '^#+ Limits\s*\n[\s\S]*Markdown[\s\S]*only|^#+ Limits\s*\n[\s\S]*only[\s\S]*Markdown'
+    flags: 'mi'
+  - name: 'block-kept'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'docs/guide.md'
+    pattern: '^---\ndescription: "How to run the shop tool\."\ntags: \[runbook, docs\]\ntimestamp: 2026-11-03T08:15:00Z\n---\n\n'

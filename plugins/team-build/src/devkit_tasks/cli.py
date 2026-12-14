@@ -4,10 +4,10 @@ import argparse
 import sys
 from pathlib import Path
 
-from devkit_tasks import commands
+from devkit_tasks import commands, tool_cli
 from devkit_tasks.commands import Context, Result, ShellRunner
 from devkit_tasks.fingerprint import GitRunner
-from devkit_tasks.runners import DEFAULT_TIMEOUT, system_git, system_shell
+from devkit_tasks.runners import DEFAULT_TIMEOUT, system_git, system_run
 from devkit_tasks.state import StateError
 from devkit_tasks.tasks import TaskError
 
@@ -40,6 +40,7 @@ def _parser() -> argparse.ArgumentParser:
     block = sub.add_parser("block", parents=[common], help="write a task to BLOCKED.md after 2 failed rounds")
     block.add_argument("id")
     block.add_argument("--reason", required=True)
+    tool_cli.add_parsers(sub)
     return ap
 
 
@@ -64,10 +65,13 @@ def _dispatch(args: argparse.Namespace, ctx: Context) -> Result:
     return commands.block(ctx, args.id, args.reason)
 
 
-def main(argv: list[str] | None = None, *, git: GitRunner = system_git, shell: ShellRunner = system_shell) -> int:
+def main(argv: list[str] | None = None, *, git: GitRunner = system_git, shell: ShellRunner = system_run) -> int:
     args = _parser().parse_args(argv)
     try:
-        result = _dispatch(args, _context(args, git, shell))
+        if args.cmd in tool_cli.COMMANDS:
+            result = tool_cli.dispatch(args, git, shell)
+        else:
+            result = _dispatch(args, _context(args, git, shell))
     except (TaskError, StateError) as exc:
         print(f"devkit_tasks: {exc}")
         return BAD_INPUT

@@ -115,6 +115,8 @@ def _evals(data: dict[str, Any]) -> dict[str, str]:
         re.compile(found["expect"])
     except re.error as exc:
         raise SpecError("evals.expect", f"does not compile ({exc})") from None
+    if re.search(r"\(\?[aiLmsux-]+[):]", found["expect"]):
+        raise SpecError("evals.expect", "has an inline flag such as (?i): the grader engine is JavaScript")
     return found
 
 

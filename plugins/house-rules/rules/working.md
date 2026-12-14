@@ -56,6 +56,7 @@ Use the most deterministic tool that can do the job. Ask in this order:
 - Put each feature in its own folder under a feature root, such as `src/<feature>/`, with its tests.
 - A new feature folder gets its `AGENTS.md` and its `TODO.md` in the same change. A fact goes to `AGENTS.md` and an open item goes to `TODO.md`, not into code.
 - `AGENTS.md` has front matter (`description`, `tags`, `timestamp`), `# <folder>`, a `**Bottom line:**` line, `## Why` and `## How`.
+- The front matter `timestamp` is the time of creation. An edit never changes it.
 - `TODO.md` has front matter, `# TODO: <folder>`, the line `**Bottom line:** N open items. Remove an item when it is done.` and the table `| Item | Why it is open | Who decides |`. N is the count of rows.
 - `python -m devkit_lints.lint_structure` is the check. `devkit.toml [structure]` names the feature roots.
 

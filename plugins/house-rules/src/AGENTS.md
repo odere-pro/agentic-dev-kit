@@ -6,7 +6,7 @@ timestamp: 2026-12-12T12:00:00Z
 
 # src
 
-**Bottom line:** `src/` holds three packages: `devkit_lints`, `devkit_config` and `devkit_privacy`. The last two are copies that let this plugin run from its own folder alone (ADR 0004). Edit the source in `pii-guard`, never the copy.
+**Bottom line:** `src/` holds four packages: `devkit_lints`, `devkit_context`, `devkit_config` and `devkit_privacy`. The last two are copies that let this plugin run from its own folder alone (ADR 0004). Edit the source in `pii-guard`, never the copy.
 
 ## Why
 
@@ -16,7 +16,8 @@ One folder per package keeps each change local. Each package folder holds its ow
 
 | Package | What it does | Imports |
 |---|---|---|
-| `devkit_lints` | House lints, the slice check, the evidence page, test intent and mutation | `devkit_config`, `devkit_privacy` |
+| `devkit_lints` | House lints, the slice check, the evidence page, test intent and mutation | `devkit_config`, `devkit_privacy`, `devkit_context` |
+| `devkit_context` | The front matter block parser and writer, and the command `devkit-context` | `devkit_lints`, `devkit_config` |
 | `devkit_config` | Byte-equal copy from `plugins/pii-guard/src`. Reads `devkit.toml`, the YAML subset and the closed schema | none |
 | `devkit_privacy` | Byte-equal copy from `plugins/pii-guard/src`. The PII policy, the mask and the repo scan | `devkit_config` |
 

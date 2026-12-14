@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -23,6 +24,19 @@ MAX_MESSAGE = 500
 CUT = "\n... (cut)"
 REPORT = "Report it to the hook's owner"
 INTERNAL_FIX = f"{REPORT}; with {DEBUG_ENV}=1 the hook keeps the traceback"
+SHELL_CHARS = frozenset("|&;<>()`$\n")
+DOUBLE_QUOTE_CHARS = frozenset("`$")
+SAFE_STARTS = (
+    ("python3",),
+    ("uv", "run", "python"),
+    ("make",),
+    *(("git", read) for read in ("status", "diff", "log", "show")),
+)
+SAFE_SETTINGS = frozenset({"PYTHONPATH"})
+SAFE_TEXT = (
+    "may run only python3, PYTHONPATH=<path> python3, uv run python, make or git status, diff, log or show, "
+    "as one command with no shell syntax."
+)
 
 
 class HookError(Exception):
@@ -176,6 +190,58 @@ def keep_traceback(hook: str, caught: Exception) -> str:
 def failure_line(hook: str, error: HookError) -> str:
     line = f"{hook}: {error.code}: {error.detail}. {error.fix}."
     return " ".join(clip(line, MAX_MESSAGE).split())
+
+
+def _shell_char(command: str) -> str | None:
+    quote, escaped = "", False
+    for char in command:
+        if escaped or (quote == "'" and char != "'"):
+            escaped = False
+            continue
+        if char == "\\" and quote != "'":
+            escaped = True
+        elif quote and char == quote:
+            quote = ""
+        elif quote == '"':
+            if char in DOUBLE_QUOTE_CHARS:
+                return char
+        elif char in "'\"":
+            quote = char
+        elif char in SHELL_CHARS:
+            return char
+    return "" if quote else None
+
+
+def bash_form_problem(command: str) -> str | None:
+    found = _shell_char(command)
+    if found is not None:
+        return f"shell syntax {found!r}" if found else "an open quote"
+    words = shlex.split(command)
+    start = 0
+    while start < len(words) and "=" in words[start]:
+        name = words[start].partition("=")[0]
+        if name not in SAFE_SETTINGS:
+            return f"the setting {name!r}"
+        start += 1
+    rest = tuple(words[start:])
+    if not rest:
+        return "no program"
+    if any(rest[: len(safe)] == safe for safe in SAFE_STARTS):
+        return None
+    return f"the program {' '.join(rest[:2]) if rest[0] == 'git' else rest[0]!r}"
+
+
+def guard_bash(raw: str, plugin: str, agents: frozenset[str], hint: str) -> Outcome:
+    event = read_event(raw)
+    prefix, _, name = event.text("agent_type").rpartition(":")
+    if event.text("tool_name") != "Bash" or prefix not in ("", plugin) or name not in agents:
+        return SILENT
+    problem = bash_form_problem(event.text("tool_input", "command"))
+    return (
+        deny(" ".join(part for part in (f"{name} {SAFE_TEXT}", hint, f"Found: {problem}") if part))
+        if problem
+        else SILENT
+    )
 
 
 Answer = Callable[[str, Mapping[str, str]], Outcome]

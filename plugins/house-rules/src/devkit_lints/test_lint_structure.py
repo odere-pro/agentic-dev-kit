@@ -206,3 +206,14 @@ def test_the_failing_run_exits_one_and_prints_each_problem(tmp_path: Path, capsy
     out = capsys.readouterr().out.splitlines()
     assert out[0] == "src/merge/AGENTS.md: FS-01 missing"
     assert out[-1] == "lint-structure: 3 problems in 1 feature folders"
+
+
+@pytest.mark.req("FM-12")
+def test_frontmatter_kinds_are_checked_only_with_a_frontmatter_table(tmp_path: Path) -> None:
+    root = repo(tmp_path, '[structure]\nroots = ["src"]\n')
+    folder = feature(root, "merge")
+    (folder / "TODO.md").write_text(todo_md("merge", 1).replace("[agents, merge]", "[merge]"))
+    before = run(root)
+    assert before == []
+    (root / "devkit.toml").write_text('[structure]\nroots = ["src"]\n\n[frontmatter]\n')
+    assert run(root) == ["src/merge/TODO.md: FS-04 the first tag is not the kind todo"]

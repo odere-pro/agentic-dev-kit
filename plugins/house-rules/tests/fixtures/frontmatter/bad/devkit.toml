@@ -1,0 +1,6 @@
+[structure]
+roots = ["src"]
+
+[frontmatter]
+scopes = ["docs"]
+max_description = 40

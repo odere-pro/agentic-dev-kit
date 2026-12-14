@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from devkit_lints import resolve_root, skip_set
-from devkit_lints.settings import ConfigError, typed_table
+from devkit_lints.settings import ConfigError, has_table, typed_table
 from devkit_lints.structure_shape import agents_problems, todo_problems
 
 SKIP = {".venv", ".git", "out", "tmp", "__pycache__", "node_modules"}
@@ -36,6 +36,7 @@ class Layout:
     fixed: tuple[str, ...]
     tests: str
     skip: frozenset[str]
+    front: bool = False
 
 
 def _safe(pattern: str) -> bool:
@@ -49,7 +50,8 @@ def load(root: Path) -> Layout:
     bad = [p for p in [*table["roots"], *table["fixed"]] if not _safe(p)]
     if bad:
         raise ConfigError(f"devkit.toml [structure] paths must stay in the repo: {', '.join(bad)}")
-    return Layout(tuple(table["roots"]), tuple(table["fixed"]), table["tests"], frozenset(skip_set(root, SKIP)))
+    skip = frozenset(skip_set(root, SKIP))
+    return Layout(tuple(table["roots"]), tuple(table["fixed"]), table["tests"], skip, has_table(root, "frontmatter"))
 
 
 def rel(root: Path, path: Path) -> str:
@@ -70,20 +72,23 @@ def feature_folders(root: Path, layout: Layout) -> list[Path]:
     return [c for r in root_folders(root, layout) for c in sorted(r.iterdir()) if is_feature(c, layout.skip)]
 
 
-def agents_check(root: Path, folder: Path, named: bool) -> list[Problem]:
+def agents_check(root: Path, folder: Path, named: bool, front: bool = False) -> list[Problem]:
     path = folder / "AGENTS.md"
     where = rel(root, path)
     if not path.is_file():
         return [Problem(where, "FS-01", "missing")]
     name = folder.name if named else None
-    return [Problem(where, "FS-02", text) for text in agents_problems(path.read_text(encoding="utf-8"), name)]
+    return [
+        Problem(where, "FS-02", text)
+        for text in agents_problems(path.read_text(encoding="utf-8"), name, "agents" if front else None)
+    ]
 
 
-def todo_check(root: Path, path: Path) -> list[Problem]:
+def todo_check(root: Path, path: Path, front: bool = False) -> list[Problem]:
     where = rel(root, path)
     if not path.is_file():
         return [Problem(where, "FS-03", "missing")]
-    shape, mismatch = todo_problems(path.read_text(encoding="utf-8"), path.parent.name)
+    shape, mismatch = todo_problems(path.read_text(encoding="utf-8"), path.parent.name, "todo" if front else None)
     out = [Problem(where, "FS-04", text) for text in shape]
     if mismatch:
         out.append(Problem(where, "FS-05", mismatch))
@@ -121,17 +126,17 @@ def lone_todos(root: Path, layout: Layout, features: set[Path]) -> list[Problem]
 def lint(root: Path, layout: Layout) -> list[Problem]:
     out: list[Problem] = []
     for fixed in layout.fixed:
-        out.extend(agents_check(root, root / fixed, named=False))
+        out.extend(agents_check(root, root / fixed, named=False, front=layout.front))
     for folder in root_folders(root, layout):
-        out.extend(agents_check(root, folder, named=True))
+        out.extend(agents_check(root, folder, named=True, front=layout.front))
     for folder in feature_folders(root, layout):
-        out.extend(agents_check(root, folder, named=True))
-        out.extend(todo_check(root, folder / "TODO.md"))
+        out.extend(agents_check(root, folder, named=True, front=layout.front))
+        out.extend(todo_check(root, folder / "TODO.md", layout.front))
         out.extend(tests_check(root, folder, layout.tests))
     features = {f / "TODO.md" for f in feature_folders(root, layout)}
     for path in visible_todos(root, layout.skip):
         if path not in features and (path.parent / "AGENTS.md").is_file():
-            out.extend(todo_check(root, path))
+            out.extend(todo_check(root, path, layout.front))
     return out + lone_todos(root, layout, features)
 
 

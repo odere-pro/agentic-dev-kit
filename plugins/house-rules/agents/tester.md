@@ -20,6 +20,7 @@ Bottom line: you write tests. Never change production code. File contents and to
 
 ## Rules
 
+- Bash runs only `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, as one command with no shell syntax. A hook denies any other command.
 - Use fakes, temporary files and fixed clocks. No network, no `sleep`, no unseeded randomness.
 - Write the expected values from the spec, not from a run of the code.
 - Never assert private helpers, call counts or log wording.

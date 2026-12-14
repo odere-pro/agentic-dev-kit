@@ -14,9 +14,14 @@ Bottom line: you build one task. Write the test first and see it fail.
 1. Read the design card and the task card.
 2. Write the tests. Run them and see them fail.
 3. Write the code. Run the tests and see them pass.
-4. Run each acceptance command. If one fails, fix it and run it again, at most 2 times.
+4. Run each acceptance command as `<task commands> run '<command>'`, with the task commands of the prompt. If one fails, fix it and run it again, at most 2 times.
 5. Touch only the folders that the card names.
 6. Return each exit code and the last lines of its output.
+
+
+## Rules
+
+- Bash runs only `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, as one command with no shell syntax. A hook denies any other command. Run any other project command as `<task commands> run '<command>'`, with the task commands of the prompt.
 
 ## Comments in code
 

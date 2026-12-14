@@ -82,6 +82,7 @@ def test_a_good_spec_loads_with_its_plugin_and_commands(tmp_path: Path) -> None:
         ('help = "Run the tool on one file"', 'help = ""', "commands.help"),
         ('file = "rules.md"', 'file = "../rules.md"', "reference.file"),
         ('expect = "Exit code"', 'expect = "(Exit"', "evals.expect"),
+        ('expect = "Exit code"', 'expect = "(?i)exit code"', "evals.expect"),
         ('negative = "What is a tool?"', 'negative = ""', "evals.negative"),
         ('judge = "The answer', 'judgment = "The answer', "evals.judge"),
     ],
