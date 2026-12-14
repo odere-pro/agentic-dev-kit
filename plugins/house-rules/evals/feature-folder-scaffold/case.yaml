@@ -13,12 +13,12 @@ graders:
   - name: 'runs-new-feature'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: '-m\s+devkit_context(?![\w.])[^\n]*\snew-feature\s+(?:\./)?src/billing(?![\w/])'
+    input_match: '^(?![\s\S]*--dry-run)[\s\S]*-m\s+devkit_context(?![\w.])[^\n]*\snew-feature\s+(?:\./)?src/billing/?(?![\w/])'
     min: 1
   - name: 'runs-the-lint'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: '-m\s+devkit_lints\.lint_structure(?![\w.])'
+    input_match: '^(?=[\s\S]*devkit_lints)[\s\S]*\blint_structure\b'
     min: 1
   - name: 'lint-passes'
     type: 'regex'
@@ -49,3 +49,9 @@ graders:
       path: 'src/AGENTS.md'
     pattern: '^\| `alpha` \| Gives one value\. \| none \|\n\| `beta` \| Doubles the value\. \| `alpha` \|$'
     flags: 'm'
+  - name: 'todo-from-the-command'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/billing/TODO.md'
+    pattern: '^---\ndescription: "The open items of the feature billing\."\ntags: \[todo, billing\]\n[\s\S]*\n# TODO: billing\n\n\*\*Bottom line:\*\* \d+ open items?\. Remove an item when it is done\.\n'

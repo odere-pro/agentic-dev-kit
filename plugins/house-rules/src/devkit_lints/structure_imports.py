@@ -56,8 +56,28 @@ def targets(root_folder: Path, path: Path, tree: ast.Module) -> Iterator[tuple[i
             if module is None:
                 continue
             yield node.lineno, local(prefix, module)
+            bound = bound_names(root_folder, local(prefix, module))
             for alias in node.names:
-                yield node.lineno, local(prefix, f"{module}.{alias.name}")
+                if alias.name not in bound:
+                    yield node.lineno, local(prefix, f"{module}.{alias.name}")
+
+
+def bound_names(root_folder: Path, dotted: str) -> set[str]:
+    init = root_folder.joinpath(*dotted.split(".")) / "__init__.py"
+    try:
+        tree = ast.parse(init.read_text(encoding="utf-8")) if init.is_file() else None
+    except (SyntaxError, UnicodeDecodeError, ValueError):
+        return set()
+    out: set[str] = set()
+    for node in tree.body if tree else []:
+        if isinstance(node, ast.Import | ast.ImportFrom):
+            out.update((a.asname or a.name).split(".")[0] for a in node.names)
+        elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            out.add(node.name)
+        elif isinstance(node, ast.Assign | ast.AnnAssign):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            out.update(t.id for t in targets if isinstance(t, ast.Name))
+    return out
 
 
 def is_submodule(root_folder: Path, dotted: str) -> bool:
@@ -68,20 +88,23 @@ def is_submodule(root_folder: Path, dotted: str) -> bool:
     return place.with_suffix(".py").is_file() or (place / "__init__.py").is_file()
 
 
-def file_imports(root_folder: Path, path: Path) -> list[tuple[int, str]]:
+def file_imports(root_folder: Path, path: Path) -> list[tuple[int, str]] | None:
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     except (SyntaxError, UnicodeDecodeError, ValueError):
-        return []
+        return None
     return list(targets(root_folder, path, tree))
 
 
 def file_problems(
     root_folder: Path, path: Path, owner: str, allowed: set[str], features: set[str], public: bool
 ) -> list[tuple[int, str, str]]:
+    found = file_imports(root_folder, path)
+    if found is None:
+        return [(1, "FS-10", "the file does not parse, so its imports are not checked")]
     out: list[tuple[int, str, str]] = []
     seen: set[tuple[int, str, str]] = set()
-    for line, dotted in file_imports(root_folder, path):
+    for line, dotted in found:
         feature = dotted.split(".")[0]
         if feature == owner or feature not in features:
             continue

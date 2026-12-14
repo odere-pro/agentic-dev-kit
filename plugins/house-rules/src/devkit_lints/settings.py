@@ -117,6 +117,7 @@ def frontmatter_table(root: Path, required: bool = True) -> dict[str, Any] | Non
 
 
 FEATURE_DEFAULTS: dict[str, Any] = {
+    "tests_named": False,
     "marker": "",
     "code": [".py"],
     "file_table": False,
@@ -126,14 +127,6 @@ FEATURE_DEFAULTS: dict[str, Any] = {
     "banned": [],
     "only_at": {},
 }
-
-
-def feature_keys(root: Path) -> set[str]:
-    try:
-        table = devkit_config.table(root, "structure")
-    except (ValueError, tomllib.TOMLDecodeError, OSError) as exc:
-        raise ConfigError(f"devkit.toml [structure]: {exc}") from None
-    return set(table) & set(FEATURE_DEFAULTS)
 
 
 def feature_table(root: Path) -> dict[str, Any]:

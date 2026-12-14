@@ -92,15 +92,20 @@ def file_table_problems(folder: Path, code: tuple[str, ...] = (".py",)) -> list[
     return out + [f"the file table names {name}, which does not exist" for name in missing]
 
 
-def feature_map(text: str) -> dict[str, set[str]]:
-    rows = table(text.splitlines(), MAP_HEAD) or []
-    out: dict[str, set[str]] = {}
-    for row in rows:
+def map_rows(text: str) -> list[tuple[str, set[str]]]:
+    out: list[tuple[str, set[str]]] = []
+    for row in table(text.splitlines(), MAP_HEAD) or []:
         feature = names(row[0])
-        if not feature:
-            continue
-        imports = names(row[2]) if len(row) > 2 else []
-        out[feature[0]] = {name for name in imports if name.lower() != "none"}
+        if feature:
+            imports = names(row[2]) if len(row) > 2 else []
+            out.append((feature[0], {name for name in imports if name.lower() != "none"}))
+    return out
+
+
+def feature_map(text: str) -> dict[str, set[str]]:
+    out: dict[str, set[str]] = {}
+    for feature, imports in map_rows(text):
+        out[feature] = out.get(feature, set()) | imports
     return out
 
 
@@ -114,7 +119,9 @@ def map_problems(root_folder: Path, features: list[str] | None = None) -> list[s
     if table(text.splitlines(), MAP_HEAD) is None:
         return [f"no table | {' | '.join(MAP_HEAD)} |"] if features else []
     rows = feature_map(text)
-    out = [f"the feature {name} has no row in the feature map" for name in features if name not in rows]
+    seen = [feature for feature, _ in map_rows(text)]
+    out = [f"the feature map has {seen.count(name)} rows for {name}" for name in rows if seen.count(name) > 1]
+    out += [f"the feature {name} has no row in the feature map" for name in features if name not in rows]
     return out + [
         f"the feature map names {name}, which is not a feature folder" for name in rows if name not in features
     ]
@@ -148,7 +155,7 @@ def layout_problems(
         (p.relative_to(root).as_posix(), "a banned path")
         for pattern in banned
         for p in sorted(root.glob(pattern))
-        if not set(p.relative_to(root).parts) & skip
+        if not set(p.relative_to(root).parts[:-1]) & skip
     ]
     if not only_at:
         return out

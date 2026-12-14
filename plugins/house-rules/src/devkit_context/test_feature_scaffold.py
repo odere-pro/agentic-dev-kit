@@ -105,6 +105,12 @@ def test_json_gives_the_paths_with_a_schema(tree: Path, capsys: pytest.CaptureFi
         ("src/gamma", "No period", "ends with a period"),
         ("src/gamma", 'Says "hi".', "ends with a period"),
         ("src/gamma", "One | two.", "ends with a period"),
+        (
+            "src/gamma",
+            "The daily report that is sent to each customer of the shop by the tool at the end of each day of the week "
+            "is made from the orders of that day and from the old orders of the month.",
+            "FB-03",
+        ),
     ],
 )
 def test_a_refused_folder_changes_no_file(

@@ -90,10 +90,10 @@
    "src/beta/tests/helpers.py": "fixture",
    "src/beta/tests/test_beta.py": "fixture",
    "src/beta/two.py": "fixture",
-   "src/delta/AGENTS.md": "fixture",
-   "src/delta/TODO.md": "fixture",
-   "src/delta/__init__.py": "fixture",
-   "src/delta/tests/test_delta.py": "fixture"
+   "src/ledger/AGENTS.md": "fixture",
+   "src/ledger/TODO.md": "fixture",
+   "src/ledger/__init__.py": "fixture",
+   "src/ledger/tests/test_ledger.py": "fixture"
   },
   "git": {
    "config": "e3b0c44298fc1c14",

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from devkit_lints import resolve_root, skip_set
-from devkit_lints.settings import ConfigError, feature_keys, feature_table, has_table, typed_table
+from devkit_lints.settings import ConfigError, feature_table, has_table, typed_table
 from devkit_lints.structure_imports import cycles, import_problems, python_files
 from devkit_lints.structure_shape import agents_problems, todo_problems
 from devkit_lints.structure_tables import (
@@ -53,7 +53,7 @@ class Layout:
     public: bool = False
     banned: tuple[str, ...] = ()
     only_at: dict[str, str] = field(default_factory=dict)
-    extra: bool = False
+    tests_named: bool = False
 
 
 def _safe(pattern: str) -> bool:
@@ -84,7 +84,7 @@ def load(root: Path) -> Layout:
         public=more["public"],
         banned=tuple(more["banned"]),
         only_at=dict(more["only_at"]),
-        extra=bool(feature_keys(root)),
+        tests_named=more["tests_named"],
     )
 
 
@@ -184,7 +184,7 @@ def folder_checks(root: Path, folder: Path, layout: Layout) -> list[Problem]:
     if layout.file_table:
         where = rel(root, folder / "AGENTS.md")
         out.extend(Problem(where, "FS-08", text) for text in file_table_problems(folder, layout.code))
-    if layout.extra and layout.tests == "folder" and python_files(folder, layout.skip):
+    if layout.tests_named and layout.tests == "folder" and python_files(folder, layout.skip):
         out.extend(Problem(rel(root, folder), "FS-13", text) for text in tests_folder_problems(folder, layout.skip))
     return out
 

@@ -2,5 +2,5 @@ import pytest
 
 
 @pytest.mark.req("FX-01")
-def test_delta() -> None:
+def test_ledger() -> None:
     assert True

@@ -51,7 +51,6 @@ def test_the_import_check_reads_the_code_and_does_not_run_it(tmp_path: Path) -> 
     root = copy(tmp_path, "good")
     marker = tmp_path / "ran"
     write(root, "src/alpha/one.py", f"from pathlib import Path\n\nPath({str(marker)!r}).write_text('x')\nVALUE = 2\n")
-    write(root, "src/alpha/broken.py", "def (:\n")
     assert codes(root, "FS-10", "FS-12") == []
     assert not marker.exists()
 
@@ -133,3 +132,21 @@ def test_public_alone_checks_the_surface_without_the_map(tmp_path: Path) -> None
     path = root / "devkit.toml"
     path.write_text(path.read_text().replace("imports = true", "imports = false"))
     assert [p.split(" ")[1] for p in codes(root, "FS-10", "FS-11", "FS-12")] == ["FS-12"]
+
+
+@pytest.mark.req("FF-06")
+def test_a_name_that_the_package_exports_is_not_a_submodule_import(tmp_path: Path) -> None:
+    root = copy(tmp_path, "good")
+    write(root, "src/alpha/__init__.py", 'from alpha.one import VALUE, one\n\n__all__ = ["VALUE", "one"]\n')
+    write(root, "src/alpha/one.py", "VALUE = 2\n\n\ndef one() -> int:\n    return 1\n")
+    write(root, "src/beta/two.py", "from alpha import one\n\nDOUBLE = one() * 2\n")
+    assert codes(root, "FS-10", "FS-12") == []
+
+
+@pytest.mark.req("FF-04")
+def test_a_file_that_does_not_parse_gets_a_finding(tmp_path: Path) -> None:
+    root = copy(tmp_path, "good")
+    write(root, "src/alpha/broken.py", "def (:\n")
+    assert codes(root, "FS-10") == [
+        "src/alpha/broken.py:1: FS-10 the file does not parse, so its imports are not checked"
+    ]

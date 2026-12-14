@@ -8,7 +8,7 @@ import pytest
 from devkit_lints import lint_structure, structure_tables
 
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "structure"
-NEW_KEYS = ("marker", "code", "file_table", "feature_map", "imports", "public", "banned", "only_at")
+NEW_KEYS = ("tests_named", "marker", "code", "file_table", "feature_map", "imports", "public", "banned", "only_at")
 
 
 def copy(tmp_path: Path, name: str) -> Path:
@@ -173,3 +173,32 @@ def test_a_skipped_folder_in_a_tests_folder_is_not_read(tmp_path: Path) -> None:
     ]
     (root / "devkit.toml").write_text((root / "devkit.toml").read_text() + '\n[lints]\nskip = ["fixtures"]\n')
     assert codes(root, "FS-13") == []
+
+
+@pytest.mark.req("FF-08")
+def test_a_banned_path_in_the_skip_set_is_found_but_not_its_contents(tmp_path: Path) -> None:
+    root = copy(tmp_path, "good")
+    set_config(root, banned='["out", "**/*.log"]')
+    (root / "out").mkdir()
+    (root / "out" / "a.txt").write_text("a\n")
+    (root / "out" / "run.log").write_text("x\n")
+    (root / "run.log").write_text("x\n")
+    assert codes(root, "FS-14") == ["out: FS-14 a banned path", "run.log: FS-14 a banned path"]
+
+
+@pytest.mark.req("FF-07")
+def test_the_tests_folder_check_has_its_own_switch(tmp_path: Path) -> None:
+    root = copy(tmp_path, "bad")
+    set_config(root, tests_named="false")
+    assert codes(root, "FS-13") == []
+    path = root / "devkit.toml"
+    path.write_text('[structure]\nroots = ["src"]\ntests = "folder"\nfile_table = false\nmarker = "__init__.py"\n')
+    assert codes(root, "FS-13") == []
+
+
+@pytest.mark.req("FF-03")
+def test_a_duplicate_row_in_the_feature_map_is_found(tmp_path: Path) -> None:
+    root = copy(tmp_path, "good")
+    path = root / "src" / "AGENTS.md"
+    path.write_text(path.read_text() + "| `beta` | Doubles the value again. | none |\n")
+    assert codes(root, "FS-09", "FS-10") == ["src/AGENTS.md: FS-09 the feature map has 2 rows for beta"]

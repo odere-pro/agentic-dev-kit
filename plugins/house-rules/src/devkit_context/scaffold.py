@@ -6,11 +6,12 @@ import json
 import re
 import sys
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 
-from devkit_context.block import render_block, utc_text
-from devkit_lints import lint_structure
+from devkit_context.block import block_problems, render_block, split_block, utc_text
+from devkit_lints import lint_frontmatter, lint_structure
 from devkit_lints.settings import frontmatter_table
 from devkit_lints.structure_tables import FILE_HEAD, MAP_HEAD, cells
 
@@ -52,6 +53,19 @@ def check_description(root: Path, description: str) -> None:
         raise ScaffoldError(
             f'the description must be one line of 2 to {limit} characters that ends with a period, with no ", \\ or |'
         )
+
+
+def block_check(root: Path, name: str, docs: dict[Path, str]) -> None:
+    scope = lint_frontmatter.load_scope(root, required=False)
+    if scope is None:
+        return
+    for path, text in docs.items():
+        rel = path.relative_to(root).as_posix()
+        rules = replace(lint_frontmatter.rules_for(scope, rel), features=scope.rules.features | {name}, feature=name)
+        split = split_block(text)
+        found = block_problems(*split, rules) if split else []
+        if found:
+            raise ScaffoldError(f"the block of {rel} would fail: " + "; ".join(f"{f.code} {f.message}" for f in found))
 
 
 def agents_text(name: str, description: str, stamp: str, marker: str, test: str) -> str:
@@ -111,6 +125,7 @@ def new_feature(
         target / test: test_text(name, req or f"{name.upper().replace('_', '-')}-01"),
         root_doc: with_row(root_doc.read_text(encoding="utf-8"), name, description),
     }
+    block_check(root, name, {p: files[p] for p in (target / "AGENTS.md", target / "TODO.md")})
     if write:
         for path, text in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)

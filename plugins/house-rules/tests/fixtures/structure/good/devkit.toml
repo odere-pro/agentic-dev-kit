@@ -1,6 +1,7 @@
 [structure]
 roots = ["src"]
 tests = "folder"
+tests_named = true
 marker = "__init__.py"
 code = [".py"]
 file_table = true

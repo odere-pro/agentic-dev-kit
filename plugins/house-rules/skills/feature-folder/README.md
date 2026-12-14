@@ -34,6 +34,7 @@ uv run python -m devkit_context new-feature src/gamma --description Sends the da
 
 ## Limits
 
-- The checks FS-08 to FS-14 are off until `devkit.toml` `[structure]` sets `file_table`, `feature_map`, `imports`, `public`, `banned` or `only_at`.
+- Each check FS-08 to FS-14 is off until `devkit.toml` `[structure]` turns it on: `file_table`, `feature_map`, `imports`, `public`, `tests_named`, `banned` or `only_at`.
 - The lint reads the imports with the Python `ast` module. It does not run the code. A folder with no Python file gets the file table, the feature map and the banned path checks only.
+- The lint does not see an import that a text value names, such as `importlib.import_module("x")` or `__import__("x")`.
 - The command `devkit_context new-feature` refuses a folder that exists, a name that is not lower-case snake case and a root that is not in `[structure] roots`. Then no file changes.
