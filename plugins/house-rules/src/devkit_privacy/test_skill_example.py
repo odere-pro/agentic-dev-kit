@@ -27,7 +27,9 @@ def test_check_example_equals_the_output_on_a_small_fixture(tmp_path: Path, caps
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     (tmp_path / "devkit.toml").write_text("[project]\napps = []\n")
     (tmp_path / "doc.md").write_text(f"call {PHONE}\n")
-    code = check.main(["--root", str(tmp_path)], has_tool=lambda _n: False, has_module=lambda _n: False)
+    code = check.main(
+        ["--root", str(tmp_path)], has_tool=lambda _n: False, has_module=lambda _n: False, find_regcheck=lambda: None
+    )
     output = capsys.readouterr().out.rstrip("\n")
     text = (EXAMPLES / "check.md").read_text(encoding="utf-8")
     assert f"```text\n{output}\n```" in text
