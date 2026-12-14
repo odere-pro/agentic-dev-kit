@@ -58,10 +58,11 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 |---|---|---|---|
 | `[project]` | `apps` | `[]` | App folders that the checks visit |
 | `[lints]` | `skip` | `[]` | Folders that the lints skip |
-| `[lints]` | `ste_level` | `0` | 0 gives sentence and layout rules. 1 adds the STE word rules. 2 adds the strict set |
+| `[lints]` | `ste_level` | `0` | 0 gives sentence and layout rules. 1 adds the STE word rules. 2 adds the "do not use" words of `ste_vocab`, and needs at least one vocabulary |
 | `[lints]` | `ste_glossary` | `[]` | Abbreviations that need no definition at level 1 and above |
 | `[lints]` | `ste_vocab` | `[]` | Numbers of the vocabulary files that the STE check loads |
-| `[lints]` | `ste_keep` | `[]` | Words that keep their meaning in the project. The STE check gives no "do not use" finding for them |
+| `[lints]` | `ste_keep` | `[]` | Words that keep their meaning in the project. The STE check gives no "do not use" finding for them. Run level 2 once, and add each domain word that the vocabulary marks wrongly, such as `lab` for a lab test |
+| `[lints]` | `drift_skip` | `[]` | `fnmatch` patterns of the dated records that `lint_drift` skips. A record tells what happened and does not change |
 | `[hooks]` | `python_fix`, `stop_check` | `false`, `false` | Turn on the ruff fix after an edit and the ruff check at Stop |
 | `[hooks]` | `fix_exclude` | `[]` | `fnmatch` patterns of paths that both hooks skip |
 | `[commit]` | `types`, `scope_required`, `subject_words` | common types, `false`, `20` | Header shape that `commit_lint` accepts. `0` words turns the word check off |

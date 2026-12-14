@@ -74,7 +74,9 @@ def test_a_missing_ste_level_means_level_zero(tmp_path: Path) -> None:
     assert lint_style.lint(_write(tmp_path, "skip = []")) == []
 
 
-@pytest.mark.parametrize("config", ["ste_level = 3", "ste_level = 'one'", "ste_level = 2\nste_vocab = [1, 2, 3, 4]"])
+@pytest.mark.parametrize(
+    "config", ["ste_level = 3", "ste_level = 'one'", "ste_level = 2\nste_vocab = [1, 2, 3, 4]", "ste_level = 2"]
+)
 def test_bad_config_exits_two(tmp_path: Path, config: str, capsys: pytest.CaptureFixture[str]) -> None:
     root = _write(tmp_path, config)
 
@@ -101,4 +103,10 @@ def test_lint_skips_kept_words_at_level_two(tmp_path: Path) -> None:
 
 def test_lint_rejects_a_bad_ste_keep(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="ste_keep"):
-        lint_style.lint(_write(tmp_path, "ste_level = 2\nste_keep = 3"))
+        lint_style.lint(_write(tmp_path, "ste_level = 2\nste_vocab = [1]\nste_keep = 3"))
+
+
+@pytest.mark.req("HR-40")
+def test_level_two_without_a_vocabulary_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="ste_level 2 needs ste_vocab"):
+        lint_style.lint(_write(tmp_path, "ste_level = 2"))

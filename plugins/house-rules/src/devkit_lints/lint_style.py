@@ -108,6 +108,8 @@ def ste_settings(root: Path) -> tuple[int, tuple[int, ...]]:
         raise ValueError(f"[lints] ste_level must be 0, 1 or 2, got {level!r}")
     if not isinstance(vocab, list) or not all(isinstance(n, int) for n in vocab):
         raise ValueError("[lints] ste_vocab must be a list of vocabulary numbers")
+    if level == 2 and not vocab:
+        raise ValueError("[lints] ste_level 2 needs ste_vocab: with no vocabulary it adds no check")
     try:
         if vocab:
             ste_rules.parse_numbers(",".join(str(n) for n in vocab))

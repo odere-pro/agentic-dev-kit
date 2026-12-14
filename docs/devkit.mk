@@ -7,10 +7,13 @@ DEVKIT_PYTHON ?= uv run python
 RANGE ?= main..HEAD
 
 .PHONY: regcheck pii-scan privacy-check ste-check ste-commits ste-suggest ste-amend-check ste-amend verify-changed red-green \
-        slice-check
+        slice-check lint-drift
 
 regcheck: ## Regulation check: make regcheck REG=<document|all> APP=<app>
 	$(DEVKIT_PYTHON) -m devkit_regcheck --reg $(REG) --app $(APP)
+
+lint-drift: ## Docs cite symbols or hashed lines, not bare line numbers
+	$(DEVKIT_PYTHON) -m devkit_lints.lint_drift
 
 pii-scan: ## PII-shaped strings outside synthetic data (counts only)
 	$(DEVKIT_PYTHON) -m devkit_privacy.scan

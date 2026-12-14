@@ -17,6 +17,12 @@ This file lists the changes of each plugin release. The owner sets the tags.
 - The default changes from solo mode to team mode. The owner can still ask for solo mode with "solo", "alone" or "in this session".
 - This repo sets `mode = "team"` in `devkit.toml`.
 
+### house-rules 0.9.0: a small drift surface in the docs
+
+- New lint `lint_drift` (`make lint-drift`): DR-01 a line cite in words and DR-02 a `path:N` cite without `#hash`. A line number moves with each edit, so a doc cites a symbol. `[lints] drift_skip` names the dated records. `make check` of this repo runs it, and `docs/devkit.mk` has the target.
+- `rules/writing.md` has the new part "Facts": one home for each fact, and a symbol cite. The session rules stay under 10000 characters.
+- `lint_style` exits 2 when `ste_level = 2` has no `ste_vocab`. Before, level 2 with no vocabulary added no check and gave no message. The README tells how to fill `ste_keep` for domain words.
+
 ### house-rules 0.9.0: no reference to other repositories
 
 - The migration page `docs/migration.md` and the run-2 task log are removed. The design cards and the decision records name no source repository.
