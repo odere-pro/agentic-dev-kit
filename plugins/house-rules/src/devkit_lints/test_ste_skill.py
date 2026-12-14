@@ -58,10 +58,9 @@ def test_commit_rule_amends_only_staged_free_head_with_a_message_file() -> None:
     assert "--no-merges" in _text()
 
 
-def test_allowed_tools_permit_only_the_safe_amend_form() -> None:
+def test_allowed_tools_amend_only_through_the_python_module() -> None:
     tools = str(frontmatter(SKILL)["allowed-tools"])
-    assert "Bash(git commit --amend --only -F*)" in tools
-    assert "Bash(git commit --amend*)" not in tools
+    assert "git commit" not in tools
     assert "Bash(uv run python -m devkit_lints.ste_commit*)" in tools
     assert "Bash(uv run python -m devkit_lints.ste_check*)" in tools
 

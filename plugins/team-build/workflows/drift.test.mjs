@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   printCommand, parsePrint, diffPrints, externalCode, needsReplan, sourcesMoved,
-  isLargeReplan, planHeader, planEntry, writeCommand, printLines, sourcePaths,
+  isLargeReplan, planHeader, planEntry, writeCommand, printLines, sourcePaths, tasksRunner,
 } from './drift.mjs'
 
 const KINDS = { requirements: ['plan/TASKS.md', 'docs/product.md'], design: ['plan/PROFILE.md', 'docs/design.md'] }
@@ -19,6 +19,7 @@ const print = (over = {}) => ({
   ...over,
 })
 
+const RUNNER = tasksRunner(new URL('..', import.meta.url).pathname)
 const sh = (cwd, cmd) => execFileSync('sh', ['-c', cmd], { cwd, encoding: 'utf8' })
 const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=tester', '-c', 'commit.gpgsign=false', ...a], { cwd, encoding: 'utf8' })
 
@@ -91,14 +92,14 @@ test('TB-23 the print command finds a commit, an edit and a task file change in 
   const dir = await repo()
   const files = ['plan/TASKS.md', 'docs/none.md']
   const state = 'plan/.team-run/plan-state.txt'
-  const first = parsePrint(sh(dir, printCommand({ files, state, version: 1, save: true })))
+  const first = parsePrint(sh(dir, printCommand({ runner: RUNNER, files, state, version: 1, save: true })))
   assert.equal(first.saved, null)
   assert.equal(first.files['docs/none.md'], 'gone')
   await writeFile(join(dir, 'app.py'), 'x = 2\n')
   git(dir, 'commit', '-q', '-am', 'edit')
   await writeFile(join(dir, 'plan/TASKS.md'), '# Tasks\n- new\n')
   await writeFile(join(dir, "it's.py"), 'y = 1\n')
-  const second = parsePrint(sh(dir, printCommand({ files, state, base: first.head })))
+  const second = parsePrint(sh(dir, printCommand({ runner: RUNNER, files, state, base: first.head })))
   assert.equal(second.saved.version, 1)
   const ch = diffPrints(second.saved.print, second, { requirements: files, design: [] }, ['plan/.team-run/'])
   assert.deepEqual(ch.requirements, ['plan/TASKS.md'])
@@ -107,7 +108,7 @@ test('TB-23 the print command finds a commit, an edit and a task file change in 
 
 test('TB-23 the print command quotes a hostile path and runs nothing from it', async () => {
   const dir = await repo()
-  const out = sh(dir, printCommand({ files: ["a'; touch pwned; '"], state: '' }))
+  const out = sh(dir, printCommand({ runner: RUNNER, files: ["a'; touch pwned; '"], state: '' }))
   assert.match(out, /^FILE gone /m)
   assert.throws(() => execFileSync('test', ['-e', join(dir, 'pwned')]))
 })
@@ -160,10 +161,10 @@ test('TB-27 planEntry lists the why, the paths and the decisions', () => {
 test('TB-27 writeCommand appends lines and printLines round-trips a print', async () => {
   const dir = await repo()
   const p = print({ dirty: { 'src/a.py': 'h' } })
-  sh(dir, writeCommand('plan/.team-run/plan-state.txt', printLines(p, 4, 'after a replan'), false))
-  sh(dir, writeCommand('plan/PLAN-CHANGES.md', ['## Plan version 4', "it's ok"], true))
-  sh(dir, writeCommand('plan/PLAN-CHANGES.md', ['## Plan version 5'], true))
-  const back = parsePrint(sh(dir, printCommand({ files: [], state: 'plan/.team-run/plan-state.txt' })))
+  sh(dir, writeCommand(RUNNER, 'plan/.team-run/plan-state.txt', printLines(p, 4, 'after a replan'), false))
+  sh(dir, writeCommand(RUNNER, 'plan/PLAN-CHANGES.md', ['## Plan version 4', "it's ok"], true))
+  sh(dir, writeCommand(RUNNER, 'plan/PLAN-CHANGES.md', ['## Plan version 5'], true))
+  const back = parsePrint(sh(dir, printCommand({ runner: RUNNER, files: [], state: 'plan/.team-run/plan-state.txt' })))
   assert.equal(back.saved.version, 4)
   assert.equal(back.saved.pending, 'after a replan')
   assert.deepEqual(back.saved.print.dirty, p.dirty)

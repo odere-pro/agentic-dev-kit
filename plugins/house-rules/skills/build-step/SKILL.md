@@ -1,7 +1,7 @@
 ---
 name: build-step
 description: "Build one requirement the test-first way: find its ID in the spec, write a failing test marked with the ID, make the smallest change that passes, then run verify. Use when asked to implement, add or fix a feature that has a requirement ID, or to work on one requirement of a spec."
-allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
+allowed-tools: Read, Glob, Grep, Edit, Write, Bash(uv run python *), Bash(python3 *), Bash(PYTHONPATH=* python3 *), Bash(make *), Bash(git status*), Bash(git diff*), Skill
 ---
 
 # build-step
@@ -12,7 +12,7 @@ Build one requirement. Test first. Make the smallest change. Prove the result wi
 
 1. Find the requirement ID in the spec. Read its row and its "Done when" text. If no ID exists, stop and ask for one.
 2. Write one outcome test. Mark it `@pytest.mark.req("<ID>")`. The test runs the entry point and asserts what a caller observes.
-3. Run the test with the recorder: `uv run pytest -p devkit_lints.red_green <test>`. It must fail for the reason that the requirement names. Then run `make red-green REQ=<ID> STAGE=red`. It prints the `RED` line.
+3. Run the test with the recorder: `uv run python -m pytest -p devkit_lints.red_green <test>`. It must fail for the reason that the requirement names. Then run `make red-green REQ=<ID> STAGE=red`. It prints the `RED` line.
 4. Make the smallest change that passes the test. Touch no file that the requirement does not need.
 5. If the change adds a feature folder, write its `AGENTS.md` and `TODO.md` now, and add its row to the feature map. Put each open item of the spec in `TODO.md`.
 6. Run the test again with the recorder. It must pass. Then run `make red-green REQ=<ID>`. It prints the `RED` and `GREEN` lines. Exit 1 means that a test has no red then green pair. Fix the cause.

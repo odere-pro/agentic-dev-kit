@@ -1,7 +1,7 @@
 ---
 name: team-run
 description: "Works a task file such as TASKS.md until no task is open, and finds a change of the code or the tasks since the last run. Use this skill first, before you read the task file or start a task, when the user asks to deliver, build out, finish, continue or resume the tasks in a task file, or to run the role team or team mode. Solo mode is the default: one session, tasks in order, then the gate. Team mode and the role team run only on request, and this skill starts their workflows with the right arguments."
-allowed-tools: Read, Glob, Grep, Write, Edit, Bash
+allowed-tools: Read, Glob, Grep, Write, Edit, Bash(uv run python -m devkit_tasks*), Bash(PYTHONPATH=* python3 -m devkit_tasks*), Bash(make *), Bash(git status*), Bash(git diff*), Bash(git log*)
 ---
 
 # team-run
@@ -13,6 +13,8 @@ Bottom line: run the tasks alone, in order, then run the gate. Use the team only
 Code keeps the state of solo mode. Run each command as `uv run python -m devkit_tasks <command>`. Without `uv`, run `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_tasks <command>`. The default task file is `TASKS.md`. Add `--tasks <path>` for another file.
 
 The acceptance commands of a task are the code spans of its `acceptance commands` cell, with `;` between them. A part of the cell that is not one code span is prose, and it is not a command. Each command stops after 600 seconds. Add `--timeout <seconds>` to change this limit. A command that stops gets exit code 124.
+
+No shell runs a command. A command is one program with its arguments, and `&&` or `;` can join commands. A pipe, a redirect or `$(...)` makes `check` exit 2.
 
 1. Run `changed` to look for a change since the last check. It compares the commit, the dirty files and the task file with the saved print. `done` saves the print, so the edits of your own task are not a change.
 2. If it prints `state: no saved print`, run `changed --save` and go to step 3.
@@ -29,7 +31,7 @@ The acceptance commands of a task are the code spans of its `acceptance commands
 
 Team mode runs only on request. The owner must say "team mode" or ask for the agents.
 
-1. Run the workflow `workflows/deliver.js` with the Workflow tool.
+1. Run the workflow `workflows/deliver.js` with the Workflow tool. Pass `pluginRoot` with the value `${CLAUDE_PLUGIN_ROOT}`.
 2. The `orchestrator` hands each task card to the `designer`, the `worker` and the `collector`.
 3. Code decides pass or fail from exit codes. Prose never decides.
 
@@ -38,7 +40,7 @@ Team mode runs only on request. The owner must say "team mode" or ask for the ag
 The role team runs only on request. The owner must say "role team". Never start it for a plain "deliver" request.
 
 1. Ask the owner for the profile path. Copy `references/PROFILE.md` to the project plan folder if the project has no profile.
-2. Run the workflow `workflows/team-build.js` with the Workflow tool. Pass `tasks` (the task file) and `profile` (the profile path). Both are required.
+2. Run the workflow `workflows/team-build.js` with the Workflow tool. Pass `tasks` (the task file) and `profile` (the profile path). Both are required. Also pass `pluginRoot` with the value `${CLAUDE_PLUGIN_ROOT}`, so that each agent runs the task commands from this plugin.
 3. Pass `approvals` as `[{ "stop": "after the plan", "person": "<name>" }]` only when the owner names the person. Never invent a name.
 4. The run ends with "waiting for owner: <stop>" at each of its stops. Report that status and ask the owner. The stops are "after the plan", "before the close" and "after a replan".
 5. The run looks for a change at its start and before each build round. A change is an edit of the task file, a product or design source of the profile, or code that the team did not write. Then it pauses, the product manager (PM) and the engineering manager (EM) replan the affected tasks, and the plan version goes up. `PLAN-CHANGES.md` next to the task file holds one entry for each version. Each agent prompt names the version.

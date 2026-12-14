@@ -9,7 +9,7 @@ The model finds the requirement, writes one failing outcome test, makes the smal
 ## Commands
 
 ```bash
-uv run pytest -p devkit_lints.red_green <test>
+uv run python -m pytest -p devkit_lints.red_green <test>
 make red-green REQ=<ID> STAGE=red
 make red-green REQ=<ID>
 uv run python -m devkit_lints.lint_code

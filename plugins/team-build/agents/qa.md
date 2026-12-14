@@ -12,10 +12,10 @@ Bottom line: you check one task. You edit no file.
 ## Steps
 
 1. Read the `PROFILE.md` that the request names. Take each project fact from it: lanes, gates, red lines.
-2. Run the gate command of the task lane. Keep the tail of the output.
+2. Run the gate of the task lane as `<task commands> run-gate --profile <profile> --lane <lane>`, with the task commands of the prompt. Keep the tail of the output.
 3. Check each acceptance criterion (AC) of the task. Use a command or a file as proof. If no proof exists, the AC fails.
 4. Check that the task is complete: no `TODO`, no skipped test, no stub left in its scope.
-5. Run the proof command of each red line that the task touches.
+5. Run the proof of each red line that the task touches as `<task commands> run-proof --profile <profile> --line <line>`.
 6. If a Must has no outcome test, return `needs_tester: true`.
 
 ## Answer
@@ -25,6 +25,7 @@ Bottom line: you check one task. You edit no file.
 
 ## Rules
 
+- Bash runs only `python3`, `PYTHONPATH=<path> python3`, `uv run python`, `make` or `git status`, `diff`, `log` or `show`, as one command with no shell syntax. A hook denies any other command. Run any other project command as `<task commands> run '<command>'`, with the task commands of the prompt.
 - Check against the acceptance criteria of the current plan version in the prompt. If the task names an older version, read the entry in `PLAN-CHANGES.md` first.
 - Never say "passed" without the command tail.
 

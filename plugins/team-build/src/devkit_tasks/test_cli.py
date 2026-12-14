@@ -141,3 +141,18 @@ def test_a_root_in_a_subfolder_of_the_repo_maps_the_paths(tmp_path: Path, capsys
 def test_a_timeout_of_0_exits_2_and_names_the_value(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert _run(root, "check", "T1", "--timeout", "0") == 2
     assert "timeout 0.0" in capsys.readouterr().out
+
+
+@pytest.mark.req("SO-05")
+def test_check_refuses_a_card_with_a_pipe_and_runs_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    table = TASKS.replace("`make one`", "`make one \\| tee log`")
+    (tmp_path / "TASKS.md").write_text(table, encoding="utf-8")
+    calls: list[str] = []
+
+    def runner(command: str, cwd: Path, timeout: float) -> Ran:
+        calls.append(command)
+        return Ran(0)
+
+    assert cli.main(["check", "T1", "--root", str(tmp_path)], git=_git, shell=runner) == 2
+    assert calls == []
+    assert "T1: 'make one | tee log' holds a pipe or a redirect (|)" in capsys.readouterr().out

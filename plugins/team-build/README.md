@@ -35,6 +35,8 @@ The plugin holds 3 workflow files in `workflows/`.
 | `stop.mjs` | Holds the 3 owner stops. `team-build.js` holds the same code inline |
 | `drift.mjs` | Finds a change and decides a replan. `team-build.js` holds the same code inline |
 
+The agents of this plugin run no shell. A PreToolUse hook in `scripts/` lets them run only Python, `make` and git reads, so the workflows run each project command as `python3 -m devkit_tasks run '<command>'`.
+
 `plugin.json` lists `deliver.js` and `team-build.js` in its `workflows` key. Claude Code loads them by name. If your Claude Code version does not load plugin workflows, give the Workflow tool the script path, for example `plugins/team-build/workflows/team-build.js`. Helpers and tests use `.mjs` and do not load as workflows.
 
 ## Shared agents

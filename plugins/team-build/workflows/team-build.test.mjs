@@ -103,9 +103,9 @@ test('TB-17 a passed stop runs the profile log command', async () => {
     { tasks: 'T.md', profile: 'P.md', approvals },
     { orchestrator: (p) => (/Update/.test(p) ? DONE : PROFILE) },
   )
-  const logCall = r.calls.find(c => c.prompt.includes('make log'))
+  const logCall = r.calls.find(c => c.prompt.includes(" run-log --profile 'P.md'"))
   assert.ok(logCall)
-  assert.ok(logCall.prompt.includes('after the plan'))
+  assert.ok(logCall.prompt.includes("'owner approval: after the plan (owner)'"))
 })
 
 test('TB-17 an empty log command skips the log step', async () => {
@@ -226,7 +226,7 @@ test('TB-29 a named person passes the replan stop once and the log runs', async 
     { orchestrator: orch({ print: () => printText('2', '1') }), pm: { decisions: [{ item: 'T-1', action: 'cut', reason: 'gone' }], handover: false } },
   )
   assert.equal(r.result.status, 'finished')
-  assert.ok(r.calls.some(c => c.prompt.includes('make log') && c.prompt.includes('after a replan')))
+  assert.ok(r.calls.some(c => c.prompt.includes(' run-log ') && c.prompt.includes('after a replan')))
 })
 
 const PICK = { ...DONE, finished: false, open_count: 1, next: [TASK] }
@@ -495,4 +495,20 @@ test('TB-38 a budget preset also sets the replan limits', async () => {
   assert.equal(r.result.stats.budget, 400)
   assert.equal(r.result.stats.replans, 2)
   assert.match(r.result.status, /^waiting for owner:/)
+})
+
+const unquoted = cmd => cmd.replace(/'\\''/g, '').replace(/'[^']*'/g, '')
+test('TB-36 each command that the orchestrator runs is one devkit_tasks call with no shell syntax', async () => {
+  const approvals = [...PASSED, { stop: 'after a replan', person: 'owner' }]
+  const r = await runScript(
+    { tasks: 'plan/T.md', profile: 'P.md', resumed: true, approvals, pluginRoot: "/opt/it's/team-build/" },
+    { orchestrator: orch({ print: () => printText('2', '1') }), pm: { decisions: [{ item: 'T-1', action: 'cut', reason: 'gone' }], handover: false } },
+  )
+  const runs = r.calls.filter(c => c.prompt.startsWith('You are the orchestrator') && c.prompt.includes('Run this exact command once'))
+  const commands = runs.map(c => c.prompt.split('\n\n').pop())
+  assert.ok(commands.length >= 3)
+  for (const cmd of commands) {
+    assert.ok(cmd.startsWith("PYTHONPATH='/opt/it'\\''s/team-build/src' python3 -m devkit_tasks "), cmd)
+    assert.doesNotMatch(unquoted(cmd), /[|&;<>()$`\n]/, cmd)
+  }
 })
