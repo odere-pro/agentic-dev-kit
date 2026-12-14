@@ -11,11 +11,12 @@ Code writes and checks the front matter block. The model picks the description a
 ## Steps
 
 1. Before you add a block, run `devkit_context tags` in the form of the Commands part. It gives the kinds and the scopes that the project allows.
-2. For a new Markdown file, write the content first. Then run `devkit_context stamp <path> --description "<one sentence>." --tags <kind>,<scope>`. Put the kind first. A file in a feature folder also gets the name of that folder as a tag. Do not write the block by hand. Then run the lint `lint_frontmatter` to check the file.
-3. When you edit a document that has a block, change only the content below the block. The block lines never change: the two `---` lines, the description, the tags and the timestamp stay as they are, also when the content changes.
-4. When a generator wrote a file again, run `devkit_context restore <path>` after the generator. It copies the committed block back.
-5. To check the blocks, run the lint `lint_frontmatter`. Copy each finding line as the lint printed it. Fix the description or the tags of each finding, then run the lint again.
-6. Do not add a block to a `SKILL.md`, an agent file, a command file or the pull request template. Their front matter belongs to a different tool. The command `devkit_context stamp` refuses them with the code WR-03.
+2. For a new Markdown file, write the content first. Then run `devkit_context stamp <path> --description "<one sentence>." --tags <kind>,<scope>`. Put the kind first. A file in a feature folder also gets the name of that folder as a tag. Do not write the block by hand.
+3. After each `stamp`, run the lint `lint_frontmatter` at once, also when `stamp` printed `written`. Copy its last line into the answer. The file is not done before the lint prints 0 problems for it.
+4. When you edit a document that has a block, change only the content below the block. The block lines never change: the two `---` lines, the description, the tags and the timestamp stay as they are, also when the content changes.
+5. When a generator wrote a file again, run `devkit_context restore <path>` after the generator. It copies the committed block back.
+6. To check the blocks, run the lint `lint_frontmatter`. Copy each finding line as the lint printed it. Fix the description or the tags of each finding, then run the lint again.
+7. Do not add a block to a `SKILL.md`, an agent file, a command file or the pull request template. Their front matter belongs to a different tool. The command `devkit_context stamp` refuses them with the code WR-03.
 
 ## Commands
 
