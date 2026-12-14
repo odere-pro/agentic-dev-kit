@@ -10,7 +10,7 @@ Works a task file until no task is open.
 
 ## What it does
 
-Solo mode is the default: the model builds the tasks in order and runs the gate. The package `devkit_tasks` picks the next task, finds a change, runs the acceptance commands, counts the fix rounds, marks a task done and writes `BLOCKED.md`. Team mode and the role team run only on request. For them, a workflow script hands the tasks to the agents and reads pass or fail from exit codes.
+Team mode is the default: the delivery team works the tasks. Set `mode = "solo"` in the `[team]` table of `devkit.toml` to opt out. In solo mode the model builds the tasks in order and runs the gate. The package `devkit_tasks` picks the next task, finds a change, runs the acceptance commands, counts the fix rounds, marks a task done and writes `BLOCKED.md`. The role team runs on request or with `mode = "role"`. For the teams, a workflow script hands the tasks to the agents and reads pass or fail from exit codes.
 
 ## Commands
 

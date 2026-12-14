@@ -19,13 +19,13 @@ def _main(root: Path) -> int:
     return cli.main(["mode", "--root", str(root)], git=system_git, shell=system_run)
 
 
-def test_no_config_file_gives_solo(tmp_path: Path) -> None:
-    assert mode.read_mode(tmp_path)[0] == "solo"
+def test_no_config_file_gives_team(tmp_path: Path) -> None:
+    assert mode.read_mode(tmp_path)[0] == "team"
 
 
-def test_no_team_table_gives_solo(tmp_path: Path) -> None:
+def test_no_team_table_gives_team(tmp_path: Path) -> None:
     _write(tmp_path, "[project]\napps = []\n")
-    assert mode.read_mode(tmp_path)[0] == "solo"
+    assert mode.read_mode(tmp_path)[0] == "team"
 
 
 @pytest.mark.parametrize("value", ["solo", "team", "role"])
@@ -42,7 +42,7 @@ def test_the_command_prints_the_mode_and_its_source(tmp_path: Path, capsys: pyte
 
 def test_the_command_prints_the_default_without_a_setting(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert _main(tmp_path) == 0
-    assert capsys.readouterr().out.startswith("mode: solo (default")
+    assert capsys.readouterr().out.startswith("mode: team (default")
 
 
 @pytest.mark.parametrize(

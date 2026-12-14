@@ -17,11 +17,11 @@ A Claude Code marketplace with six plugins for work with AI coding agents and tw
 | `house-rules` | Standing rules at session start, and lints for code, tests and Markdown. A slice check, an evidence page, test intent and mutation. Skills: `ste`, `build-step`, `slice-plan`, `verify`. Agents: `reviewer`, `tester`. |
 | `gateway-guard` | Two hooks block a model call that skips the gateway: provider imports, HTTP clients and hosts off the allowlist. |
 | `eval-kit` | Runs an eval set against one model or one model chain. Writes counts, intervals and every miss. Skills: `dataset`, `eval-run`. |
-| `team-build` | Two teams and a solo default. Skill: `team-run` works a task file until no task is open. |
+| `team-build` | Two teams and a solo mode. Skill: `team-run` works a task file until no task is open. |
 
 ## Teams
 
-`team-build` holds 2 teams. Solo is the default. The team runs only when you ask for it.
+`team-build` holds 2 teams. A deliver request runs the delivery team by default. Set `mode = "solo"` in the `[team]` table of `devkit.toml` to opt out.
 
 | Team | Members | Script |
 |---|---|---|
@@ -89,7 +89,7 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[evidence]` | `page`, `verdict`, `red_green`, `intent` | `out/evidence.md`, ... | Output paths of the evidence page |
 | `[evidence]` | `acceptance` | `{app}/spec/acceptance.yaml` | The acceptance file that `test-intent` reads. `{app}` is the app folder |
 | `[mutation]` | `threshold`, `target`, `report`, `stage`, `stage_files` | `80`, `90`, ... | Mutation score that fails, and the score you aim for |
-| `[team]` | `mode` | `solo` | The default mode of `team-run` for a deliver request: `solo`, `team` (opt in to the delivery team) or `role` (opt in to the role team). The words of the owner override it |
+| `[team]` | `mode` | `team` | The default mode of `team-run` for a deliver request: `team` (the delivery team), `solo` (opt out of the team agents) or `role` (opt in to the role team). The words of the owner override it |
 
 An unknown key in `[regcheck]` gives an error. The kit reads `devkit.toml` only.
 

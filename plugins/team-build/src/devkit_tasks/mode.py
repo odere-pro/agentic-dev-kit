@@ -10,7 +10,7 @@ FILE = "devkit.toml"
 TABLE = "team"
 KEY = "mode"
 MODES = ("solo", "team", "role")
-DEFAULT = "solo"
+DEFAULT = "team"
 
 
 def _table(root: Path) -> dict[str, object] | None:

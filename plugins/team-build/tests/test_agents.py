@@ -52,11 +52,11 @@ def test_tb02_agent_states_card_and_json_limits(name: str) -> None:
     assert "30 lines" in text
 
 
-@pytest.mark.req("TB-07")
-def test_tb07_team_run_defaults_to_solo() -> None:
+@pytest.mark.req("TB-39")
+def test_tb39_team_run_defaults_to_team_mode() -> None:
     skill = ROOT / "skills/team-run/SKILL.md"
-    assert "solo" in str(front(skill)["description"]).lower()
-    assert "Team mode runs only on request" in skill.read_text(encoding="utf-8")
+    assert "the default is team mode" in str(front(skill)["description"]).lower()
+    assert "## Team mode (default)" in skill.read_text(encoding="utf-8")
 
 
 @pytest.mark.req("TB-08")

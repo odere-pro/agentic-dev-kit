@@ -1,22 +1,24 @@
 ---
 name: team-run
-description: "Works a task file such as TASKS.md until no task is open, and finds a change of the code or the tasks since the last run. Use this skill first, before you read the task file or start a task, when the user asks to deliver, build out, finish, continue or resume the tasks in a task file, or to run the role team or team mode. A plain deliver request runs with devkit in the default mode. The default is solo mode: one session, tasks in order, then the gate. The setting [team] mode in devkit.toml can opt in to team mode or the role team for each deliver request, and the words of the owner override the setting. This skill starts the team workflows with the right arguments."
+description: "Works a task file such as TASKS.md until no task is open, and finds a change of the code or the tasks since the last run. Use this skill first, before you read the task file or start a task, when the user asks to deliver, build out, finish, continue or resume the tasks in a task file, or to run the role team or team mode. A plain deliver request runs with devkit in the default mode. The default is team mode: the delivery team works the tasks. The setting [team] mode in devkit.toml can opt out to solo mode or opt in to the role team, and the words of the owner override the setting. This skill starts the team workflows with the right arguments."
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash(uv run python -m devkit_tasks*), Bash(PYTHONPATH=* python3 -m devkit_tasks*), Bash(make *), Bash(git status*), Bash(git diff*), Bash(git log*)
 ---
 
 # team-run
 
-Bottom line: a deliver request runs with devkit. Run the tasks alone, in order, then run the gate. Use a team only when the owner asks for it or `devkit.toml` opts in.
+Bottom line: a deliver request runs with devkit. The delivery team works the tasks, unless the owner or `devkit.toml` picks solo mode or the role team.
 
 ## Pick the mode
 
 Do this first for each deliver request.
 
-1. If the owner says "solo", "team mode" or "role team", or asks for the agents, use that mode.
-2. If not, run `uv run python -m devkit_tasks mode`. Without `uv`, run `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_tasks mode`. It prints `mode: solo`, `mode: team` or `mode: role`. Use that mode. The value comes from the key `mode` in the `[team]` table of `devkit.toml`. Without the key, the mode is `solo`.
-3. If the command exits 2, the setting is bad. Report the message to the owner and use solo mode.
+1. If the owner says "solo", "alone" or "in this session", use solo mode. If the owner says "team mode" or asks for the agents, use team mode. If the owner says "role team", use the role team.
+2. If not, run `uv run python -m devkit_tasks mode`. Without `uv`, run `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_tasks mode`. It prints `mode: solo`, `mode: team` or `mode: role`. Use that mode. The value comes from the key `mode` in the `[team]` table of `devkit.toml`. Without the key, the mode is `team`.
+3. If the command exits 2, the setting is bad. Report the message to the owner and use team mode.
 
-## Solo mode (default)
+## Solo mode
+
+Solo mode runs when the owner asks for it or when `devkit_tasks mode` prints `mode: solo`.
 
 Code keeps the state of solo mode. Run each command as `uv run python -m devkit_tasks <command>`. Without `uv`, run `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/src python3 -m devkit_tasks <command>`. The default task file is `TASKS.md`. Add `--tasks <path>` for another file.
 
@@ -35,9 +37,9 @@ No shell runs a command. A command is one program with its arguments, and `&&` o
 9. When `check` prints `round 2 of 2, block the task`, run `block <id> --reason "<why>"`. It writes the task to `BLOCKED.md` and `next` never returns it. On `PASS`, run `done <id>`. It marks the task done and refuses unless the last check passed. Go to step 1.
 10. Run the gate and report each exit code.
 
-## Team mode
+## Team mode (default)
 
-Team mode runs only on request or when `devkit_tasks mode` prints `mode: team`. To ask for it, the owner says "team mode" or asks for the agents.
+Team mode runs when `devkit_tasks mode` prints `mode: team`, or when the owner says "team mode" or asks for the agents.
 
 1. Run the workflow `workflows/deliver.js` with the Workflow tool. Pass `pluginRoot` with the value `${CLAUDE_PLUGIN_ROOT}`. When the project has no `devkit_context` on its Python path, also pass `contextRoot` with the folder of the plugin `house-rules`. Then each agent runs the context commands from that folder.
 2. The `orchestrator` hands each task card to the `designer`, the `worker` and the `collector`. The `designer` fills the `reads` list of the card from `devkit_context for`, and the `worker` reads that list first.

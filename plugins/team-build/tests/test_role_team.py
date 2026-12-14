@@ -115,8 +115,8 @@ def test_tb13_profile_template_has_no_case_word() -> None:
 @pytest.mark.req("TB-19")
 def test_tb19_team_run_has_three_modes() -> None:
     body = text("skills/team-run/SKILL.md")
-    assert "Solo mode (default)" in body
-    assert "Team mode runs only on request" in body
+    assert "## Solo mode" in body
+    assert "## Team mode (default)" in body
     assert "Role team" in body
     assert "deliver.js" in body
     assert "team-build.js" in body

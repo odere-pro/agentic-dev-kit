@@ -15,7 +15,7 @@ This repo is a public Claude Code marketplace. It ships six plugins for work wit
 - `house-rules` sets standing rules for work with AI and lints them. It also holds the slice check, the evidence page, test intent and mutation.
 - `gateway-guard` blocks a model call that skips the gateway.
 - `eval-kit` runs evals on one model or one model chain.
-- `team-build` holds the delivery team, the role team and the solo default.
+- `team-build` holds the delivery team, the role team and solo mode. The delivery team is the default.
 
 ## Hard rules
 

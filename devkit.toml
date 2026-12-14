@@ -18,8 +18,8 @@ lines = 300
 ids = 1
 
 [team]
-# Default mode of team-run for a deliver request: solo, team or role.
-mode = "solo"
+# Default mode of team-run for a deliver request: team (default), solo or role.
+mode = "team"
 
 [mutation]
 threshold = 80
