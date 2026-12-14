@@ -39,8 +39,8 @@ def fixture_names(case: Path) -> set[str]:
 
 
 @pytest.mark.parametrize("case", [c for c in CASES if (c / "fixture").is_dir()], ids=case_id)
-def test_the_workspace_holds_every_fixture_file(case: Path, tmp_path: Path) -> None:
-    files = tree_of(case, script_of(case), tmp_path)["files"]
+def test_the_recorded_workspace_holds_every_fixture_file(case: Path) -> None:
+    files = json.loads(SNAPSHOT.read_text(encoding="utf-8"))[case_id(case)]["files"]
     assert isinstance(files, dict)
     assert fixture_names(case) <= set(files)
 

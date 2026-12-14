@@ -1,3 +1,9 @@
+---
+description: "The guide to the mdr skill of reg-check, rendered from the rule registry."
+tags: [generated, reg-check, skills]
+timestamp: 2026-12-14T00:00:00Z
+---
+
 # mdr
 
 The MDR scope and device-software standards rules as one skill with a code checker.

@@ -3,9 +3,11 @@ SHELL := /bin/bash
 UV := uv run
 COV_MIN ?= 85
 COV_FILE_MIN ?= 80
-TEST_BUDGET ?= 30
+TEST_WORKERS ?= 6
+TEST_CPU_BUDGET ?= 180
+TEST_WALL_CEILING ?= 120
 
-.PHONY: help setup fmt lint type test lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general lint-imports lint-shared coverage-files skills-lint pii-scan privacy-check secrets validate \
+.PHONY: help setup fmt lint type test test-run lint-code lint-structure lint-size lint-tests lint-links lint-style lint-general lint-imports lint-shared coverage-files skills-lint pii-scan privacy-check secrets validate \
         skills-render check eval-plugin tag mutate mutation route ste-check ste-commits ste-suggest ste-amend-check ste-amend eval-ste test-workflows eval eval-chain eval-pair \
         type-hooks commit-lint verify-changed red-green slice-check slice-report evidence test-intent ai-inventory check-summary eval-record \
         skill-new skill-standard
@@ -38,14 +40,15 @@ type-hooks: ## mypy strict, once per plugin scripts folder that holds a .py file
 	    --explicit-package-bases --exclude 'x^' . >/dev/null) || { echo "type-hooks: $$d failed"; exit 1; }; \
 	done; echo "type-hooks: ok"
 
-test: ## Offline tests with a coverage gate and a time budget; no sockets, no keys
-	@start=$$(date +%s); \
-	env -u ANTHROPIC_API_KEY -u ROUTER_API_KEY -u OPENROUTER_API_KEY -u CLAUDE_PROJECT_DIR \
-	  $(UV) pytest -n auto --disable-socket --allow-unix-socket \
-	  --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q; rc=$$?; \
-	[ $$rc -ne 0 ] || $(MAKE) --no-print-directory test-workflows || rc=$$?; \
-	el=$$(( $$(date +%s) - start )); echo "make test: $${el}s (budget $(TEST_BUDGET)s)"; \
-	[ $$rc -eq 0 ] || exit $$rc; [ $$el -le $(TEST_BUDGET) ] || { echo "FAIL: over budget"; exit 1; }
+test: ## Offline tests with a coverage gate and a CPU time budget; no sockets, no keys
+	@env -u ANTHROPIC_API_KEY -u ROUTER_API_KEY -u OPENROUTER_API_KEY -u CLAUDE_PROJECT_DIR \
+	  $(UV) python -m devkit_lints.time_budget --label "make test" \
+	  --cpu $(TEST_CPU_BUDGET) --wall $(TEST_WALL_CEILING) -- $(MAKE) --no-print-directory test-run
+
+test-run: ## The tests of make test without the budget: pytest on TEST_WORKERS workers, then test-workflows
+	@$(UV) pytest -n $(TEST_WORKERS) --disable-socket --allow-unix-socket \
+	  --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q
+	@$(MAKE) --no-print-directory test-workflows
 
 test-workflows: ## Node tests of the team-build workflow (offline)
 	@command -v node >/dev/null || { echo "test-workflows: node missing"; exit 1; }

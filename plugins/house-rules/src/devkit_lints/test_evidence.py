@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -32,14 +33,21 @@ def write(root: Path, rel: str, text: str) -> None:
     target.write_text(text)
 
 
+@pytest.fixture(scope="session")
+def base_repo(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    root = tmp_path_factory.mktemp("evidence-base")
+    run_git(root, "init", "-q", "-b", "main")
+    write(root, "devkit.toml", "[slice]\nlines = 400\nids = 1\n")
+    write(root, ".gitignore", "out/\n")
+    write(root, "src/mod.py", f"VALUE = '{SECRET}'\n")
+    run_git(root, "add", "-A")
+    run_git(root, "commit", "-q", "-m", "base")
+    return root
+
+
 @pytest.fixture
-def repo(tmp_path: Path) -> Path:
-    run_git(tmp_path, "init", "-q", "-b", "main")
-    write(tmp_path, "devkit.toml", "[slice]\nlines = 400\nids = 1\n")
-    write(tmp_path, ".gitignore", "out/\n")
-    write(tmp_path, "src/mod.py", f"VALUE = '{SECRET}'\n")
-    run_git(tmp_path, "add", "-A")
-    run_git(tmp_path, "commit", "-q", "-m", "base")
+def repo(base_repo: Path, tmp_path: Path) -> Path:
+    shutil.copytree(base_repo, tmp_path, dirs_exist_ok=True)
     return tmp_path
 
 

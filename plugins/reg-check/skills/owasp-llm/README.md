@@ -1,3 +1,9 @@
+---
+description: "The guide to the owasp-llm skill of reg-check, rendered from the rule registry."
+tags: [generated, reg-check, skills]
+timestamp: 2026-12-14T00:00:00Z
+---
+
 # owasp-llm
 
 The OWASP Top 10 for LLM applications rules as one skill with a code checker.
