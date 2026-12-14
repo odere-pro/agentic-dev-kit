@@ -25,7 +25,7 @@ def _section(text: str, heading: str) -> str | None:
 
 
 def _names(grader: str, name: str) -> bool:
-    return bool(re.search(rf"skill.*(?<![\w-]){re.escape(name)}[\"')]", grader))
+    return bool(re.search(rf"skill.*(?<![\w-]){re.escape(name)}[\"')|]", grader))
 
 
 def case_gaps(plugin: Plugin, name: str) -> list[str]:

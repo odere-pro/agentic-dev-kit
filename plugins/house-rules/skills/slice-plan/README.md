@@ -27,6 +27,7 @@ uv run python -m devkit_lints.slice_check --base HEAD --report
 - `slice-plan-trigger`
 - `slice-plan-small-fix`
 - `slice-plan-large-feature`
+- `slice-plan-no-trigger`
 
 ## References and examples
 

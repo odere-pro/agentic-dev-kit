@@ -120,3 +120,16 @@ def test_a_test_that_joins_the_examples_folder_and_the_file_name_reads_the_examp
         'EXAMPLES = "plugins/p/skills/tool-run/examples"\nPAGE = "tool.md"\n', encoding="utf-8"
     )
     assert _gaps(made) == ["OK p:tool-run"]
+
+
+def test_a_shared_negative_case_that_forbids_the_skill_in_an_alternation_counts(made: Path) -> None:
+    shutil.rmtree(made / "plugins/p/evals/tool-run-no-trigger")
+    shared = made / "plugins/p/evals/all-no-trigger/graders"
+    shared.mkdir(parents=True)
+    (shared.parent / "prompt.md").write_text(
+        "---\nallowed_tools: [Read, Skill]\ntags: [no-trigger]\n---\n\nHi.\n", "utf-8"
+    )
+    match = '\'"skill"\\s*:\\s*"(?:p:)?(?:tool-run|other)"\''
+    grader = f"---\ntype: tool_used\ntool: Skill\ninput_match: {match}\nmin: 0\nmax: 0\n---\n"
+    (shared / "none.md").write_text(grader, encoding="utf-8")
+    assert _gaps(made) == ["OK p:tool-run"]

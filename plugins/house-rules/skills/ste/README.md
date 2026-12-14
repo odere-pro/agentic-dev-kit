@@ -42,6 +42,7 @@ uv run python -m devkit_lints.ste_commit --amend-check
 
 - [references/rules.md](references/rules.md) is the full standard.
 - [references/examples.md](references/examples.md) has before and after pairs for each profile.
+- The 8 vocabularies give the approved terms for each domain: [1](references/vocabulary-1-system-design-and-architecture.md), [2](references/vocabulary-2-frontend-and-ui.md), [3](references/vocabulary-3-backend-and-data.md), [4](references/vocabulary-4-delivery.md), [5](references/vocabulary-5-testing-and-quality.md), [6](references/vocabulary-6-infrastructure-and-operations.md), [7](references/vocabulary-7-security-and-privacy.md), [8](references/vocabulary-8-ai-and-agentic-development.md).
 - [examples/checker.md](examples/checker.md) shows the checker output on a file with faults.
 - [examples/suggest.md](examples/suggest.md) shows the profile and the vocabularies that the command suggests.
 - [examples/amend-check.md](examples/amend-check.md) shows the check before an amend.

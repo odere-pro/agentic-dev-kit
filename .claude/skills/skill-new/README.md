@@ -58,4 +58,4 @@ The cases are in `evals/` of this folder. They are not run by `make check`, beca
 
 - The command does not write the words of the skill. A weak description gives a weak skill.
 - The command never changes a file that exists. A gap in an old file stays a `FAIL` line until the model fixes the text.
-- `make check` does not run `skill_standard` yet, because most of the old skills have a gap. The open item is in the `TODO.md` of `devkit_lints`.
+- `make skills-lint`, and so `make check`, runs `skill_standard`. A skill with a gap stops the gate.

@@ -140,8 +140,9 @@ coverage-files: ## Each plugin module has COV_FILE_MIN coverage; reads the data 
 	$(UV) coverage json -q -o out/coverage.json
 	$(UV) python -m devkit_lints.coverage_files out/coverage.json --min $(COV_FILE_MIN)
 
-skills-lint: ## Skills, agents and eval cases are consistent; regulation skills match the registry
+skills-lint: ## Skills, agents and eval cases are consistent and at the skill standard; regulation skills match the registry
 	$(UV) python -m devkit_lints.skill_lint
+	$(UV) python -m devkit_lints.skill_standard
 	$(UV) python -m devkit_regcheck.skills
 
 pii-scan: ## PII-shaped strings outside synthetic data (counts only)

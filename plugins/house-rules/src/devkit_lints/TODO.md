@@ -6,7 +6,7 @@ timestamp: 2026-12-12T12:00:00Z
 
 # TODO: devkit_lints
 
-**Bottom line:** 7 open items. Remove an item when it is done.
+**Bottom line:** 6 open items. Remove an item when it is done.
 
 | Item | Why it is open | Who decides |
 |---|---|---|
@@ -16,4 +16,3 @@ timestamp: 2026-12-12T12:00:00Z
 | `commit_lint` body rules | No check of `- item` body lines, a body word limit, a lower-case subject or plan ids | owner |
 | `lint_tests` TL-04 and unittest asserts | TL-04 does not see `self.assert*` calls as asserts | owner |
 | `lint_code` for other languages | The lint reads Python only. For other languages the reviewer checks the diff | owner |
-| `skill_standard` in `make check` | Most of the old skills have a gap today. Add the check to the gate when each skill is at the standard | owner |
