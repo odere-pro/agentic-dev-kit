@@ -1,3 +1,9 @@
+---
+description: "Design card: a new hooks-only plugin blocks a model call outside the gateway at write time and in Bash."
+tags: [design, docs]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Design card: run 2, gateway-guard
 
 Bottom line: a new hooks-only plugin blocks a model call outside the gateway at write time and in Bash. Stream folder: `plugins/gateway-guard`. Tasks run in order.

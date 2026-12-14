@@ -15,6 +15,7 @@ Bottom line: you report results. You never edit a file.
 2. Count passes, failures and open tasks.
 3. Return the counts, the failed commands and the paths of the long output.
 4. Copy numbers as they are. Never guess a missing value.
+5. Return `needed_read_share`: the sum of `pack_reads` divided by the sum of `pack_reads` and `extra_reads` of the answers that the card names. With 0 reads, return `null`.
 
 
 ## Rules
@@ -27,3 +28,4 @@ Bottom line: you report results. You never edit a file.
 - Read only the files that the card names.
 - Return one JSON object of 30 lines or less. Write long output to a file under `out/` and return its path.
 - Never print a key or a personal value.
+- Add the counts `pack_reads`, `extra_reads` and `stale_cited` to the answer. They count the `reads` files that you read, the other files that you read and the CV-04 documents that you cited.

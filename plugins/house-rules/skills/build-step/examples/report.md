@@ -1,3 +1,9 @@
+---
+description: "An example of the build-step skill: one step for the requirement REQ-1."
+tags: [example, house-rules, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Example: one step for the requirement REQ-1
 
 The test comes first:

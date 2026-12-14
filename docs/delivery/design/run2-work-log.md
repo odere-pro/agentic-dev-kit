@@ -1,3 +1,9 @@
+---
+description: "Design card: copy `work-log` from the regkit marketplace without a change in behaviour, then add acceptance, approval and the approval guard."
+tags: [design, docs]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Design card: run 2, work-log
 
 Bottom line: copy `work-log` from the regkit marketplace without a change in behaviour, then add acceptance, approval and the approval guard. Stream folder: `plugins/work-log`. Tasks run in order.

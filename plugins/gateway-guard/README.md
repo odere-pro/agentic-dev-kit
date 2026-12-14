@@ -1,3 +1,9 @@
+---
+description: "The guide to the plugin gateway-guard: it blocks a model call that skips the gateway."
+tags: [readme, gateway-guard]
+timestamp: 2026-12-08T05:25:39Z
+---
+
 # gateway-guard
 
 Blocks a model call that skips the gateway, at write time and in Bash.

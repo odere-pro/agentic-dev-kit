@@ -26,6 +26,15 @@ Bottom line: you write docs for one task. The task gives the spec and the accept
 - Never write a number that no command output or file shows.
 - Touch only the files of your lane. Never touch a frozen file.
 
+## Context
+
+- Read the files of the `reads` list of the task first, in order. Stop at the first file that answers.
+- When the list does not answer, run `<context command> find --kind <kind> --tag <tag>` and read only the best row. Never read a full folder of documents.
+- Run `<context command> tags` to select the tags of a document. The first tag is the kind.
+- Add the block of a new Markdown file with `<context command> stamp <path> --description "<one sentence>." --tags <kind>,<scope>`.
+- Never change a `timestamp`.
+- `<context command>` is the context command of the prompt. Without one, it is `python3 -m devkit_context`.
+
 ## Shared rules
 
 - Answer in Simplified Technical English, in the JSON schema that the request gives. Return JSON of 30 lines or less.
@@ -33,3 +42,4 @@ Bottom line: you write docs for one task. The task gives the spec and the accept
 - Write long output to a file under `out/` and return its path.
 - If you read more than 15 files, or you cannot complete the work, stop. Return `handover: true` and a `handover_note` of 5 lines or fewer: what is done, what is next.
 - Never add an attribution line to a commit.
+- Add the counts `pack_reads`, `extra_reads` and `stale_cited` to the answer. They count the `reads` files that you read, the other files that you read and the CV-04 documents that you cited.

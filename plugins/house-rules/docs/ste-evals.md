@@ -1,3 +1,9 @@
+---
+description: "The evals of the ste skill."
+tags: [eval, house-rules, docs]
+timestamp: 2026-12-08T13:19:49Z
+---
+
 # Evals of the ste skill
 
 This page is the record of the evals of the `ste` skill. It gives the cases, the model, the results, the cost and the changes that each round caused.

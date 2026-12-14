@@ -1,3 +1,9 @@
+---
+description: "An example of the verify skill: the commands for a change."
+tags: [example, house-rules, skills]
+timestamp: 2026-12-13T22:21:48Z
+---
+
 # Example: the commands for a change
 
 Three files changed in a synthetic project: a README, a source file and its test. The project has no `[verify]` table, so the command uses the default lints of the plugin. The command prints the commands and runs none of them.

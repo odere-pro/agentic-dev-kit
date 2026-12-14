@@ -1,3 +1,9 @@
+---
+description: "The guide to the frontmatter skill of house-rules."
+tags: [readme, house-rules, skills]
+timestamp: 2026-12-14T09:31:20Z
+---
+
 # frontmatter
 
 Code writes and checks the front matter block. The model picks the description and the tags, and never changes a timestamp.

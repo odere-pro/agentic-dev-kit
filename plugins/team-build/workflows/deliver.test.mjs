@@ -82,3 +82,19 @@ test('TB-36 the task commands run devkit_tasks from the plugin folder, quoted fo
   assert.equal(tasksRunner("/opt/it's/team-build/"), "PYTHONPATH='/opt/it'\\''s/team-build/src' python3 -m devkit_tasks")
   assert.equal(tasksRunner(undefined), 'python3 -m devkit_tasks')
 })
+
+test('AT-03 the designer fills the reads list from the context pack of the task', async () => {
+  const { designAsk, contextRunner } = await import('./deliver.js')
+  const ask = designAsk({ id: 'T1', card: 'docs/delivery/design/T1.md', req: 'PAY-01' }, contextRunner("/opt/it's/house-rules"))
+  assert.ok(ask.includes(`"PYTHONPATH='/opt/it'\\''s/house-rules/src' python3 -m devkit_context for <paths of the task> --req 'PAY-01'"`), ask)
+  assert.match(ask, /## Reads/)
+  assert.equal(contextRunner(''), 'python3 -m devkit_context')
+})
+
+test('AT-05 the read counts add up and give the share of needed reads', async () => {
+  const { addReads, readShare, NO_READS } = await import('./deliver.js')
+  const total = [{ pack_reads: 3, extra_reads: 1, stale_cited: 1 }, null, { pack_reads: 'x', extra_reads: 3 }].reduce(addReads, NO_READS)
+  assert.deepEqual(total, { pack_reads: 3, extra_reads: 4, stale_cited: 1 })
+  assert.equal(readShare(total), 0.43)
+  assert.equal(readShare(NO_READS), null)
+})

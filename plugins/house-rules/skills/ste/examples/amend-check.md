@@ -1,3 +1,9 @@
+---
+description: "An example of the ste skill: the check before an amend."
+tags: [example, house-rules, skills]
+timestamp: 2026-12-13T22:21:48Z
+---
+
 # Example: the check before an amend
 
 A synthetic repository has one commit and no remote branch. The first command finds nothing that stops the amend.

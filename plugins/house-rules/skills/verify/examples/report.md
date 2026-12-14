@@ -1,3 +1,9 @@
+---
+description: "An example of the verify skill: a report with one failed check."
+tags: [example, house-rules, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Example: a report with one failed check
 
 ```text

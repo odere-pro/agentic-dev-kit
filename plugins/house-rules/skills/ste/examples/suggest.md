@@ -1,3 +1,9 @@
+---
+description: "An example of the ste skill: the profile and the vocabularies of a file."
+tags: [example, house-rules, skills]
+timestamp: 2026-12-13T22:21:48Z
+---
+
 # Example: the profile and the vocabularies of a file
 
 The file `tests/fixtures/ste/proposal.md` of this plugin is a design note. It repeats the nouns `endpoint`, `payload`, `pipeline`, `test`, `model` and `prompt` 3 times each. A test runs the same command and compares the output with this file.

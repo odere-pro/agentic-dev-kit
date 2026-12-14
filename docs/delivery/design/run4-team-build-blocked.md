@@ -1,3 +1,9 @@
+---
+description: "Design card: the role team moves a blocked task out of the task file and never builds it again."
+tags: [design, docs]
+timestamp: 2026-12-13T20:19:08Z
+---
+
 # Design card: run 4, team-build blocked tasks
 
 Bottom line: the role team moves a blocked task out of the task file and never builds it again. A lost agent result blocks the task. The run does not drop it. A reworded copy of a follow-up does not get to triage again, and each phase gets 2 reviews at most. Stream folder: `plugins/team-build`.

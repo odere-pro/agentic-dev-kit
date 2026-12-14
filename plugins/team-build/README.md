@@ -1,3 +1,9 @@
+---
+description: "The guide to the plugin team-build: two teams and a skill that runs solo by default."
+tags: [readme, team-build]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # team-build
 
 Bottom line: team-build gives 2 teams and a skill that runs solo by default. The delivery team has 4 agents. The role team has 6 agents.
@@ -38,6 +44,17 @@ The plugin holds 3 workflow files in `workflows/`.
 The agents of this plugin run no shell. A PreToolUse hook in `scripts/` lets them run only Python, `make` and git reads, so the workflows run each project command as `python3 -m devkit_tasks run '<command>'`.
 
 `plugin.json` lists `deliver.js` and `team-build.js` in its `workflows` key. Claude Code loads them by name. If your Claude Code version does not load plugin workflows, give the Workflow tool the script path, for example `plugins/team-build/workflows/team-build.js`. Helpers and tests use `.mjs` and do not load as workflows.
+
+## Context
+
+The agents use the content tools of the plugin `house-rules` (`python3 -m devkit_context`).
+
+- The writer of a task card fills its `reads` list from `devkit_context for`, with the paths of the task and its requirement ID. In team mode the `designer` writes the card. In the role team the `engineering-manager` writes the spec.
+- Each builder reads the `reads` list first. It runs `find` for more, and never reads a full folder of documents.
+- Each answer gives `pack_reads`, `extra_reads` and `stale_cited`. The run gives `needed_read_share`: `pack_reads` divided by all reads.
+- `qa` runs `validate` on each changed document and `check` on the tree.
+- The `designer`, the `engineering-manager` and the `product-manager` can run only the read commands `find`, `for`, `validate`, `tags` and `check`. The hook in `scripts/` denies each other command.
+- Pass `contextRoot` with the folder of `house-rules` when the project has no `devkit_context` on its Python path.
 
 ## Shared agents
 

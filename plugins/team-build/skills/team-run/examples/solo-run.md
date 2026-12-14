@@ -1,3 +1,9 @@
+---
+description: "An example of the team-run skill: solo mode on a task file."
+tags: [example, team-build, skills]
+timestamp: 2026-12-13T22:21:48Z
+---
+
 # Example: solo mode on a task file
 
 Solo mode calls the commands of the package `devkit_tasks`. The task file has 2 open tasks.

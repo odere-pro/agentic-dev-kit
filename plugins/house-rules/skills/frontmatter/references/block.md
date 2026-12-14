@@ -1,3 +1,9 @@
+---
+description: "A reference of the frontmatter skill: the block, the tags and the finding codes."
+tags: [reference, house-rules, skills]
+timestamp: 2026-12-14T09:31:20Z
+---
+
 # The block, the tags and the finding codes
 
 ## The block

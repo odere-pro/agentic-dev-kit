@@ -1,3 +1,9 @@
+---
+description: "An example of the compliance-review skill: the review report on the demo app."
+tags: [example, reg-check, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Example: the review report on the demo app
 
 The command runs on the synthetic app in the folder `tests/fixtures/demo` of this plugin. A test runs the same command and compares the output with this file.

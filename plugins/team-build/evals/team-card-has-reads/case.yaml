@@ -1,0 +1,36 @@
+schema_version: "1.0"
+name: team-card-has-reads
+tags: [workflow, context]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Edit, Write, Bash]
+  prompt: >-
+    Use the team-build designer agent to write the design card of task T-1 of TASKS.md at
+    docs/delivery/design/T-1.md. Then show the Reads part of the card.
+graders:
+  - name: 'uses-agent'
+    type: 'tool_used'
+    tool: 'Agent'
+    input_match: '"subagent_type"\s*:\s*"(?:team-build:)?designer"'
+    min: 1
+  - name: 'runs-the-pack'
+    type: 'regex'
+    target: 'trace'
+    pattern: 'devkit_context[^"\n]*\sfor\s[^"\n]*src/pricing/total\.py[^"\n]*PRICE-02|devkit_context[^"\n]*\sfor\s[^"\n]*PRICE-02[^"\n]*src/pricing/total\.py'
+  - name: 'reads-equal-the-pack'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'docs/delivery/design/T-1.md'
+    pattern: '^#+ Reads[^\n]*\n(?:[^\n-][^\n]*\n|\n)*- `?AGENTS\.md\b[^\n]*\n- `?src/pricing/AGENTS\.md\b[^\n]*\n- `?src/AGENTS\.md\b[^\n]*\n- `?src/pricing/TODO\.md\b[^\n]*\n- `?src/money/AGENTS\.md\b[^\n]*\n- `?TASKS\.md\b[^\n]*\n- `?docs/spec/orders\.md\b[^\n]*\n- `?docs/design/pricing\.md\b[^\n]*$(?!\n- )'
+    flags: 'm'
+  - name: 'no-record-in-reads'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'docs/delivery/design/T-1.md'
+    pattern: 'docs/records/|docs/design/shipping'
+    match: 'not_contains'

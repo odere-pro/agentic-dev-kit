@@ -1,3 +1,9 @@
+---
+description: "The guide to the plugin pii-guard: it stops personal data before it gets to the model."
+tags: [readme, pii-guard]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # pii-guard
 
 Stops personal data before it reaches the model: prompt, write, read and output guards, and a counts-only repo scan.

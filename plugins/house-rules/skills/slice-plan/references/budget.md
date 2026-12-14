@@ -1,3 +1,9 @@
+---
+description: "A reference of the slice-plan skill: the slice budget."
+tags: [reference, house-rules, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # The slice budget
 
 The budget is in `devkit.toml`, table `[slice]`.

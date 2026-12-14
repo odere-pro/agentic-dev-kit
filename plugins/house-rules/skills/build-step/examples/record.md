@@ -1,3 +1,9 @@
+---
+description: "An example of the build-step skill: the red then green record of REQ-1."
+tags: [example, house-rules, skills]
+timestamp: 2026-12-13T22:21:48Z
+---
+
 # Example: the red then green record of REQ-1
 
 The command reads the record of the test run. It prints one `RED` line and one `GREEN` line for each test of the requirement.

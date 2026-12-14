@@ -1,3 +1,9 @@
+---
+description: "Design card: house-rules gets the 6 harness tools, the `slice-plan` skill and the general subtly-wrong rule."
+tags: [design, docs]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Design card: run 2, house-rules
 
 Bottom line: house-rules gets the 6 harness tools, the `slice-plan` skill and the general subtly-wrong rule. Stream folder: `plugins/house-rules`. Tasks run in order.

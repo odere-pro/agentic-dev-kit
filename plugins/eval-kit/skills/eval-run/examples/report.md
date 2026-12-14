@@ -1,3 +1,9 @@
+---
+description: "An example of the eval-run skill: the report of one chain run."
+tags: [example, eval-kit, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Example: the report of one chain run
 
 The numbers below are a sample. They do not come from a real run.

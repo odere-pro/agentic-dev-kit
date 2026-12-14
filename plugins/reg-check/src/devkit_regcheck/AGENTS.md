@@ -28,6 +28,7 @@ Code finds what code can find. A person or Claude answers the rest from the cite
 | `router.py`, `router.md.tmpl` | `route` prints `evidence not found: <field> <file:line>` for each bad citation. One decision table from profile fields to a mark for each document: `applies`, `limited`, `not now`, `if scope changes`. It never removes a declared document |
 | `drift.py` | RC-15: marks a review answer STALE when its cited `path:line` or `path:line#hash` is gone or changed |
 | `chains.py` | Model chains under `roles.<role>.chains` in the models file |
+| `models_file.py` | `load_models` reads the models file into frozen data: providers, routes, models, roles and chains. A bad value raises `ModelsError` with its path |
 | `loader.py` | Runs the models loader of the target in a child process, so this interpreter never imports target code |
 | `ai_inventory.py` | Renders the `[regcheck] ai_inventory` page from code. Exit 1 on an owner gap, an unknown model or role, or a provider import outside `gateway_factory` |
 | `skills.py`, `skill.md.tmpl` | Renders the regulation skills and `reg-router` from the registry, so the skill tables and the code do not drift |

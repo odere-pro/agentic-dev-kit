@@ -1,3 +1,9 @@
+---
+description: "Design card: eval-kit runs an eval on one model or one model pair."
+tags: [design, docs]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Design card: kits (eval-kit and team-build)
 
 Bottom line: eval-kit runs an eval on one model or one model pair. team-build ships the 4-role delivery team, its workflow and a solo default. Stream folders: `plugins/eval-kit`, `plugins/team-build`. Tasks run in order.

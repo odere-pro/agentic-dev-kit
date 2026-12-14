@@ -1,3 +1,9 @@
+---
+description: "A reference of the mdr skill: MDR scope and device-software standards: rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # MDR scope and device-software standards: rules
 
 **Law:** EU Medical Device Regulation 2017/745 (Rule 11, Art 87 vigilance), IEC 62304, ISO 14971, IEC 62366-1.

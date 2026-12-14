@@ -1,3 +1,9 @@
+---
+description: "A reference of the iec-62304 skill: IEC 62304 software life cycle: rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T05:25:39Z
+---
+
 # IEC 62304 software life cycle: rules
 
 **Law or standard:** IEC 62304 medical device software, software life-cycle processes. The rows paraphrase the standard.

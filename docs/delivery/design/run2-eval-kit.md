@@ -1,3 +1,9 @@
+---
+description: "Design card: an eval runs on one model or one chain of any length, and each row names the model that answered."
+tags: [design, docs]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Design card: run 2, eval-kit
 
 Bottom line: an eval runs on one model or one chain of any length, and each row names the model that answered. Stream folder: `plugins/eval-kit`. Tasks run in order.

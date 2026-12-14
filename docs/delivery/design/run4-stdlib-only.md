@@ -1,3 +1,9 @@
+---
+description: "Design card: all plugin code uses the Python standard library only, and each plugin module has a test."
+tags: [design, docs]
+timestamp: 2026-12-13T19:50:23Z
+---
+
 # Design card: standard library only, and each module tested
 
 Bottom line: all plugin code uses the Python standard library only, and each plugin module has a test. A lint and a coverage gate enforce this. [ADR 0003](../../adr/0003-standard-library-only-plugin-code.md) gives the reason.

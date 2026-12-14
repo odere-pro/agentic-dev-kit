@@ -1,3 +1,9 @@
+---
+description: "A reference of the ste skill: vocabulary 4: Delivery."
+tags: [reference, house-rules, skills]
+timestamp: 2026-12-08T05:25:39Z
+---
+
 <!-- lint-style: off imported standard with counter-examples -->
 
 # Vocabulary 4: Delivery

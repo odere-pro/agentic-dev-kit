@@ -1,3 +1,9 @@
+---
+description: "The guide to the slice-plan skill of house-rules."
+tags: [readme, house-rules, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # slice-plan
 
 Splits one requirement or one feature into small slices before any code.

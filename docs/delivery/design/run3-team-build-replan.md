@@ -1,3 +1,9 @@
+---
+description: "Design card: the role team finds a change of the code or the requirements."
+tags: [design, docs]
+timestamp: 2026-12-12T00:56:50Z
+---
+
 # Design card: run 3, team-build replan
 
 Bottom line: the role team finds a change of the code or the requirements. Then it pauses, replans the affected tasks and tells each agent the new plan version. Stream folder: `plugins/team-build`.

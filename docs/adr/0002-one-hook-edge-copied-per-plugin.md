@@ -1,3 +1,9 @@
+---
+description: "Decision record: One hook edge, copied byte for byte into each plugin."
+tags: [adr, docs]
+timestamp: 2026-12-12T01:04:33Z
+---
+
 # ADR 0002: One hook edge, copied byte for byte into each plugin
 
 **Status:** accepted, 2026-12-12.

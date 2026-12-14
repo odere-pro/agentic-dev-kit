@@ -1,3 +1,9 @@
+---
+description: "A reference of the osl skill: Swedish secrecy law (OSL): rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T05:25:39Z
+---
+
 # Swedish secrecy law (OSL): rules
 
 **Law or standard:** Offentlighets- och sekretesslagen (2009:400), health-care secrecy.

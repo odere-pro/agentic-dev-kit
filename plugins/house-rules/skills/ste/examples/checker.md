@@ -1,3 +1,9 @@
+---
+description: "An example of the ste skill: the checker on a file with faults."
+tags: [example, house-rules, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Example: the checker on a file with faults
 
 The file `tests/fixtures/ste/faults.md` of this plugin has one fault of each type. A test runs the same command and compares the output with this file.

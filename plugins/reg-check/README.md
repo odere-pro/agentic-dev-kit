@@ -1,3 +1,9 @@
+---
+description: "The guide to the plugin reg-check: it checks code against the declared regulations."
+tags: [readme, reg-check]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # reg-check
 
 One skill per regulation document, 12 in all, with a code checker. The checker reports PASS, FAIL, WARN or REVIEW per rule, with file and line. It never claims compliance.

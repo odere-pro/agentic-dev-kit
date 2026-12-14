@@ -1,3 +1,9 @@
+---
+description: "The evals of the comment rule and the folder rule."
+tags: [eval, house-rules, docs]
+timestamp: 2026-12-12T02:25:05Z
+---
+
 # Evals of the comment and folder rules
 
 This page is the record of the evals of the comment rule and the feature-folder rule. It gives the cases, the results, the cost and the changes that each round caused.

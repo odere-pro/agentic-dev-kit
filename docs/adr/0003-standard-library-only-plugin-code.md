@@ -1,3 +1,9 @@
+---
+description: "Decision record: Plugin code uses the standard library only, and each module has a test."
+tags: [adr, docs]
+timestamp: 2026-12-13T19:50:23Z
+---
+
 # ADR 0003: Plugin code uses the standard library only, and each module has a test
 
 **Status:** accepted, 2026-12-13. It replaces the dependency part of [ADR 0001](0001-plugins-with-one-python-package.md).

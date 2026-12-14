@@ -13,6 +13,7 @@ PLUGINS = Path(__file__).resolve().parents[3]
 SNAPSHOT = Path(__file__).with_name("eval_scaffold_trees.json")
 SOURCES = ("fixture", "fixture/base", "fixture/change", "../../tests/fixtures/demo")
 SKIP = {".git", "__pycache__"}
+PACKAGE_PREFIX = "devkit_"
 TIMEOUT_S = 60
 
 
@@ -63,10 +64,18 @@ def _entry(case: Path, rel: str, path: Path) -> str:
     return ("fixture" if copied else digest(data)) + mode
 
 
+def package_copy(work: Path, path: Path) -> str | None:
+    if path.parent != work or path.is_symlink() or not path.name.startswith(PACKAGE_PREFIX):
+        return None
+    return f"copy:{path.name}" if any(p.is_dir() for p in PLUGINS.glob(f"*/src/{path.name}")) else None
+
+
 def files_of(case: Path, work: Path) -> dict[str, str]:
     out: dict[str, str] = {}
     for top, dirs, names in os.walk(work):
-        dirs[:] = [d for d in dirs if d not in SKIP]
+        copies = {d: package_copy(work, Path(top) / d) for d in dirs}
+        out.update({(Path(top) / d).relative_to(work).as_posix(): c for d, c in copies.items() if c})
+        dirs[:] = [d for d in dirs if d not in SKIP and not copies[d]]
         for name in [*names, *(d for d in dirs if (Path(top) / d).is_symlink())]:
             path = Path(top) / name
             rel = path.relative_to(work).as_posix()

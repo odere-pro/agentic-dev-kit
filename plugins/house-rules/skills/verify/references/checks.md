@@ -1,3 +1,9 @@
+---
+description: "A reference of the verify skill: checks of this kit for each kind of change."
+tags: [reference, house-rules, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Checks of this kit for each kind of change
 
 These are the defaults of `devkit_lints.verify`. Each default is a lint of this plugin. The command runs it with the plugin source on the Python path, so a project needs no Makefile and no install.

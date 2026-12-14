@@ -1,3 +1,9 @@
+---
+description: "Design card: fix the 4 held items, check every model of a chain, and add the AI inventory."
+tags: [design, docs]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Design card: run 2, reg-check
 
 Bottom line: fix the 4 held items, check every model of a chain, and add the AI inventory. Stream folder: `plugins/reg-check`. Tasks run in order.

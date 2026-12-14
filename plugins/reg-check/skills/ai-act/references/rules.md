@@ -1,3 +1,9 @@
+---
+description: "A reference of the ai-act skill: EU AI Act: rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # EU AI Act: rules
 
 **Law:** Regulation (EU) 2024/1689, dates as amended by the Digital Omnibus (Reg. 2026/1744).

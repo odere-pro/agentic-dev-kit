@@ -1,3 +1,9 @@
+---
+description: "Design card: team-build adds the 6-agent role team beside the delivery team."
+tags: [design, docs]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Design card: run 2, team-build
 
 Bottom line: team-build adds the 6-agent role team beside the delivery team. Each role agent reads the project profile first and holds no project word. Stream folder: `plugins/team-build`. Tasks run in order.

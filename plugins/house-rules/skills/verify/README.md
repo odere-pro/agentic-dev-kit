@@ -1,3 +1,9 @@
+---
+description: "The guide to the verify skill of house-rules."
+tags: [readme, house-rules, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # verify
 
 Proves work before a report says that it is done.

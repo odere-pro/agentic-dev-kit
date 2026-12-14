@@ -1,3 +1,9 @@
+---
+description: "Decision record: Each plugin runs alone, with byte-equal copies of the shared packages."
+tags: [adr, docs]
+timestamp: 2026-12-13T22:21:48Z
+---
+
 # ADR 0004: Each plugin runs alone, with byte-equal copies of the shared packages
 
 **Status:** accepted, 2026-12-13. It extends [ADR 0002](0002-one-hook-edge-copied-per-plugin.md) and [ADR 0003](0003-standard-library-only-plugin-code.md).

@@ -1,3 +1,9 @@
+---
+description: "A reference of the context skill: the layers, the pack and the codes."
+tags: [reference, house-rules, skills]
+timestamp: 2026-12-14T10:23:29Z
+---
+
 # The layers, the pack and the codes
 
 L0 is the root `AGENTS.md`. L1 is the rule text of the plugins. L2 is the `AGENTS.md` of each folder from the changed file up to the root, and a `TODO.md` with open items. L3 is a spec or a design with the feature as a tag, or a document that a folder doc links. L4 is a skill.

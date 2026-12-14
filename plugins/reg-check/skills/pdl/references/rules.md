@@ -1,3 +1,9 @@
+---
+description: "A reference of the pdl skill: Swedish patient data rules: rules."
+tags: [reference, reg-check, skills]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # Swedish patient data rules: rules
 
 **Law:** Patientdatalagen (2008:355), HSLF-FS 2016:40, Offentlighets- och sekretesslagen (2009:400).

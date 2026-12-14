@@ -1,3 +1,9 @@
+---
+description: "A reference of the check-privacy skill: PII kinds and allowed places."
+tags: [reference, pii-guard, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # PII kinds and allowed places
 
 The key `kinds` in `devkit.toml`, table `[privacy]`, selects the kinds.

@@ -1,3 +1,9 @@
+---
+description: "The map from each part of the older marketplace and of the project .claude folder to its new place."
+tags: [runbook, docs]
+timestamp: 2026-12-08T05:25:40Z
+---
+
 # Migration
 
 Bottom line: every part of the older marketplace and of the project `.claude` folder has one row. Each row names the new plugin and name, or says why it stays. Every row has a home. Run 2 gave each former phase H row its new plugin.
@@ -119,6 +125,16 @@ Phase H was the harness build. It added the gateway guard, the slice check, the 
 | project `.claude` | make target | `time-mark` | stays in the project | It names apps, data or the clock of that project |
 | project `.claude` | make target | `check` | this Makefile `check` | Same use |
 | project `.claude` | make target | `export` | stays in the project | It names apps, data or the clock of that project |
+
+## Adopt scoped context
+
+A project turns on each part of the scoped context with a table in `devkit.toml`. Without the tables, the checks give the same result as before.
+
+1. Add `[frontmatter]` with the `scopes` of the project. Add a block to each Markdown file with `python3 -m devkit_context stamp <path> --description "<one sentence>." --tags <kind>,<scope>`. `tags` lists the kinds and the tags in use.
+2. Add `file_table = true` to `[structure]`, and a row for each code file to the file table of each folder `AGENTS.md`.
+3. Add `[context]`, and a part "Context layers" with the rows L0 to L4 to the root `AGENTS.md`.
+4. Run `python3 -m devkit_context check`. It exits 0 when each part is good.
+5. For the team-build workflows, pass `contextRoot` with the folder of `house-rules` when the project has no `devkit_context` on its Python path.
 
 ## Run without install
 

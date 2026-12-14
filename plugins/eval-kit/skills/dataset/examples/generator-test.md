@@ -1,3 +1,9 @@
+---
+description: "An example of the dataset skill: the first test of a generator."
+tags: [example, eval-kit, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # Example: the first test of a generator
 
 Write this test before the generator. It fails until the generator takes a seed and uses no clock.

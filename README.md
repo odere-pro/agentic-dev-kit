@@ -1,3 +1,9 @@
+---
+description: "The marketplace of six plugins and two agent teams for work with AI coding agents."
+tags: [readme, root]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # agentic-dev-kit
 
 A Claude Code marketplace with six plugins for work with AI coding agents and two agent teams. Add the marketplace, then install the plugins you need.

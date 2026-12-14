@@ -1,3 +1,9 @@
+---
+description: "The guide to the plugin house-rules: standing rules, lints and checks for work with AI."
+tags: [readme, house-rules]
+timestamp: 2026-12-08T00:26:40Z
+---
+
 # house-rules
 
 Standing rules for work with AI: code before model, outcome tests, determinism, Simplified Technical English. Skills ste, build-step, slice-plan and verify. Lints, a slice check, an evidence page, test intent and mutation enforce the mechanical part.

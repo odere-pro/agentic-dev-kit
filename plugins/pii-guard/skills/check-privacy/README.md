@@ -1,3 +1,9 @@
+---
+description: "The guide to the check-privacy skill of pii-guard."
+tags: [readme, pii-guard, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # check-privacy
 
 Runs the privacy checks and reports counts and places, never values.

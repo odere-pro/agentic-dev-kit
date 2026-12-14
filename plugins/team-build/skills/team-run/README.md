@@ -1,3 +1,9 @@
+---
+description: "The guide to the team-run skill of team-build."
+tags: [readme, team-build, skills]
+timestamp: 2026-12-13T20:57:59Z
+---
+
 # team-run
 
 Works a task file until no task is open.

@@ -1,3 +1,9 @@
+---
+description: "A reference of the feature-folder skill: the contract of one feature folder."
+tags: [reference, house-rules, skills]
+timestamp: 2026-12-14T10:26:24Z
+---
+
 # The contract of one feature folder
 
 A feature folder holds an AGENTS.md, a TODO.md, the marker file of `[structure] marker`, its code files and a `tests` folder. The How part of the AGENTS.md has a table with the head `| File | What it holds |`. The table has one row for each code file.
