@@ -10,6 +10,13 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### team-build 0.7.0: a default mode for deliver requests
+
+- team-build: a deliver request runs with devkit. The skill `team-run` picks the mode first. The words of the owner win. If the owner names no mode, the new command `python -m devkit_tasks mode` gives the default from the key `mode` of the `[team]` table in `devkit.toml`.
+- The values are `team`, `solo` and `role`. `team` is the default when the key is not there, so a deliver request runs the delivery team. `solo` opts out of the team agents, and `role` opts in to the role team. A bad value or an unknown key exits 2.
+- The default changes from solo mode to team mode. The owner can still ask for solo mode with "solo", "alone" or "in this session".
+- This repo sets `mode = "team"` in `devkit.toml`.
+
 ### house-rules 0.9.0: no reference to other repositories
 
 - The migration page `docs/migration.md` and the run-2 task log are removed. The design cards and the decision records name no source repository.

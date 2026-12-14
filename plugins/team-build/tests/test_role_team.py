@@ -115,8 +115,8 @@ def test_tb13_profile_template_has_no_case_word() -> None:
 @pytest.mark.req("TB-19")
 def test_tb19_team_run_has_three_modes() -> None:
     body = text("skills/team-run/SKILL.md")
-    assert "Solo mode (default)" in body
-    assert "Team mode runs only on request" in body
+    assert "## Solo mode" in body
+    assert "## Team mode (default)" in body
     assert "Role team" in body
     assert "deliver.js" in body
     assert "team-build.js" in body
@@ -126,7 +126,7 @@ def test_tb19_team_run_has_three_modes() -> None:
 @pytest.mark.req("TB-20")
 def test_tb20_manifest_version_and_workflows() -> None:
     manifest = json.loads(text(".claude-plugin/plugin.json"))
-    assert manifest["version"] == "0.6.0"
+    assert manifest["version"] == "0.7.0"
     assert manifest["workflows"] == ["./workflows/deliver.js", "./workflows/team-build.js"]
 
 

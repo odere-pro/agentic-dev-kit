@@ -1,7 +1,7 @@
 {
   "name": "team-build",
-  "version": "0.6.0",
-  "description": "Two teams, a solo default and a run skill: a delivery team of four agents and a role team of six agents that work a task file until no task is open.",
+  "version": "0.7.0",
+  "description": "Two teams, a solo mode and a run skill: a delivery team of four agents and a role team of six agents that work a task file until no task is open.",
   "license": "MIT",
   "keywords": [
     "team",
