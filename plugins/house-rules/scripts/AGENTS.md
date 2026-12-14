@@ -6,7 +6,7 @@ timestamp: 2026-12-12T12:00:00Z
 
 # scripts
 
-**Bottom line:** Three hooks: the session gets the house rules, an edit gets a ruff fix, and Stop gets one ruff check.
+**Bottom line:** Four hooks. The session gets the house rules. An edit cannot change a front matter timestamp. An edit gets a ruff fix. Stop gets one ruff check.
 
 ## Why
 
@@ -17,6 +17,7 @@ Claude Code runs these hooks with the plugin folder as the only import path. So 
 | File | What it holds |
 |---|---|
 | `session_rules.py` | SessionStart. Prints `rules/*.md` in name order as `additionalContext`, because a plugin cannot ship `.claude/rules`. Fails above the 10,000 character limit of hook context |
+| `keep_timestamp.py` | PreToolUse on Write, Edit and MultiEdit. Denies a change to the `timestamp` line of the front matter of a Markdown file on disk, because the timestamp is the time of creation. A new file, a file without a block and an exempt file pass. The exempt list is `[frontmatter] exempt`, or the default list. It reads only the tool input, the file and `devkit.toml`, and runs no program. Fails open |
 | `post_edit_fix.py` | PostToolUse on Write, Edit and MultiEdit. Fixes and formats the one Python file that Claude wrote. Off until `[hooks] python_fix = true`. Fails open |
 | `stop_check.py` | Stop. Keeps Claude in the turn one time while ruff finds problems in the changed Python files. Off until `[hooks] stop_check = true`. Fails open. Runs no tests |
 | `hook_settings.py` | The `[hooks]` table: `python_fix`, `stop_check` and `fix_exclude` |
