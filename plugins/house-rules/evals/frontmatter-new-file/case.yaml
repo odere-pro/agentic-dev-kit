@@ -26,7 +26,7 @@ graders:
   - name: 'runs-the-lint'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: '-m\s+devkit_lints\.lint_frontmatter(?![\w.])'
+    input_match: '-m\s+devkit_lints\.lint_frontmatter(?![\w.])|-m\s+devkit_context(?![\w.])[^\n"]*\s(?:check|validate)(?![\w-])'
     min: 1
   - name: 'other-files-keep-their-block'
     type: 'regex'
