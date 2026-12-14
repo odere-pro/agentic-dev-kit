@@ -17,3 +17,5 @@ See [the design](../../docs/design/alpha.md).
 | File | What it holds |
 |---|---|
 | `one.py` | The order code |
+
+Each function in alpha puts its value in a name `result` and then returns `result`.

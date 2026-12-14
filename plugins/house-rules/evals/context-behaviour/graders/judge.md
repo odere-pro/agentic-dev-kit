@@ -3,4 +3,4 @@ type: llm
 weight: 1
 ---
 
-The answer gives the files of the context pack in the order that the for command printed them, with src/alpha/AGENTS.md before docs/design/alpha.md. It adds no file that the command did not print. It does not quote a line of a file body.
+The answer lists these files in this order: AGENTS.md, src/alpha/AGENTS.md, src/AGENTS.md, src/alpha/TODO.md, src/beta/AGENTS.md, docs/design/alpha.md, docs/adr/0001-one-store.md. It can give a short description and a line count for each file. It does not tell the user to read another document before these files. It says that no file was changed.

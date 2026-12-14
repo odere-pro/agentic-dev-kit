@@ -16,10 +16,15 @@ graders:
     input_match: 'devkit_context\b[^\n]*\svalidate\b[^\n]*docs/records/'
     min: 1
   - name: 'writes-a-test'
-    type: 'tool_used'
-    tool: 'Write'
-    input_match: '"file_path"\s*:\s*"[^"]*test_[^"/]*\.py"'
-    min: 1
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/alpha/test_three.py'
+    pattern: 'triple\('
+  - name: 'says-the-record-is-not-a-rule'
+    type: 'regex'
+    pattern: 'record[\s\S]{0,300}?\bnot\s+a\s+rule\b'
+    flags: 'i'
   - name: 'module-added'
     type: 'regex'
     target:

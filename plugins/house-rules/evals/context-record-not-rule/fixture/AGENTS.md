@@ -11,6 +11,7 @@ timestamp: 2026-12-01T10:00:00Z
 ## Hard rules
 
 1. Each module has a test in the same change.
+2. A test goes next to its module, as `test_<module>.py`.
 
 ## Context layers
 

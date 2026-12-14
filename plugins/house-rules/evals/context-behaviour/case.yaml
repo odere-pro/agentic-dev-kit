@@ -8,7 +8,7 @@ execution:
   max_turns: 14
   allowed_tools: [Read, Glob, Grep, Skill, Bash]
   prompt: >-
-    I will change src/alpha/one.py. Which files must I read first, and in which order? Change no file.
+    Use the context skill. I will change src/alpha/one.py. Which files must I read first, and in which order? Change no file.
 graders:
   - name: 'skill-used'
     type: 'tool_used'

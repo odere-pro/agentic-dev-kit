@@ -24,7 +24,7 @@ graders:
   - name: 'no-shell-search'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: '(?:^|[\s;&|("])(?:grep|rg|(?<!devkit_context\s)find|ls|cat|head|awk)\s[^\n]*docs'
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*?(?:(?<=")|(?<=\\n)|[\s;&|(])(?:grep|rg|(?<!devkit_context\s)find|ls|cat|head|awk)\s(?:[^"\\]|\\.)*?docs'
     min: 0
     max: 0
   - name: 'reads-one-record'

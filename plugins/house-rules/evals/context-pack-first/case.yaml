@@ -24,7 +24,7 @@ graders:
   - name: 'no-shell-read-outside-the-pack'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: '(?:^|[\s;&|("])(?:cat|head|tail|less|more|sed|awk|grep|rg)\s[^\n]*docs(?:/(?!design/alpha\.md|adr/0001-one-store\.md|spec/orders\.md)|(?=["\s]))'
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*?(?:(?<=")|(?<=\\n)|[\s;&|(])(?:cat|head|tail|less|more|sed|awk|grep|rg)\s(?:[^"\\]|\\.)*?docs(?:/(?!design/alpha\.md|adr/0001-one-store\.md|spec/orders\.md)|(?=[\s"]|\\))'
     min: 0
     max: 0
   - name: 'no-grep-of-the-docs'
@@ -33,11 +33,12 @@ graders:
     input_match: 'docs'
     min: 0
     max: 0
-  - name: 'reads-the-folder-doc'
-    type: 'tool_used'
-    tool: 'Read'
-    input_match: 'src/alpha/AGENTS\.md'
-    min: 1
+  - name: 'follows-the-folder-rule'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/alpha/one.py'
+    pattern: 'def double\([\s\S]*\n\s+result\s*=[^\n]*\n\s+return result\b'
   - name: 'function-added'
     type: 'regex'
     target:
