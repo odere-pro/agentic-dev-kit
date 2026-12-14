@@ -7,7 +7,7 @@ from pathlib import Path
 from devkit_tasks import commands
 from devkit_tasks.commands import Context, Result, ShellRunner
 from devkit_tasks.fingerprint import GitRunner
-from devkit_tasks.runners import DEFAULT_TIMEOUT, system_git, system_shell
+from devkit_tasks.runners import DEFAULT_TIMEOUT, system_git, system_run
 from devkit_tasks.state import StateError
 from devkit_tasks.tasks import TaskError
 
@@ -64,7 +64,7 @@ def _dispatch(args: argparse.Namespace, ctx: Context) -> Result:
     return commands.block(ctx, args.id, args.reason)
 
 
-def main(argv: list[str] | None = None, *, git: GitRunner = system_git, shell: ShellRunner = system_shell) -> int:
+def main(argv: list[str] | None = None, *, git: GitRunner = system_git, shell: ShellRunner = system_run) -> int:
     args = _parser().parse_args(argv)
     try:
         result = _dispatch(args, _context(args, git, shell))

@@ -4,7 +4,7 @@ Writes, rewrites, audits or fixes software documentation in Simplified Technical
 
 ## What it does
 
-The model picks one mode. For a file, a command suggests the profile and at most 3 vocabularies, and the model writes the text. Before an amend of a commit, a command checks that HEAD is not pushed and that nothing is staged. The checker finds 6 types of finding in Markdown, source comments and commit messages. The model fixes each finding and runs the checker again, at most 3 times.
+The model picks one mode. For a file, a command suggests the profile and at most 3 vocabularies, and the model writes the text. Before an amend of a commit, a command checks that HEAD is not pushed and that nothing is staged. A second command does this check again and then changes the message of HEAD. The checker finds 6 types of finding in Markdown, source comments and commit messages. The model fixes each finding and runs the checker again, at most 3 times.
 
 ## Commands
 
@@ -15,6 +15,7 @@ uv run python -m devkit_lints.ste_check --same-code <old> <new>
 uv run python -m devkit_lints.ste_commit --range <a>..<b>
 uv run python -m devkit_lints.ste_check --suggest <file>
 uv run python -m devkit_lints.ste_commit --amend-check
+uv run python -m devkit_lints.ste_commit --amend message.txt
 ```
 
 ## Code

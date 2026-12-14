@@ -7,7 +7,7 @@ from pathlib import Path
 from devkit_tasks import fingerprint, state
 from devkit_tasks.blocked import MAX_ROUNDS, appended, blocked_ids, entry
 from devkit_tasks.fingerprint import Fingerprint, GitRunner, relative
-from devkit_tasks.runners import DEFAULT_TIMEOUT, Ran
+from devkit_tasks.runners import DEFAULT_TIMEOUT, CommandError, Ran, split_command
 from devkit_tasks.state import Check
 from devkit_tasks.tasks import DONE, OPEN, Task, TaskError, parse, set_status
 
@@ -99,6 +99,11 @@ def check(ctx: Context, task_id: str) -> Result:
     task = _find(parse(_read(ctx.tasks, "task file")), task_id)
     if not task.commands:
         raise TaskError(f"task {task_id} has no acceptance commands")
+    for command in task.commands:
+        try:
+            split_command(command)
+        except CommandError as exc:
+            raise TaskError(f"task {task_id}: {exc}") from None
     runs = tuple(ctx.shell(command, ctx.root, ctx.timeout) for command in task.commands)
     codes = tuple(ran.code for ran in runs)
     passed = all(code == 0 for code in codes)

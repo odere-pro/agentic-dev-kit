@@ -14,6 +14,8 @@ Code keeps the state of solo mode. Run each command as `uv run python -m devkit_
 
 The acceptance commands of a task are the code spans of its `acceptance commands` cell, with `;` between them. A part of the cell that is not one code span is prose, and it is not a command. Each command stops after 600 seconds. Add `--timeout <seconds>` to change this limit. A command that stops gets exit code 124.
 
+No shell runs a command. A command is one program with its arguments, and `&&` or `;` can join commands. A pipe, a redirect or `$(...)` makes `check` exit 2.
+
 1. Run `changed` to look for a change since the last check. It compares the commit, the dirty files and the task file with the saved print. `done` saves the print, so the edits of your own task are not a change.
 2. If it prints `state: no saved print`, run `changed --save` and go to step 3.
 3. If it prints `changed: yes`, read the diff. Update the open tasks, add an entry to `PLAN-CHANGES.md` with the next plan version, then run `changed --save`. Ask the owner only for a large change. A large change cuts a task, changes the acceptance criteria (AC) of a done task, or touches a red line.

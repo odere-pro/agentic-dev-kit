@@ -8,6 +8,7 @@ from pathlib import Path
 EXIT_OK, EXIT_STOP, EXIT_ERROR = 0, 1, 2
 REMOTE_ARGS = ("branch", "-r", "--contains", "HEAD")
 STAGED_ARGS = ("diff", "--cached", "--quiet")
+AMEND_ARGS = ("commit", "--amend", "--only", "-F")
 
 GitRunner = Callable[[tuple[str, ...]], tuple[int, str]]
 
@@ -16,9 +17,15 @@ class GitError(Exception):
     pass
 
 
-def git_runner(root: Path) -> GitRunner:
+NOT_FOUND = 127
+
+
+def git_runner(root: Path, program: str = "git") -> GitRunner:
     def run(args: tuple[str, ...]) -> tuple[int, str]:
-        done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
+        try:
+            done = subprocess.run([program, "-C", str(root), *args], capture_output=True, text=True, check=False)
+        except OSError:
+            return NOT_FOUND, ""
         return done.returncode, done.stdout
 
     return run
@@ -52,4 +59,19 @@ def amend_check(git: GitRunner, out: Callable[[str], object] = print) -> int:
     if reasons:
         return EXIT_STOP
     out("amend: ok")
+    return EXIT_OK
+
+
+def amend(git: GitRunner, message: Path, out: Callable[[str], object] = print) -> int:
+    if not message.is_file():
+        print(f"ste_amend: the message file {message} does not exist", file=sys.stderr)
+        return EXIT_ERROR
+    code = amend_check(git, out)
+    if code != EXIT_OK:
+        return code
+    done, _ = git((*AMEND_ARGS, str(message)))
+    if done != 0:
+        print(f"ste_amend: git {' '.join(AMEND_ARGS)} failed (exit {done})", file=sys.stderr)
+        return EXIT_ERROR
+    out("amend: done")
     return EXIT_OK

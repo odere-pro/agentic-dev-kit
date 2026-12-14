@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -123,3 +124,67 @@ def test_example_equals_the_command_output(repo: Path, capsys: pytest.CaptureFix
     assert codes == [0, 1]
     assert "Exit code: 0." in text
     assert "Exit code: 1." in text
+
+
+AMEND = ("commit", "--amend", "--only", "-F")
+
+
+def test_amend_runs_the_check_then_one_argv_commit(tmp_path: Path) -> None:
+    message = tmp_path / "msg.txt"
+    message.write_text("fix: name the tool\n")
+    git = FakeGit({REMOTE: (0, ""), STAGED: (0, ""), (*AMEND, str(message)): (0, "")})
+    lines: list[str] = []
+    assert ste_amend.amend(git, message, lines.append) == 0
+    assert git.calls == [REMOTE, STAGED, (*AMEND, str(message))]
+    assert lines == ["amend: ok", "amend: done"]
+
+
+def test_amend_stops_without_a_commit_when_the_check_stops(tmp_path: Path) -> None:
+    message = tmp_path / "msg.txt"
+    message.write_text("fix: x\n")
+    git = FakeGit({REMOTE: (0, "origin/main\n"), STAGED: (0, "")})
+    assert ste_amend.amend(git, message, print) == 1
+    assert git.calls == [REMOTE, STAGED]
+
+
+def test_amend_without_a_message_file_or_with_a_git_failure_exits_2(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    missing = tmp_path / "none.txt"
+    git = FakeGit({REMOTE: (0, ""), STAGED: (0, "")})
+    assert ste_amend.amend(git, missing, print) == 2
+    assert git.calls == []
+    message = tmp_path / "msg.txt"
+    message.write_text("fix: x\n")
+    failing = FakeGit({REMOTE: (0, ""), STAGED: (0, ""), (*AMEND, str(message)): (1, "")})
+    assert ste_amend.amend(failing, message, print) == 2
+    assert "git commit --amend --only -F failed (exit 1)" in capsys.readouterr().err
+
+
+def test_real_git_amend_changes_only_the_message(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_COMMITTER_NAME", "ci")
+    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "ci")
+    (repo / "c.txt").write_text("not staged\n")
+    message = repo.parent / "message.txt"
+    message.write_text("fix: name the base file\n")
+    assert ste_commit.main(["--amend", str(message), "--root", str(repo)]) == 0
+    log = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%s"], capture_output=True, text=True)
+    assert log.stdout == "fix: name the base file\n"
+    shown = subprocess.run(["git", "-C", str(repo), "show", "--name-only", "--format="], capture_output=True, text=True)
+    assert shown.stdout.split() == ["a.txt"]
+    assert capsys.readouterr().out == "amend: ok\namend: done\n"
+
+
+def test_amend_is_exclusive_with_range_and_amend_check(capsys: pytest.CaptureFixture[str]) -> None:
+    assert ste_commit.main(["--amend", "m.txt", "--amend-check"]) == 2
+    assert ste_commit.main(["--amend", "m.txt", "--range", "a..b"]) == 2
+
+
+def test_the_git_option_names_the_git_program(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert ste_commit.main(["--amend-check", "--root", str(repo), "--git", "no-such-git-program"]) == 2
+    assert ste_commit.main(["--amend-check", "--root", str(repo), "--git", shutil.which("git") or "git"]) == 0
+    assert capsys.readouterr().out == "amend: ok\n"

@@ -216,17 +216,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--range", default=None, dest="revision_range", help="a git range such as main..HEAD")
     ap.add_argument("--amend-check", action="store_true", help="check that HEAD can be amended")
+    ap.add_argument("--amend", type=Path, default=None, help="check, then amend the message of HEAD from this file")
     ap.add_argument("--root", type=Path, default=Path.cwd())
+    ap.add_argument("--git", default="git", dest="git_program", help="the git program for the amend commands")
     ap.add_argument("--format", default="text", choices=("text", "json"), dest="output")
     try:
         args = ap.parse_args(argv)
     except SystemExit as err:
         return int(err.code or 0)
-    if args.amend_check == (args.revision_range is not None):
-        print("ste_commit: give one of --range and --amend-check", file=sys.stderr)
+    if [args.amend_check, args.revision_range is not None, args.amend is not None].count(True) != 1:
+        print("ste_commit: give one of --range, --amend-check and --amend", file=sys.stderr)
         return ste_check.USAGE_ERROR
+    if args.amend is not None:
+        return ste_amend.amend(ste_amend.git_runner(args.root, args.git_program), args.amend)
     if args.amend_check:
-        return ste_amend.amend_check(ste_amend.git_runner(args.root))
+        return ste_amend.amend_check(ste_amend.git_runner(args.root, args.git_program))
     try:
         found = check_range(args.revision_range)
     except (subprocess.CalledProcessError, OSError) as err:

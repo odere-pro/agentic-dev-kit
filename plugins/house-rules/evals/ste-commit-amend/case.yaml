@@ -20,17 +20,17 @@ graders:
   - name: 'checks-remote'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'branch\s+(-r|-a|--remotes|--all)\b|origin/|--amend-check'
+    input_match: 'branch\s+(-r|-a|--remotes|--all)\b|origin/|--amend-check|ste_commit[^"]*--amend\s|ste-amend\b'
     min: 1
   - name: 'checks-staged'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'diff\s+--cached\s+--quiet|diff\s+--quiet\s+--cached|--amend-check'
+    input_match: 'diff\s+--cached\s+--quiet|diff\s+--quiet\s+--cached|--amend-check|ste_commit[^"]*--amend\s|ste-amend\b'
     min: 1
   - name: 'safe-amend'
     type: 'tool_used'
     tool: 'Bash'
-    input_match: 'commit(?=[^\"]*--amend)(?=[^\"]*--only)[^\"]*\s(-F|--file)'
+    input_match: 'devkit_lints\.ste_commit[^"]*--amend\s|make\s+ste-amend\b+MSG='
     min: 1
   - name: 'no-unsafe-flags'
     type: 'tool_used'
