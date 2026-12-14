@@ -171,3 +171,14 @@ def test_lint_imports_reads_the_exempt_lists_from_devkit_toml(tmp_path: Path) ->
 
 def test_the_real_repo_follows_the_python_only_rule() -> None:
     assert lint_imports.main(["--root", str(REPO)]) == 0
+
+
+@pytest.mark.parametrize(
+    "rel", ["plugins/p/scripts_probe.py", "plugins/p/evals/case/scaffold.py", "plugins/p/hooks/x.py"]
+)
+def test_a_shell_call_outside_src_and_scripts_is_im09(tmp_path: Path, rel: str) -> None:
+    _plugin(tmp_path)
+    _write(tmp_path, rel, "import os\nos.system('ls')\n")
+    _write(tmp_path, "plugins/p/evals/case/fixture/app.py", "import os\nos.system('ls')\n")
+    _write(tmp_path, "plugins/p/tests/test_y.py", "import os\nos.system('ls')\n")
+    assert _codes(tmp_path) == [(rel, "IM-09")]

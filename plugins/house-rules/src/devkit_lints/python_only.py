@@ -152,6 +152,10 @@ def other_python_hits(root: Path, mods: list[Module]) -> list[Hit]:
         except (SyntaxError, UnicodeDecodeError, OSError):
             out.append(Hit(rel, 0, "IM-06", "module does not parse"))
             continue
+        out += [
+            Hit(rel, line, "IM-09", f"calls a shell through {name}(): call the program directly")
+            for line, name in shell_calls(tree)
+        ]
         allowed = STDLIB | own_names(mods, plugin)
         for item in imports(tree):
             top = item.name.split(".")[0]
