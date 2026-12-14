@@ -91,3 +91,12 @@ def test_bad_context_settings_name_the_key(tmp_path: Path, body: str, capsys: py
         context_table(tmp_path)
     assert main(["--root", str(tmp_path)]) == 2
     assert "lint-context: devkit.toml [context]" in capsys.readouterr().err
+
+
+@pytest.mark.req("CS-05")
+def test_lint_context_exits_2_for_an_unreadable_agents_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    tree(tmp_path, TABLE)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "AGENTS.md").symlink_to(tmp_path / "none.md")
+    assert main(["--root", str(tmp_path)]) == 2
+    assert "cannot be read" in capsys.readouterr().err

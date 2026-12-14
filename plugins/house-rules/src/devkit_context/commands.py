@@ -129,7 +129,10 @@ def check_findings(root: Path) -> list[Finding]:
 
 
 def run_check(args: argparse.Namespace, root: Path) -> int:
-    found = check_findings(root)
+    try:
+        found = check_findings(root)
+    except (OSError, UnicodeDecodeError) as exc:
+        raise PathError(f"a file cannot be read ({type(exc).__name__})") from None
     if args.json:
         dump("check", findings=[f.as_dict() for f in found])
     else:
@@ -140,6 +143,8 @@ def run_check(args: argparse.Namespace, root: Path) -> int:
 
 
 def run(args: argparse.Namespace, root: Path, scope: Scope, times: TimeLog | None = None) -> int:
+    if not root.is_dir():
+        raise PathError(f"the root {root} cannot be read: it is not a folder")
     if args.command == "find":
         return run_find(args, root)
     if args.command == "for":

@@ -83,13 +83,20 @@ def agents_files(root: Path) -> list[str]:
     return [p.relative_to(root).as_posix() for p in md_files(root) if p.name == "AGENTS.md"]
 
 
+def read_lines(root: Path, rel: str) -> list[str]:
+    try:
+        return (root / rel).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ConfigError(f"{rel} cannot be read ({type(exc).__name__})") from None
+
+
 def lint_with(root: Path, table: dict[str, int]) -> list[Problem]:
     top = root / "AGENTS.md"
     if not top.is_file():
         return [Problem("AGENTS.md", "CX-01", "the root AGENTS.md is missing")]
-    out = table_problems(root, top.read_text(encoding="utf-8").splitlines())
+    out = table_problems(root, read_lines(root, "AGENTS.md"))
     for rel in agents_files(root):
-        found = size_problem(rel, len((root / rel).read_text(encoding="utf-8").splitlines()), table)
+        found = size_problem(rel, len(read_lines(root, rel)), table)
         out.extend([found] if found else [])
     return sorted(out, key=lambda p: (p.where, p.code, p.text))
 

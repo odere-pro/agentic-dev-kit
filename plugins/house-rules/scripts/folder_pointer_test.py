@@ -102,7 +102,7 @@ def test_bad_roots_and_a_block_without_description(tmp_path: Path) -> None:
     (tmp_path / "AGENTS.md").write_text("# no block\n", encoding="utf-8")
     assert fp.description(tmp_path / "AGENTS.md") == ""
     assert fp.description(tmp_path / "missing.md") == ""
-    assert fp.first_time(tmp_path / "AGENTS.md" / "x", "a") is True
+    assert fp.first_time(tmp_path / "AGENTS.md" / "x", "a") is False
 
 
 def test_the_hook_runs_in_ten_seconds_and_is_registered_before_edits() -> None:
@@ -136,3 +136,37 @@ def test_the_silent_paths_in_process(tmp_path: Path, monkeypatch: pytest.MonkeyP
     (tmp_path / "devkit.toml").write_text("[context\n", encoding="utf-8")
     with pytest.raises(HookError):
         call(edit)
+
+
+def test_the_state_folder_is_private_and_a_link_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import os
+    import stat
+
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    state = fp.state_file("s1", tmp_path)
+    assert state.parent.name == f"{fp.STATE_DIR}-{os.getuid()}"
+    assert stat.S_IMODE(state.parent.stat().st_mode) == 0o700
+    (tmp_path / "target.txt").write_text("", encoding="utf-8")
+    state.symlink_to(tmp_path / "target.txt")
+    assert fp.first_time(state, "src/alpha/AGENTS.md") is False
+    assert (tmp_path / "target.txt").read_text(encoding="utf-8") == ""
+
+
+def test_an_open_state_folder_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import os
+
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    shared = tmp_path / f"{fp.STATE_DIR}-{os.getuid()}"
+    shared.mkdir(mode=0o777)
+    shared.chmod(0o777)
+    with pytest.raises(OSError):
+        fp.state_file("s1", tmp_path)
+
+
+def test_no_session_id_gives_no_line(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
+    for name, text in FILES.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    event = edit_call(str(tmp_path / "src/alpha/one.py")) | {"session_id": "", "cwd": str(tmp_path)}
+    assert fp.answer(json.dumps(event), {"CLAUDE_PROJECT_DIR": str(tmp_path)}).context == ""

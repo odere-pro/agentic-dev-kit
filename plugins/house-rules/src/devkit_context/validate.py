@@ -48,7 +48,8 @@ def named_files(root: Path, rel: str, doc: Doc) -> list[str]:
         if not NAMED.match(span):
             continue
         near = posixpath.normpath(posixpath.join(posixpath.dirname(rel), span))
-        found = next((c for c in (near, span) if (root / c).is_file() and c != rel), None)
+        found = near if (root / near).is_file() else span if (root / span).is_file() else None
+        found = None if found == rel else found
         if found and found not in out:
             out.append(found)
     return sorted(out)

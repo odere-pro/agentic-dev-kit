@@ -23,7 +23,7 @@ A document that has a checked block is searchable by kind and scope. The lint `d
 | `__main__.py` | The commands `stamp`, `restore` and `tags`. `--json` prints one object with a `schema` number. WR-03 refuses an exempt file |
 | `index.py` | `Entry` and `build`: one entry for each Markdown file, with the front matter, the title, the `Bottom line` text, the headings, the line count and the links to files |
 | `find.py` | `Query`, `Hit`, `find` and `cut`. A description match ranks above a title and a heading match, and a tie sorts by path. The kinds `record` and `generated` stay out unless asked for. Reads no file |
-| `pack.py` | `pack` and the pure `plan`: the context pack of one change, the layers L0, L2 and L3 with the budget `max_pack_lines`. `feature_map` reads the table `Feature`, `What it does`, `Imports` |
+| `pack.py` | `pack` and the pure `plan`: the context pack of one change. L2 gives the folder of each path first, then the parent folders, then the neighbours of the feature map. L3 holds no `AGENTS.md` or `TODO.md`. A row over the budget `max_pack_lines` goes to `not_loaded`, and a later row that fits stays. `feature_map` reads the table `Feature`, `What it does`, `Imports` |
 | `validate.py` | `validate`: the codes CV-01 to CV-06 of one document. `TimeLog` in `git.py` gives the last commit time |
 | `commands.py` | The commands `find`, `for`, `validate` and `check`, with `--json`. Paths are from the root. A path outside the root exits 2 |
 

@@ -9,6 +9,7 @@ if sys.version_info < (3, 11):  # noqa: UP036
 import hashlib
 import os
 import re
+import stat
 import tempfile
 import tomllib
 from collections.abc import Mapping
@@ -24,6 +25,9 @@ TOOLS = frozenset({"Edit", "Write", "MultiEdit"})
 CONFIG = "devkit.toml"
 DEFAULT_ROOTS = ("src",)
 STATE_DIR = "house-rules-folder-pointer"
+PRIVATE_DIR = 0o700
+PRIVATE_FILE = 0o600
+OPEN_BITS = 0o077
 HEAD_LINES = 8
 DESCRIPTION = re.compile(r'^description:\s*"([^"\\]*)"\s*$')
 
@@ -66,21 +70,30 @@ def description(agents: Path) -> str:
     return next((m.group(1) for line in head if (m := DESCRIPTION.match(line))), "")
 
 
+def state_dir() -> Path:
+    uid = os.getuid()
+    folder = Path(tempfile.gettempdir()) / f"{STATE_DIR}-{uid}"
+    folder.mkdir(mode=PRIVATE_DIR, parents=True, exist_ok=True)
+    info = os.lstat(folder)
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != uid or info.st_mode & OPEN_BITS:
+        raise OSError(f"{folder.name} is not a private folder")
+    return folder
+
+
 def state_file(session: str, root: Path) -> Path:
     key = hashlib.sha256(f"{session}\0{root}".encode()).hexdigest()[:32]
-    return Path(tempfile.gettempdir()) / STATE_DIR / f"{key}.txt"
+    return state_dir() / f"{key}.txt"
 
 
 def first_time(state: Path, folder: str) -> bool:
     try:
-        seen = set(state.read_text(encoding="utf-8").splitlines()) if state.is_file() else set()
-        if folder in seen:
-            return False
-        state.parent.mkdir(parents=True, exist_ok=True)
-        with state.open("a", encoding="utf-8") as out:
+        handle = os.open(state, os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, PRIVATE_FILE)
+        with os.fdopen(handle, "r+", encoding="utf-8") as out:
+            if folder in out.read().splitlines():
+                return False
             out.write(folder + "\n")
     except OSError:
-        return True
+        return False
     return True
 
 
@@ -93,7 +106,11 @@ def pointer(root: Path, target: Path, session: str) -> Outcome:
     if folder is None or agents is None or not agents.is_file():
         return SILENT
     rel = agents.relative_to(root).as_posix()
-    if not first_time(state_file(session, root), rel):
+    try:
+        state = state_file(session, root)
+    except OSError:
+        return SILENT
+    if not first_time(state, rel):
         return SILENT
     about = description(agents)
     return inform(f"Folder rules for this edit: {rel}." + (f" {about}" if about else ""))
@@ -110,7 +127,8 @@ def answer(raw: str, env: Mapping[str, str]) -> Outcome:
     target = Path(os.path.normpath(raw_path))
     if not target.is_relative_to(root):
         return SILENT
-    return pointer(root, target, event.text("session_id") or "no-session")
+    session = event.text("session_id")
+    return pointer(root, target, session) if session else SILENT
 
 
 if __name__ == "__main__":

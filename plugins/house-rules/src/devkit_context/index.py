@@ -8,6 +8,7 @@ from pathlib import Path
 from devkit_context.block import description_of, read_fields, split_block, tag_list
 from devkit_lints.lint_links import CODE_SPAN, LINK, SCHEME, split_doc
 from devkit_lints.lint_style import md_files
+from devkit_lints.settings import ConfigError
 
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 BOTTOM = re.compile(r"^\**Bottom line:\**\s*(.*)$")
@@ -94,5 +95,9 @@ def build(root: Path) -> list[Entry]:
     out = []
     for path in md_files(root):
         rel = path.relative_to(root).as_posix()
-        out.append(entry_of(rel, path.read_text(encoding="utf-8", errors="replace")))
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            raise ConfigError(f"{rel} cannot be read ({type(exc).__name__})") from None
+        out.append(entry_of(rel, text))
     return sorted(out, key=lambda e: e.path)

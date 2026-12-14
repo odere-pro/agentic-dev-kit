@@ -46,8 +46,8 @@ def test_the_budget_keeps_l0_and_l2_and_moves_l3_out() -> None:
         "docs/small.md": entry_of("docs/small.md", head + "x\n"),
     }
     result = plan(Tree(entries, ("src",)), ["src/alpha/one.py"], None, 600, False)
-    assert [r.path for r in result.rows] == ["AGENTS.md", "src/alpha/AGENTS.md"]
-    assert [(r.path, why) for r, why in result.not_loaded] == [("docs/big.md", "budget"), ("docs/small.md", "budget")]
+    assert [r.path for r in result.rows] == ["AGENTS.md", "src/alpha/AGENTS.md", "docs/small.md"]
+    assert [(r.path, why) for r, why in result.not_loaded] == [("docs/big.md", "budget")]
     tight = plan(Tree(entries, ("src",)), ["src/alpha/one.py"], None, 0, False)
     assert [r.layer for r in tight.rows] == ["L0", "L2"]
 
@@ -77,3 +77,30 @@ def test_feature_map_reads_the_imports_column() -> None:
 def test_a_folder_path_gives_the_folder_doc_first() -> None:
     assert layers(["src/alpha"])[:3] == layers(["src/alpha/one.py"])[:3]
     assert layers(["."]) == [("L0", "AGENTS.md")]
+
+
+@pytest.mark.req("CS-07")
+def test_a_todo_without_open_items_is_not_an_l3_row() -> None:
+    rows = layers(["src/beta/two.py"], budget=2000)
+    assert "src/beta/TODO.md" not in [p for _, p in rows]
+    assert all(not p.endswith(("AGENTS.md", "TODO.md")) for layer, p in rows if layer == "L3")
+
+
+@pytest.mark.req("CS-08")
+def test_a_small_l3_row_after_a_big_one_still_fits() -> None:
+    head = '---\ndescription: "D."\ntags: [design, alpha]\ntimestamp: 2026-12-01T10:00:00Z\n---\n\n'
+    entries = {
+        "AGENTS.md": entry_of("AGENTS.md", "# Root\n"),
+        "docs/a-big.md": entry_of("docs/a-big.md", head + "x\n" * 700),
+        "docs/b-small.md": entry_of("docs/b-small.md", head + "x\n"),
+    }
+    result = plan(Tree(entries, ("src",)), ["src/alpha/one.py"], None, 600, False)
+    assert [r.path for r in result.rows] == ["AGENTS.md", "docs/b-small.md"]
+    assert [r.path for r, _ in result.not_loaded] == ["docs/a-big.md"]
+
+
+@pytest.mark.req("CS-07")
+def test_each_path_gives_its_own_folder_before_the_parents() -> None:
+    rows = layers(["src/alpha/one.py", "src/beta/two.py"])
+    l2 = [p for layer, p in rows if layer == "L2"]
+    assert l2[:3] == ["src/alpha/AGENTS.md", "src/beta/AGENTS.md", "src/AGENTS.md"]

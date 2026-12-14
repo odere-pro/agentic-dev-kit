@@ -11,6 +11,7 @@ from devkit_lints import lint_structure
 MAP_HEAD = ("Feature", "What it does", "Imports")
 OPEN_ITEMS = re.compile(r"^(\d+) open items?\b")
 RECORD_NOTE = "record, not a rule"
+FOLDER_DOCS = frozenset({"AGENTS.md", "TODO.md"})
 REQ_RANK, LINK_RANK, TAG_RANK = 0, 1, 2
 
 
@@ -90,8 +91,14 @@ def feature_of(tree: Tree, rel: str) -> tuple[str, str] | None:
     return None
 
 
+def _folders(paths: list[str]) -> list[str]:
+    chains = [_parents(p) for p in paths]
+    depth = max((len(c) for c in chains), default=0)
+    return list(dict.fromkeys(c[i] for i in range(depth) for c in chains if i < len(c)))
+
+
 def folder_rows(tree: Tree, paths: list[str]) -> list[Row]:
-    folders = list(dict.fromkeys(f for p in paths for f in _parents(p)))
+    folders = _folders(paths)
     docs = [tree.entries[f"{f}/AGENTS.md"] for f in folders if f"{f}/AGENTS.md" in tree.entries]
     todos = [tree.entries[f"{f}/TODO.md"] for f in folders if f"{f}/TODO.md" in tree.entries]
     return [_row("L2", e) for e in docs] + [_row("L2", e) for e in todos if _open_items(e) > 0]
@@ -125,7 +132,8 @@ def design_rows(tree: Tree, paths: list[str], l2: list[Row], req: str | None, re
     linked = {link for r in l2 if r.layer == "L2" for link in tree.entries[r.path].links}
     ranked = []
     for entry in tree.entries.values():
-        rank = None if entry.is_record and not records else _rank(entry, req, linked, features)
+        skip = (entry.is_record and not records) or posixpath.basename(entry.path) in FOLDER_DOCS
+        rank = None if skip else _rank(entry, req, linked, features)
         if rank is not None:
             ranked.append((rank, entry.path, _row("L3", entry, RECORD_NOTE if entry.is_record else "")))
     return [row for _, _, row in sorted(ranked, key=lambda t: (t[0], t[1]))]
@@ -148,7 +156,7 @@ def plan(tree: Tree, paths: list[str], req: str | None, budget: int, records: bo
     kept, rest = rows[: len(l2)], list[tuple[Row, str]]()
     total = sum(r.lines for r in kept)
     for row in rows[len(l2) :]:
-        if rest or total + row.lines > budget:
+        if total + row.lines > budget:
             rest.append((row, "budget"))
             continue
         kept.append(row)

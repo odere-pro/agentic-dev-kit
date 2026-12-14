@@ -126,3 +126,22 @@ def test_git_gives_the_last_commit_time(tmp_path: Path) -> None:
         subprocess.run(["git", "-C", str(tmp_path), *ident, *args], check=True, capture_output=True, env=env)
     assert Git(tmp_path).last_time("doc.md") == datetime(2026, 12, 8, 15, 23, 51, tzinfo=UTC)
     assert Git(tmp_path).last_time("new.md") is None
+
+
+@pytest.mark.req("CT-07")
+def test_a_folder_doc_that_names_its_own_file_gives_no_stale_warning(tmp_path: Path) -> None:
+    root = copy(tmp_path)
+    doc = root / "src" / "alpha" / "AGENTS.md"
+    doc.write_text(doc.read_text(encoding="utf-8") + "\nSee `AGENTS.md` and `TODO.md`.\n", encoding="utf-8")
+    times = FakeTimes({"src/alpha/AGENTS.md": OLD, "AGENTS.md": NEW, "TODO.md": NEW})
+    assert validate(root, "src/alpha/AGENTS.md", times) == []
+
+
+@pytest.mark.req("CT-11")
+def test_an_unreadable_file_or_a_missing_root_exits_2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    root = copy(tmp_path)
+    (root / "docs" / "gone.md").symlink_to(root / "docs" / "nothing.md")
+    for argv in (["find"], ["for", "src/alpha/one.py"], ["check"]):
+        assert main([*argv, "--root", str(root)]) == 2
+    assert main(["find", "--root", str(tmp_path / "missing")]) == 2
+    assert "cannot be read" in capsys.readouterr().err
