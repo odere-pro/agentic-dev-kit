@@ -40,7 +40,13 @@ def run_scaffold(script: Path, home: Path, work: Path) -> subprocess.CompletedPr
         "GIT_CONFIG_NOSYSTEM": "1",
     }
     return subprocess.run(
-        ["bash", str(script)], cwd=work, env=env, capture_output=True, text=True, timeout=TIMEOUT_S, check=False
+        ["python3", "-I", str(script)],
+        cwd=work,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=TIMEOUT_S,
+        check=False,
     )
 
 

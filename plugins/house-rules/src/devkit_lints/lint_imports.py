@@ -21,6 +21,7 @@ from devkit_lints.import_graph import (
     script_mentions,
     tested_names,
 )
+from devkit_lints.python_only import call_hits, file_hits, form_hits, other_python_hits, own_names
 from devkit_lints.settings import ConfigError, typed_table
 
 STDLIB = frozenset(sys.stdlib_module_names)
@@ -31,7 +32,7 @@ UNSAFE = frozenset(
 DYNAMIC = frozenset({"eval", "exec", "compile", "__import__"})
 HOOK_COMMAND = re.compile(r'python3 "\$\{CLAUDE_PLUGIN_ROOT\}/scripts/([a-z_][a-z0-9_]*)\.py"')
 MAX_TIMEOUT = 10
-DEFAULTS: dict[str, object] = {"imports_exempt": []}
+DEFAULTS: dict[str, object] = {"imports_exempt": [], "shell_exempt": [], "bash_forms_exempt": []}
 
 
 @dataclass(frozen=True)
@@ -67,7 +68,11 @@ def _module_findings(m: Module, tree: ast.Module, kit: frozenset[str], exempt: b
     for item in imports(tree):
         top = item.name.split(".")[0]
         if top not in STDLIB and top not in kit and not exempt:
-            found.append(Finding(m.rel, item.line, "IM-01", f"imports '{top}', which is not in the standard library"))
+            found.append(
+                Finding(
+                    m.rel, item.line, "IM-01", f"imports '{top}', which is not in the standard library or this plugin"
+                )
+            )
         unsafe = _unsafe_root(item.name)
         if unsafe:
             found.append(Finding(m.rel, item.line, "IM-03", f"imports the network or unsafe module '{unsafe}'"))
@@ -156,32 +161,48 @@ def _exempt_findings(mods: list[Module], trees: dict[Path, ast.Module], exempt: 
     ]
 
 
-def scan(root: Path, exempt: frozenset[str] = frozenset()) -> list[Finding]:
+def python_only(
+    root: Path, mods: list[Module], trees: dict[Path, ast.Module], shell: frozenset[str], forms: frozenset[str]
+) -> list[Finding]:
+    hits = (
+        file_hits(root, shell) + call_hits(mods, trees, shell) + other_python_hits(root, mods) + form_hits(root, forms)
+    )
+    return [Finding(h.rel, h.line, h.code, h.detail) for h in hits]
+
+
+def scan(
+    root: Path,
+    exempt: frozenset[str] = frozenset(),
+    shell_exempt: frozenset[str] = frozenset(),
+    bash_exempt: frozenset[str] = frozenset(),
+) -> list[Finding]:
     mods = modules(root)
     trees, found = _parse(mods)
     kit = frozenset(m.name.split(".")[0] for m in mods)
     for m in mods:
         if not m.is_test and m.path in trees:
-            found += _module_findings(m, trees[m.path], kit, m.rel in exempt)
+            found += _module_findings(m, trees[m.path], own_names(mods, m.plugin), m.rel in exempt)
     for plugin in sorted({m.plugin for m in mods}):
         found += _hook_findings(root, plugin, mods, trees, kit) + _test_findings(plugin, mods, trees)
-    found += _exempt_findings(mods, trees, exempt)
+    found += _exempt_findings(mods, trees, exempt) + python_only(root, mods, trees, shell_exempt, bash_exempt)
     return sorted(set(found), key=lambda f: (f.rel, f.line, f.code, f.detail))
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Plugin code uses the standard library only, hooks are python3 scripts, and each module has a test."
+        description="Plugin code uses the standard library only and no shell, hooks are python3 scripts, "
+        "and each module has a test."
     )
     ap.add_argument("--root", type=Path, default=None)
     args = ap.parse_args(argv)
     root = resolve_root(args.root)
     try:
-        exempt = frozenset(str(p) for p in typed_table(root, "lints", DEFAULTS)["imports_exempt"])
+        table = typed_table(root, "lints", DEFAULTS)
     except ConfigError as exc:
         print(f"lint-imports: {exc}", file=sys.stderr)
         return 2
-    found = scan(root, exempt)
+    lists = [frozenset(str(p) for p in table[key]) for key in ("imports_exempt", "shell_exempt", "bash_forms_exempt")]
+    found = scan(root, *lists)
     for item in found:
         print(item.text())
     print(f"lint-imports: {len(found)} problems in {len(modules(root))} modules")

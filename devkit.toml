@@ -8,6 +8,10 @@ ste_glossary = ["ADR", "AGENTS", "AI", "AIA", "AST", "BY", "CC", "DPO", "EDPB", 
 skip = ["evals", "fixtures", ".uv-cache"]
 link_checks = ["links", "fences", "commands"]
 imports_exempt = ["plugins/house-rules/src/devkit_lints/red_green.py", "plugins/gateway-guard/scripts/hook_testkit.py"]
+# The task runner runs the acceptance command text of a task card, which can hold pipes and &&. Owner to decide.
+shell_exempt = ["plugins/team-build/src/devkit_tasks/runners.py"]
+# The ste skill amends the commit message of HEAD. Owner to decide.
+bash_forms_exempt = ["git commit --amend --only -F*"]
 
 [commit]
 scope_required = false
