@@ -21,6 +21,7 @@ A document that has a checked block is searchable by kind and scope. The lint `d
 | `write.py` | `stamp` adds a block to a file that has none (WR-01 when it has one). `restore` puts the committed block back (WR-02 when the committed file has none) |
 | `git.py` | `GitLog`, the interface of the git reads (`show`, `first_time`, `has_ref`), and `Git`, the real one. `show` reads `REF:./<path>`, so a root below the repo top works. A test gives a fake |
 | `__main__.py` | The commands `stamp`, `restore` and `tags`. `--json` prints one object with a `schema` number. WR-03 refuses an exempt file |
+| `scaffold.py` | `new_feature` and the command `new-feature`: a feature folder with `AGENTS.md`, `TODO.md`, the marker file, one failing test and the row in the feature map. It refuses a folder that exists, a bad name and a root that is not in `[structure] roots`, and then writes no file. `--dry-run` prints the paths only |
 
 - **Settings:** `[frontmatter]` in `devkit.toml`, read by `devkit_lints.settings.frontmatter_table`. The lint is off without the table. The commands use the defaults then.
 - **Output:** paths, codes, counts and front matter values. Never a line of a file body.
