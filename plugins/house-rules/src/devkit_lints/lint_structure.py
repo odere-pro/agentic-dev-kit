@@ -3,13 +3,21 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from devkit_lints import resolve_root, skip_set
-from devkit_lints.settings import ConfigError, has_table, typed_table
+from devkit_lints.settings import ConfigError, feature_keys, feature_table, has_table, typed_table
+from devkit_lints.structure_imports import cycles, import_problems, python_files
 from devkit_lints.structure_shape import agents_problems, todo_problems
+from devkit_lints.structure_tables import (
+    feature_map,
+    file_table_problems,
+    layout_problems,
+    map_problems,
+    tests_folder_problems,
+)
 
 SKIP = {".venv", ".git", "out", "tmp", "__pycache__", "node_modules"}
 TEST_MODES = ("folder", "beside", "off")
@@ -37,6 +45,15 @@ class Layout:
     tests: str
     skip: frozenset[str]
     front: bool = False
+    marker: str = ""
+    code: tuple[str, ...] = (".py",)
+    file_table: bool = False
+    feature_map: bool = False
+    imports: bool = False
+    public: bool = False
+    banned: tuple[str, ...] = ()
+    only_at: dict[str, str] = field(default_factory=dict)
+    extra: bool = False
 
 
 def _safe(pattern: str) -> bool:
@@ -47,11 +64,28 @@ def load(root: Path) -> Layout:
     table = typed_table(root, "structure", STRUCTURE_DEFAULTS)
     if table["tests"] not in TEST_MODES:
         raise ConfigError(f"devkit.toml [structure] tests must be one of {', '.join(TEST_MODES)}")
-    bad = [p for p in [*table["roots"], *table["fixed"]] if not _safe(p)]
+    more = feature_table(root)
+    paths = [*table["roots"], *table["fixed"], *more["banned"], *more["only_at"].values()]
+    bad = [p for p in paths if not _safe(p)]
     if bad:
         raise ConfigError(f"devkit.toml [structure] paths must stay in the repo: {', '.join(bad)}")
     skip = frozenset(skip_set(root, SKIP))
-    return Layout(tuple(table["roots"]), tuple(table["fixed"]), table["tests"], skip, has_table(root, "frontmatter"))
+    return Layout(
+        tuple(table["roots"]),
+        tuple(table["fixed"]),
+        table["tests"],
+        skip,
+        has_table(root, "frontmatter"),
+        marker=more["marker"],
+        code=tuple(more["code"]),
+        file_table=more["file_table"],
+        feature_map=more["feature_map"],
+        imports=more["imports"],
+        public=more["public"],
+        banned=tuple(more["banned"]),
+        only_at=dict(more["only_at"]),
+        extra=bool(feature_keys(root)),
+    )
 
 
 def rel(root: Path, path: Path) -> str:
@@ -69,7 +103,12 @@ def root_folders(root: Path, layout: Layout) -> list[Path]:
 
 
 def feature_folders(root: Path, layout: Layout) -> list[Path]:
-    return [c for r in root_folders(root, layout) for c in sorted(r.iterdir()) if is_feature(c, layout.skip)]
+    return [
+        c
+        for r in root_folders(root, layout)
+        for c in sorted(r.iterdir())
+        if is_feature(c, layout.skip) and (not layout.marker or (c / layout.marker).is_file())
+    ]
 
 
 def agents_check(root: Path, folder: Path, named: bool, front: bool = False) -> list[Problem]:
@@ -137,7 +176,43 @@ def lint(root: Path, layout: Layout) -> list[Problem]:
     for path in visible_todos(root, layout.skip):
         if path not in features and (path.parent / "AGENTS.md").is_file():
             out.extend(todo_check(root, path, layout.front))
-    return out + lone_todos(root, layout, features)
+    return out + lone_todos(root, layout, features) + feature_checks(root, layout)
+
+
+def folder_checks(root: Path, folder: Path, layout: Layout) -> list[Problem]:
+    out: list[Problem] = []
+    if layout.file_table:
+        where = rel(root, folder / "AGENTS.md")
+        out.extend(Problem(where, "FS-08", text) for text in file_table_problems(folder, layout.code))
+    if layout.extra and layout.tests == "folder" and python_files(folder, layout.skip):
+        out.extend(Problem(rel(root, folder), "FS-13", text) for text in tests_folder_problems(folder, layout.skip))
+    return out
+
+
+def root_checks(root: Path, top: Path, names: list[str], layout: Layout) -> list[Problem]:
+    path = top / "AGENTS.md"
+    where = rel(root, path)
+    out: list[Problem] = []
+    if layout.feature_map:
+        out.extend(Problem(where, "FS-09", text) for text in map_problems(top, names))
+    if not (layout.imports or layout.public):
+        return out
+    declared = feature_map(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    if layout.imports:
+        out.extend(Problem(where, "FS-11", f"a cycle in the feature map: {', '.join(c)}") for c in cycles(declared))
+    else:
+        declared = {name: set(names) for name in names}
+    found = import_problems(top, declared, names, layout.public, layout.skip, root)
+    return out + [Problem(place, code, text) for place, code, text in found]
+
+
+def feature_checks(root: Path, layout: Layout) -> list[Problem]:
+    features = feature_folders(root, layout)
+    out = [problem for folder in features for problem in folder_checks(root, folder, layout)]
+    for top in root_folders(root, layout):
+        out.extend(root_checks(root, top, [f.name for f in features if f.parent == top], layout))
+    found = layout_problems(root, list(layout.banned), layout.only_at, layout.skip)
+    return out + [Problem(place, "FS-14", text) for place, text in found]
 
 
 def main(argv: list[str] | None = None) -> int:

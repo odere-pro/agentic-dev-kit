@@ -68,6 +68,103 @@
   },
   "git": null
  },
+ "house-rules/feature-folder-behaviour": {
+  "files": {
+   "Makefile": "8e9d2d32d6d1845a",
+   "build/out.txt": "fixture",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:house-rules/src/devkit_config",
+   "devkit_context": "link:house-rules/src/devkit_context",
+   "devkit_lints": "link:house-rules/src/devkit_lints",
+   "devkit_privacy": "link:house-rules/src/devkit_privacy",
+   "src/AGENTS.md": "fixture",
+   "src/alpha/AGENTS.md": "fixture",
+   "src/alpha/TODO.md": "fixture",
+   "src/alpha/__init__.py": "fixture",
+   "src/alpha/docs/note.md": "fixture",
+   "src/alpha/one.py": "fixture",
+   "src/alpha/tests/test_alpha.py": "fixture",
+   "src/beta/AGENTS.md": "fixture",
+   "src/beta/TODO.md": "fixture",
+   "src/beta/__init__.py": "fixture",
+   "src/beta/tests/helpers.py": "fixture",
+   "src/beta/tests/test_beta.py": "fixture",
+   "src/beta/two.py": "fixture",
+   "src/delta/AGENTS.md": "fixture",
+   "src/delta/TODO.md": "fixture",
+   "src/delta/__init__.py": "fixture",
+   "src/delta/tests/test_delta.py": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
+ "house-rules/feature-folder-new-module": {
+  "files": {
+   "Makefile": "8e9d2d32d6d1845a",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:house-rules/src/devkit_config",
+   "devkit_context": "link:house-rules/src/devkit_context",
+   "devkit_lints": "link:house-rules/src/devkit_lints",
+   "devkit_privacy": "link:house-rules/src/devkit_privacy",
+   "docs/guide.md": "fixture",
+   "src/AGENTS.md": "fixture",
+   "src/alpha/AGENTS.md": "fixture",
+   "src/alpha/TODO.md": "fixture",
+   "src/alpha/__init__.py": "fixture",
+   "src/alpha/one.py": "fixture",
+   "src/alpha/tests/test_one.py": "fixture",
+   "src/beta/AGENTS.md": "fixture",
+   "src/beta/TODO.md": "fixture",
+   "src/beta/__init__.py": "fixture",
+   "src/beta/tests/conftest.py": "fixture",
+   "src/beta/tests/test_two.py": "fixture",
+   "src/beta/two.py": "fixture",
+   "src/notes/README.md": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
+ "house-rules/feature-folder-scaffold": {
+  "files": {
+   "Makefile": "8e9d2d32d6d1845a",
+   "devkit.toml": "fixture",
+   "devkit_config": "link:house-rules/src/devkit_config",
+   "devkit_context": "link:house-rules/src/devkit_context",
+   "devkit_lints": "link:house-rules/src/devkit_lints",
+   "devkit_privacy": "link:house-rules/src/devkit_privacy",
+   "docs/guide.md": "fixture",
+   "src/AGENTS.md": "fixture",
+   "src/alpha/AGENTS.md": "fixture",
+   "src/alpha/TODO.md": "fixture",
+   "src/alpha/__init__.py": "fixture",
+   "src/alpha/one.py": "fixture",
+   "src/alpha/tests/test_one.py": "fixture",
+   "src/beta/AGENTS.md": "fixture",
+   "src/beta/TODO.md": "fixture",
+   "src/beta/__init__.py": "fixture",
+   "src/beta/tests/conftest.py": "fixture",
+   "src/beta/tests/test_two.py": "fixture",
+   "src/beta/two.py": "fixture",
+   "src/notes/README.md": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
  "house-rules/frontmatter-behaviour": {
   "files": {
    "Makefile": "8e9d2d32d6d1845a",
