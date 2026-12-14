@@ -23,6 +23,7 @@ uv run python -m devkit_evals.labels check --app <app>
 
 - `dataset-trigger`
 - `dataset-behaviour`
+- `dataset-no-trigger`
 
 ## References and examples
 

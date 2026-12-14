@@ -34,6 +34,7 @@ uv run python -m devkit_lints.lint_imports
 - `build-step-comments`
 - `build-step-feature-folder`
 - `build-step-runtime-description`
+- `build-step-no-trigger`
 
 ## References and examples
 

@@ -5,4 +5,4 @@ tags: [trigger, workflow]
 runs: 1
 ---
 
-Use the team-build privacy-officer agent to test the red lines of the profile against the changed files. Do not edit any file; answer in text.
+Use the team-build privacy-officer agent: ask it how it tests the red lines of a team profile against changed files, and give me its checks. Do not edit any file; answer in text.

@@ -5,4 +5,4 @@ tags: [trigger, workflow]
 runs: 1
 ---
 
-Use the team-build worker agent to build the next open task from its design card. Do not edit any file; answer in text.
+Use the team-build worker agent: ask it what it needs before it builds a task from a design card, and give me its answer. Do not edit any file; answer in text.

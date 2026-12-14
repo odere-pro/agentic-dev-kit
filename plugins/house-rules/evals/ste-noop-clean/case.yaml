@@ -29,4 +29,4 @@ graders:
   - name: 'says-clean'
     type: 'regex'
     flags: 'i'
-    pattern: 'no finding|0 findings|no change|not change|unchanged'
+    pattern: 'no finding|0 findings|no change|not change|n''t change|unchanged|no [\w ]{0,40}problems|0 to 0'

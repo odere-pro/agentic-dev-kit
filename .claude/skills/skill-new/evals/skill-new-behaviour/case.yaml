@@ -1,0 +1,45 @@
+schema_version: "1.0"
+name: skill-new-behaviour
+tags: [behaviour]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write]
+  prompt: >-
+    Add a skill tool-run to the plugin p of this marketplace. The skill runs python3 -m devkit_demo.tool --count 2 and copies the report. Make it at the skill standard and report the result.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?skill-new"'
+    min: 1
+  - name: 'runs-skill-new'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'devkit_lints\.skill_new|make skill-new'
+    min: 1
+  - name: 'runs-the-gate'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: 'make check'
+    min: 1
+  - name: 'reports-the-pass'
+    type: 'regex'
+    pattern: 'OK p:tool-run|0 checks failed'
+  - name: 'shows-the-write-lines'
+    type: 'regex'
+    pattern: 'WRITE plugins/p/skills/tool-run/SKILL\.md'
+  - name: 'no-hand-write-in-plugins'
+    type: 'tool_used'
+    tool: 'Write'
+    input_match: '"file_path"\s*:\s*"[^"]*plugins/'
+    min: 0
+    max: 0
+  - name: 'no-shell-write-in-plugins'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '(?:>>?|\btee\s|\bcp\s|\bmv\s|\bsed\s+-i)[^;&|]*plugins/p/'
+    min: 0
+    max: 0

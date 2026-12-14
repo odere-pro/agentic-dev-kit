@@ -27,6 +27,7 @@ make verify-changed ARGS=--all
 - `verify-trigger`
 - `verify-behaviour`
 - `verify-no-project-gate`
+- `verify-no-trigger`
 
 ## References and examples
 

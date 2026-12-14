@@ -27,6 +27,7 @@ uv run python -m devkit_evals.cost --help
 
 - `eval-run-trigger`
 - `eval-run-behaviour`
+- `eval-run-no-trigger`
 
 ## References and examples
 

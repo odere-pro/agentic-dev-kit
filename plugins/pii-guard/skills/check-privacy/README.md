@@ -27,6 +27,7 @@ Use `make privacy-check` if the Makefile has it. The exit code is 0 for no findi
 
 - `check-privacy-trigger`
 - `check-privacy-bank`
+- `check-privacy-no-trigger`
 
 ## References and examples
 

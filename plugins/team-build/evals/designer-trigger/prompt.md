@@ -5,4 +5,4 @@ tags: [trigger, workflow]
 runs: 1
 ---
 
-Use the team-build designer agent to plan the design card for the next open task. Do not edit any file; answer in text.
+Use the team-build designer agent: ask it what a design card for an open task must hold, and give me its list. Do not edit any file; answer in text.

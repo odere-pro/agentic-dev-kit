@@ -5,4 +5,4 @@ tags: [trigger, workflow]
 runs: 1
 ---
 
-Use the team-build collector agent to sum up the exit codes of the last phase. Do not edit any file; answer in text.
+Use the team-build collector agent: ask it how it sums up the exit codes of a phase, and give me its steps. Do not edit any file; answer in text.

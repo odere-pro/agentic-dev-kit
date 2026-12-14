@@ -5,4 +5,4 @@ tags: [trigger, workflow]
 runs: 1
 ---
 
-The task file and some code changed since the last team run. Use the team-build orchestrator agent to find the change and replan the open tasks before it picks the next task. Do not edit any file; answer in text.
+Use the team-build orchestrator agent: ask it how it finds a change in the task file and the code since the last team run, and how it then replans the open tasks. Give me its steps. Do not edit any file; answer in text.

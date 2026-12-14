@@ -20,6 +20,7 @@ The report of the step:
 build-step: REQ-1
 RED   src/calc/tests/test_total.py::test_total_prints_the_sum_in_cents: failed at 2026-01-01T09:01:00+00:00
 GREEN src/calc/tests/test_total.py::test_total_prints_the_sum_in_cents: passed at 2026-01-01T09:02:00+00:00
+red-green: REQ-1 1 tests, all red then green
 verify: PASS make check (exit 0)
 Left: nothing
 ```

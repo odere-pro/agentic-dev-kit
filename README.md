@@ -40,6 +40,10 @@ claude plugin install team-build@agentic-dev-kit --scope project
 
 A project that uses the kit has no Makefile for the optional make targets that the skills name. Add the file `docs/devkit.mk` with an `include` line in the project Makefile. It holds one target for each of them.
 
+## Make a skill
+
+Each skill of the marketplace has the same shape. To add a skill, or to bring an old skill up to the standard, use the project skill [`skill-new`](.claude/skills/skill-new/README.md). `make skill-standard` reports each skill that is not at the standard.
+
 ## Settings
 
 Put a `devkit.toml` in the project root. The tools read it. A missing file gives the defaults.

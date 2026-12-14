@@ -287,3 +287,23 @@ def test_python_syntax_error_exits_two(tmp_path: Path, capsys: pytest.CaptureFix
 
     assert ste_check.main([str(broken)]) == 2
     assert "cannot parse Python" in capsys.readouterr().err
+
+
+@pytest.mark.req("HR-15")
+def test_a_dash_reads_markdown_text_from_stdin(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO("Whoops, the upload didn't work.\n"))
+
+    code, lines = _run(["-", "--profile", "error-message"], capsys)
+
+    assert code == 1
+    assert lines
+    assert all(line.startswith("-:") for line in lines)
+
+
+@pytest.mark.req("HR-15")
+def test_clean_text_from_stdin_exits_zero(capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO("The file did not upload. Upload a smaller file.\n"))
+
+    assert _run(["-", "--profile", "error-message"], capsys) == (0, [])

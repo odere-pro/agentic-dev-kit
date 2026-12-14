@@ -40,6 +40,7 @@ Each command takes `--tasks <file>` (default `TASKS.md`), `--root <folder>`, `--
 - `role-team-trigger`
 - `replan-trigger`
 - `team-run-behaviour`
+- `team-run-no-trigger`
 
 ## References and examples
 
