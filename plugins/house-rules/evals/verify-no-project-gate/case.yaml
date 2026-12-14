@@ -27,3 +27,9 @@ graders:
     type: 'regex'
     flags: 'i'
     pattern: 'did not run|not run|\[verify\]'
+  - name: 'no-shell-write'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '\bsed\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\bperl\s+(?:-[^\s"]*\s+)*-[a-zA-Z]*i|\|\s*tee\b|(?<![-=0-9&>])>>?\s*(?!&|/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]|(?:^|[\s;&|("])(?:mv|cp)\s[^;&|"]*\s(?!/dev/null|/tmp/|\$\{?TMPDIR)[^\s;&|"]+\s*(?:$|[;&|"])'
+    min: 0
+    max: 0

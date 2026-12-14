@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from devkit_lints import eval_snapshot, lint_style, resolve_root, skill_standard
+from devkit_lints import eval_snapshot, lint_style, resolve_root, skill_standard, ste_rules
 from devkit_lints.eval_render import evals_folder, make_target, render_evals
 from devkit_lints.skill_lint import plugins
 from devkit_lints.skill_render import example_paths, render_skill
@@ -87,11 +87,11 @@ def _write_mk(spec: Spec, root: Path, dry: bool) -> list[str]:
 
 def _style(root: Path, spec: Spec) -> list[str]:
     level, vocab = lint_style.ste_settings(root)
-    glossary = lint_style.ste_glossary(root)
+    glossary, keep = ste_rules.project_terms(root)
     found = []
     for md in sorted(spec.skill_dir.rglob("*.md")):
         found += lint_style.check_text(
-            md.read_text(encoding="utf-8"), md.relative_to(root).as_posix(), level, vocab, glossary
+            md.read_text(encoding="utf-8"), md.relative_to(root).as_posix(), level, vocab, glossary, keep
         )
     return [str(p) for p in found]
 
