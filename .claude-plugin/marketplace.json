@@ -3,7 +3,7 @@
   "owner": {
     "name": "odere-pro"
   },
-  "description": "Plugins for work with AI coding agents: PII guards, regulation checks, house rules, a work log, a gateway guard, evals and two teams.",
+  "description": "Plugins for work with AI coding agents: PII guards, regulation checks, house rules, a gateway guard, evals and two teams.",
   "plugins": [
     {
       "name": "pii-guard",

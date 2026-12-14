@@ -20,7 +20,7 @@ Bottom line: fix the 4 held items, check every model of a chain, and add the AI 
 | RC-21 | `chains.py` replaces `pairs.py`. Each member has chain number, position from 1, ref, model and route. The label is "chain N model P" |
 | RC-22 | GDPR-10, GDPR-11 and IEC62304-01 check every member of every chain: `zdr: true` and `data_collection: deny` on each cloud route, host on `allowed_hosts`, fixed `id` |
 | RC-23 | Run-1 `pairs:` entry N reads as chain N of 2 models. A file with `pairs:` and chains, or 2 chains with one number, gives `FAIL` with the line. No chain gives `SKIP` |
-| RC-24 | `ai_inventory.py` (from the case-study `scripts/ai_inventory.py` at `d916220`) has its own pydantic schema with `extra="ignore"`. It imports no other plugin and no app package |
+| RC-24 | `ai_inventory.py` has its own pydantic schema with `extra="ignore"`. It imports no other plugin and no app package |
 | RC-25 | The inventory page has one row per chain: role, chain, models in order, routes, open or closed weights, data class, owner role name. A role without chains gives one row for its `primary` |
 | RC-26 | Inventory findings, exit 1: role without owner, chain ref not in `models`, `open_weights` not set, call site with an unknown role, provider import outside `gateway_factory`, page differs. Bad models file: exit 2 |
 | RC-27 | `skill.md.tmpl` renders a "Tools" section from `Meta.tools`. The `ai-act` skill names `python -m devkit_regcheck.ai_inventory`. `skills.py` drift gives exit 1 |
@@ -56,4 +56,4 @@ New `[regcheck]` keys with defaults: `loader_paths = []`, `ai_inventory = "docs/
 
 - `pyproject.toml`: script `devkit-ai-inventory = "devkit_regcheck.ai_inventory:main"`.
 - `Makefile`: `ai-inventory` target (`$(UV) python -m devkit_regcheck.ai_inventory $(if $(WRITE),--write,)`).
-- `marketplace.json`: reg-check version 0.4.0 (the worker sets it in `plugin.json`); description names chains and the AI inventory. `docs/migration.md`: row `ai-inventory` moves to reg-check. `devkit.toml`: no new key.
+- `marketplace.json`: reg-check version 0.4.0 (the worker sets it in `plugin.json`); description names chains and the AI inventory. `devkit.toml`: no new key.

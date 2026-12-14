@@ -10,6 +10,11 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### house-rules 0.9.0: no reference to other repositories
+
+- The migration page `docs/migration.md` and the run-2 task log are removed. The design cards and the decision records name no source repository.
+- house-rules: `lint_general` now also scans `docs/delivery/`. Its message names a project-specific word.
+
 ### house-rules 0.9.0: the root TODO.md heading
 
 - `lint_structure` FS-04 accepts any `# TODO: <name>` heading in the root `TODO.md`. Before, it wanted the name of the clone folder. A git worktree with another folder name failed, and a clone with the repo name passed. A feature folder still needs `# TODO: <folder>`.
@@ -43,12 +48,10 @@ This file lists the changes of each plugin release. The owner sets the tags.
 - New key `[lints] ste_keep`: words that keep their meaning in the project. The Simplified Technical English (STE) check gives no "do not use" finding for them. The `ste` skill lists such words under "Words to keep" and does not replace them.
 - New eval cases `verify-no-project-gate` and `ste-fix-keep-domain-words`.
 
-### Removed: work-log
+### house-rules, team-build: the acceptance key and the evidence page
 
-- The `work-log` plugin is removed from the marketplace and the repo. Git history keeps its code.
-- Its skill, its hooks, the make targets `worklog`, `acceptance`, `approve` and `verify`, and the `[worklog]` table of `devkit.toml` are gone.
-- house-rules: the key `[worklog] acceptance` is now `[evidence] acceptance`. The default is `{app}/spec/acceptance.yaml`. `test-intent` reads it.
-- house-rules: the evidence page no longer has the sections "Verify rows" and "Work log rows". `devkit_lints.evidence` has no `--app` option now.
+- house-rules: `test-intent` reads the key `[evidence] acceptance`. The default is `{app}/spec/acceptance.yaml`.
+- house-rules: the evidence page has no "Verify rows" section now. `devkit_lints.evidence` has no `--app` option now.
 - team-build: the stop callback has the name `logAdd`. It runs the log command of the profile, as before.
 
 ### Evals, install path and manifests
@@ -78,7 +81,7 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ### All plugins: each plugin runs alone
 
-- Each plugin with a `src/` folder runs from its own folder: `PYTHONPATH=<plugin>/src python3 -m devkit_<package>` needs no sibling plugin. `reg-check`, `house-rules`, `eval-kit` and `work-log` hold byte-equal copies of `devkit_config`, and `reg-check`, `house-rules` and `work-log` also hold `devkit_privacy`. The source stays in `pii-guard` ([ADR 0004](docs/adr/0004-each-plugin-runs-alone.md)).
+- Each plugin with a `src/` folder runs from its own folder: `PYTHONPATH=<plugin>/src python3 -m devkit_<package>` needs no sibling plugin. `reg-check`, `house-rules` and `eval-kit` hold byte-equal copies of `devkit_config`, and `reg-check` and `house-rules` also hold `devkit_privacy`. The source stays in `pii-guard` ([ADR 0004](docs/adr/0004-each-plugin-runs-alone.md)).
 - New lint `shared_copies` and target `make lint-shared`, in `make check`. Codes SC-01 to SC-04: a file is missing from a copy, differs, is extra, or a plugin imports a shared package and has no copy.
 - New test `test_run_alone`: it copies one plugin folder to a temporary folder. It imports each module and runs `--help` of each command, with no other plugin on the path.
 - mypy, pytest and coverage skip the copies, so each shared module is checked and counted once.

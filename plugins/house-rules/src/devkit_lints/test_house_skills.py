@@ -90,7 +90,7 @@ def test_each_new_skill_and_agent_has_an_eval_case() -> None:
 
 
 @pytest.mark.req("HR-12")
-def test_no_case_study_word_in_new_files() -> None:
+def test_no_project_specific_word_in_new_files() -> None:
     files = [
         "skills/build-step/SKILL.md",
         "skills/verify/SKILL.md",

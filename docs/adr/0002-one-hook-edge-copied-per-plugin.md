@@ -35,8 +35,4 @@ Option 2.
 ## Consequences
 
 - To change the edge, edit the source, then copy it to each plugin that holds a copy.
-- The pii-guard, work-log and gateway-guard hooks still use their own `hooklib.py`. A move to `hook_io.py` changes how they fail, so each plugin moves in its own change.
-
-## Note, 2026-12-13
-
-The `work-log` plugin was removed on 2026-12-13. Git history keeps its code. The text above stays as the record of the decision.
+- The pii-guard and gateway-guard hooks still use their own `hooklib.py`. A move to `hook_io.py` changes how they fail, so each plugin moves in its own change.

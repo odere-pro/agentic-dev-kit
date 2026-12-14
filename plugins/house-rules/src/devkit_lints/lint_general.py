@@ -9,7 +9,6 @@ from devkit_lints import resolve_root
 
 SCAN_DIRS = ("plugins", "docs")
 SKIP_PARTS = {"out", ".venv", "__pycache__", "node_modules", ".git"}
-SKIP_PREFIXES = (("docs", "delivery"),)
 WORDS = (
     "referral" + "-check",
     "ticket" + "-radar",
@@ -24,9 +23,7 @@ ID_RE = re.compile(r"(?<![A-Za-z0-9])([RT]-M\d+)(?![A-Za-z0-9])")
 
 
 def _skipped(rel: tuple[str, ...]) -> bool:
-    if SKIP_PARTS & set(rel):
-        return True
-    return any(rel[: len(prefix)] == prefix for prefix in SKIP_PREFIXES)
+    return bool(SKIP_PARTS & set(rel))
 
 
 def _files(root: Path) -> list[Path]:
@@ -60,13 +57,13 @@ def scan(root: Path) -> list[tuple[str, int, str]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="No case-study words in plugins/ and docs/.")
+    ap = argparse.ArgumentParser(description="No project-specific words in plugins/ and docs/.")
     ap.add_argument("--root", type=Path, default=None)
     args = ap.parse_args(argv)
     root = resolve_root(args.root)
     hits = scan(root)
     for rel, line, word in hits:
-        print(f"{rel}:{line}: case-study word '{word}'; use a general term")
+        print(f"{rel}:{line}: project-specific word '{word}'; use a general term")
     print(f"lint-general: {len(hits)} hits")
     return 1 if hits else 0
 

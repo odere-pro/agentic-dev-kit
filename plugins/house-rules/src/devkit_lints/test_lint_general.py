@@ -35,11 +35,11 @@ def test_requirement_ids_are_found_in_docs(tmp_path: Path) -> None:
     assert [(f[1], f[2]) for f in found] == [(1, REQ), (1, TREQ)]
 
 
-def test_out_and_delivery_folders_are_skipped(tmp_path: Path) -> None:
+def test_out_folders_are_skipped_and_delivery_docs_are_scanned(tmp_path: Path) -> None:
     _write(tmp_path, "docs/delivery/a.md", f"{APP}\n")
     _write(tmp_path, "plugins/p/out/a.md", f"{APP}\n")
     _write(tmp_path, "other/a.md", f"{APP}\n")
-    assert lint_general.scan(tmp_path) == []
+    assert lint_general.scan(tmp_path) == [("docs/delivery/a.md", 1, APP)]
 
 
 def test_clean_text_and_embedded_letters_pass(tmp_path: Path) -> None:
