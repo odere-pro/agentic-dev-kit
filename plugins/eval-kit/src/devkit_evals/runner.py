@@ -17,6 +17,7 @@ from devkit_evals.report import render, results_name
 Task = Callable[[Case], Awaitable[object]]
 Timer = Callable[[], float]
 Status = Literal["PASS", "FAIL", "REPORT", "NO DATA"]
+FAILED_STATUSES = frozenset({"FAIL", "NO DATA"})
 RATE_METRIC = "pass_rate"
 CONSISTENCY_METRIC = "pass_k"
 LATENCY_METRIC = "p95_latency_s"
@@ -132,8 +133,19 @@ class EvalReport:
     app_notes: tuple[str, ...] = ()
 
     @property
+    def failed(self) -> list[str]:
+        overall = [v.metric for v in self.verdicts if v.status in FAILED_STATUSES]
+        split = [
+            f"{v.metric} ({name})"
+            for name, part in self.splits.items()
+            for v in part.verdicts
+            if v.status in FAILED_STATUSES
+        ]
+        return [*overall, *split]
+
+    @property
     def passed(self) -> bool:
-        return all(v.status in {"PASS", "REPORT"} for v in self.verdicts)
+        return not self.failed
 
 
 def exact_match(case: Case, output: object) -> CaseScore:

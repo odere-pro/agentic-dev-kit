@@ -87,3 +87,12 @@ def test_split_without_cases_for_a_metric_leaves_that_row_out(tmp_path: Path) ->
     assert [v.metric for v in found["test"].verdicts] == ["only_test"]
     assert found["test"].verdicts[0].status == "PASS"
     assert found["dev"].verdicts == ()
+
+
+def test_a_threshold_that_fails_on_one_split_fails_the_run(tmp_path: Path) -> None:
+    eval_dir = _write_app(tmp_path, {"pass_k": {"min": 0.3, "req": "EK-01"}})
+    assert _run(tmp_path, "--runs", "1") == 1
+    text = _results(eval_dir)
+    assert "| pass_k | EK-01 | >= 0.3 | 0.333" in text.split("## Split: dev")[0]
+    assert "- Overall: FAIL" in text
+    assert "Failed thresholds: pass_k (dev)." in _notes_section(text)

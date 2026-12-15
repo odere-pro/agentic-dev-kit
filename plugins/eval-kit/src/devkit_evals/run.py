@@ -116,7 +116,7 @@ def main(argv: list[str] | None = None, now: datetime | None = None, timer: Time
     except EvalError as exc:
         print(f"eval: {exc}", file=sys.stderr)
         return 2
-    failed = [v.metric for v in report.verdicts if v.status in {"FAIL", "NO DATA"}]
+    failed = report.failed
     model = report.model
     print(f"eval: {args.app}: {model.cases_all_pass} of {len(model.case_ids)} cases pass in all {args.runs} runs")
     written = args.root / args.app / "eval" / report.results_file
