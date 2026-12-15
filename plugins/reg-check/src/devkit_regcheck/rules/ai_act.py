@@ -59,9 +59,9 @@ RULES = [
         "AIA-04",
         "Use is logged",
         "Art 12, 19",
-        c.needs_code("AIA-04", "AuditWriter", "each AI use writes an AuditEvent"),
+        c.needs_audit_call("AIA-04", "each AI use writes an AuditEvent"),
         why="AI Act Art 12, 19: each use of the system needs a log record",
-        fix="Call AuditWriter on each model call",
+        fix="Call the audit writer (setting audit_call) on each model call",
     ),
     Rule(
         "AIA-05",

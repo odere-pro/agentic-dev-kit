@@ -10,6 +10,12 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### reg-check and eval-kit: three fixes for an app at stage build
+
+- reg-check: the code checks do not read the folder `.claude`. A copy of the app code in a session worktree under `.claude/worktrees` no longer gives a FAIL row, such as GDPR-10.
+- reg-check: PDL-01 and AIA-04 look for the name in the setting `audit_call` of `devkit.toml`. Before, they looked for the fixed name `AuditWriter`.
+- eval-kit: a threshold that fails on one split fails the run. `Overall` shows FAIL, `Failed thresholds` gives the metric with the split name, such as `pass_k (dev)`, and the exit code is 1.
+
 ### team-build 0.7.0: a default mode for deliver requests
 
 - team-build: a deliver request runs with devkit. The skill `team-run` picks the mode first. The words of the owner win. If the owner names no mode, the new command `python -m devkit_tasks mode` gives the default from the key `mode` of the `[team]` table in `devkit.toml`.

@@ -24,7 +24,7 @@ An eval result must come from code, with the same cases and the same thresholds 
 | `calls.py` | One row for each model call in `eval/calls.jsonl`: ids, model label, token counts and timings, never text. A task that calls the gateway returns `traced(output, *gateway_results)` |
 | `cost.py` | Tokens, cost and latency for each model call. Prices come from `models.<label>.price` in `models.yaml`. A model without a price prints `cost: no price`. Exit 2 when the files are bad or hold no calls |
 | `metrics.py` | pass^k, Cohen's kappa, the Wilson interval and percentiles in plain Python |
-| `notes.py` | Run notes: run size, warm-up time, file hashes before and after the run, and failed thresholds. An app adds lines through a `module:function` of (report, cases) |
+| `notes.py` | Run notes: run size, warm-up time, file hashes before and after the run, and failed thresholds. A threshold that fails on one split shows with the split name, such as `pass_k (dev)`. An app adds lines through a `module:function` of (report, cases) |
 | `report.py` | The report: run facts, label agreement, counts with Wilson intervals, each miss and the verdicts. A real run writes `eval/RESULTS.md`, a sample run writes `eval/RESULTS.sample.md` |
 | `run.py` | Command `python -m devkit_evals.run`. Exit 0 when each threshold passes, 1 when one fails or has no data, 2 when the eval cannot start |
 

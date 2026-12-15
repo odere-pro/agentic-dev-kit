@@ -18,7 +18,7 @@ Run the eval and report the counts. Give exactly one of `CHAIN` or `MODEL`. `PAI
 
 ## Rules
 
-- Exit 0 means all thresholds pass. Exit 1 means one failed or had no data. Exit 2 means the run did not start.
+- Exit 0 means all thresholds pass, overall and on each split. Exit 1 means one failed or had no data, overall or on one split. Exit 2 means the run did not start.
 - A chain with a cloud model and an empty key variable stops with exit 2 before any call.
 - Never edit labels or thresholds. Never freeze the test split.
 - Never name a model that the run did not use.

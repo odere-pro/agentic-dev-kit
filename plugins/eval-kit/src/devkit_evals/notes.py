@@ -14,7 +14,6 @@ if TYPE_CHECKING:
 
 WATCHED_FILES = (DIGEST_FILE, CASES_FILE, THRESHOLDS_FILE)
 ABSENT = "absent"
-FAILED_STATUSES = frozenset({"FAIL", "NO DATA"})
 
 NotesFn = Callable[["EvalReport", Sequence["Case"]], Sequence[str]]
 
@@ -66,12 +65,11 @@ def _hash_lines(facts: RunFacts) -> list[str]:
 def generic_notes(report: EvalReport) -> list[str]:
     cases = len(report.model.case_ids)
     runs = report.info.runs
-    failed = [v.metric for v in report.verdicts if v.status in FAILED_STATUSES]
     return [
         f"Run size: {cases} cases x {runs} runs = {cases * runs} model calls.",
         *_warm_up_line(report.facts),
         *_hash_lines(report.facts),
-        f"Failed thresholds: {', '.join(failed) or 'none'}.",
+        f"Failed thresholds: {', '.join(report.failed) or 'none'}.",
     ]
 
 

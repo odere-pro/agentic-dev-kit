@@ -8,9 +8,9 @@ RULES = [
         "PDL-01",
         "Audit line per check that reads patient data",
         "PDL 4 kap 3 §, HSLF-FS 2016:40 4 kap",
-        c.needs_code("PDL-01", "AuditWriter", "every patient read writes an AuditEvent"),
+        c.needs_audit_call("PDL-01", "every patient read writes an AuditEvent"),
         why="PDL 4 kap 3 §: each read of patient data must leave a trace for log follow-up",
-        fix="Call AuditWriter on each patient read",
+        fix="Call the audit writer (setting audit_call) on each patient read",
     ),
     Rule(
         "PDL-02",

@@ -3,13 +3,24 @@ from __future__ import annotations
 import io
 import re
 import tokenize
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from devkit_regcheck.core import REG_IDS, Check, Ctx, Finding, declared_ids
 from devkit_regcheck.loader import load_models
 
-SKIP_DIRS = {".venv", ".git", "node_modules", "__pycache__", "out", "tmp", ".mypy_cache", ".ruff_cache", "vendor"}
+SKIP_DIRS = {
+    ".claude",
+    ".venv",
+    ".git",
+    "node_modules",
+    "__pycache__",
+    "out",
+    "tmp",
+    ".mypy_cache",
+    ".ruff_cache",
+    "vendor",
+}
 SKILLS_DIR = Path(__file__).resolve().parents[2] / "skills"
 PROVIDER_IMPORT = re.compile(r"^\s*(?:from|import)\s+(openai|anthropic|ollama|litellm|pydantic_ai\.providers)\b", re.M)
 INCLUDE_CONTENT_TRUE = re.compile(r"include_content\s*=\s*True")
@@ -24,15 +35,14 @@ LOG_TEXT = re.compile(
 )
 
 
-def py_files(base: Path, *, tests: bool = False) -> Iterator[Path]:
+def walk(base: Path, pattern: str) -> Iterator[Path]:
     if not base.is_dir():
         return
-    for p in base.rglob("*.py"):
-        if SKIP_DIRS & set(p.relative_to(base).parts):
-            continue
-        if not tests and _is_test(p):
-            continue
-        yield p
+    yield from (p for p in base.rglob(pattern) if not SKIP_DIRS & set(p.relative_to(base).parts))
+
+
+def py_files(base: Path, *, tests: bool = False) -> Iterator[Path]:
+    yield from (p for p in walk(base, "*.py") if tests or not _is_test(p))
 
 
 def _is_test(p: Path) -> bool:
@@ -74,7 +84,7 @@ def has_test(ctx: Ctx, req: str) -> bool:
 
 
 def prompt_files(ctx: Ctx) -> list[Path]:
-    return sorted(p for p in ctx.app_dir.rglob("*.md") if "prompts" in p.parent.relative_to(ctx.app_dir).parts)
+    return sorted(p for p in walk(ctx.app_dir, "*.md") if "prompts" in p.parent.relative_to(ctx.app_dir).parts)
 
 
 def prompts_versioned(rule: str) -> Check:
@@ -231,6 +241,21 @@ def _tied_to_unbuilt(ctx: Ctx, rule: str, msg: str) -> Finding | None:
 
 
 def needs_code(rule: str, needle: str, msg: str) -> Check:
+    return _needs(rule, lambda _ctx: needle, msg)
+
+
+def needs_audit_call(rule: str, msg: str) -> Check:
+    found = _needs(rule, lambda ctx: ctx.cfg.text("audit_call"), msg)
+
+    def check(ctx: Ctx) -> list[Finding]:
+        if ctx.building() and not ctx.cfg.text("audit_call"):
+            return [Finding(rule, "FAIL", "set [regcheck] audit_call in devkit.toml", "devkit.toml")]
+        return found(ctx)
+
+    return check
+
+
+def _needs(rule: str, needle_for: Callable[[Ctx], str], msg: str) -> Check:
     def check(ctx: Ctx) -> list[Finding]:
         if not ctx.building():
             why = "stage scaffold" if ctx.has_code() else "no app code yet"
@@ -238,6 +263,7 @@ def needs_code(rule: str, needle: str, msg: str) -> Check:
         tied = _tied_to_unbuilt(ctx, rule, msg)
         if tied:
             return [tied]
+        needle = needle_for(ctx)
         if any(needle in code_text(p) for p in py_files(ctx.src)):
             return []
         return [Finding(rule, "FAIL", msg, ctx.rel(ctx.src))]
