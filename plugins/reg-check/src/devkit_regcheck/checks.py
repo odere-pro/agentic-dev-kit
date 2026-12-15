@@ -245,7 +245,14 @@ def needs_code(rule: str, needle: str, msg: str) -> Check:
 
 
 def needs_audit_call(rule: str, msg: str) -> Check:
-    return _needs(rule, lambda ctx: ctx.cfg.text("audit_call"), msg)
+    found = _needs(rule, lambda ctx: ctx.cfg.text("audit_call"), msg)
+
+    def check(ctx: Ctx) -> list[Finding]:
+        if ctx.building() and not ctx.cfg.text("audit_call"):
+            return [Finding(rule, "FAIL", "set [regcheck] audit_call in devkit.toml", "devkit.toml")]
+        return found(ctx)
+
+    return check
 
 
 def _needs(rule: str, needle_for: Callable[[Ctx], str], msg: str) -> Check:

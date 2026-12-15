@@ -23,7 +23,7 @@ def _schema_forbids_extra(ctx: Ctx) -> list[Finding]:
 
 def _has_injection_case(ctx: Ctx) -> list[Finding]:
     folder = ctx.cfg.path("eval_dir", ctx.app)
-    files = [p for p in folder.rglob("*") if p.suffix in EVAL_SUFFIXES] if folder and folder.is_dir() else []
+    files = [p for p in c.walk(folder, "*") if p.suffix in EVAL_SUFFIXES] if folder and folder.is_dir() else []
     if any(INJECTION_TAG.search(p.read_text(encoding="utf-8", errors="ignore")) for p in files):
         return []
     where = ctx.rel(folder) if folder else "devkit.toml"

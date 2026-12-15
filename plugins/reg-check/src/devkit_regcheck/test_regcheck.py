@@ -249,6 +249,17 @@ def test_audit_rules_look_for_the_configured_audit_call(repo: Path) -> None:
     assert not _fails(found, "PDL-01") and not _fails(found, "AIA-04")
 
 
+def test_an_empty_audit_call_fails_the_audit_rules(repo: Path) -> None:
+    toml = repo / "devkit.toml"
+    toml.write_text(toml.read_text().replace('audit_call = "AuditWriter"', 'audit_call = ""'))
+    _write(repo, f"{APP}/src/pkg/core.py", "from x import AuditWriter\n\n\ndef run() -> None: AuditWriter()\n")
+    found = _run(repo)
+    for rule in ("PDL-01", "AIA-04"):
+        assert [(f.detail, f.where) for f in _fails(found, rule)] == [
+            ("set [regcheck] audit_call in devkit.toml", "devkit.toml")
+        ]
+
+
 def test_rule_tied_to_an_unknown_requirement_fails(repo: Path) -> None:
     _write(repo, f"{APP}/src/pkg/core.py", "def run() -> None: ...\n")
     _tie(repo, "{PDL-01: A-M9}")
