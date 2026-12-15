@@ -22,7 +22,7 @@ Code finds what code can find. A person or Claude answers the rest from the cite
 | `review.py` | `review --app <app>`: runs the router, `--reg all` and drift, and prints the `compliance-review` report. Exit 0, 1 (a FAIL, a stale answer, or an open REVIEW with `--strict`) or 2 (ERROR or bad input) |
 | `answer.py` | `answer --app --rule --cite --text`: checks the rule, the cited `file:line` and the text length, then writes or replaces the row of the rule in the answers file with a pinned hash. It never writes the sign-off cell. Exit 2 on bad input |
 | `rules/` | One module for each document. Rule IDs do not change, because skills cite them |
-| `checks.py`, `checks_ast.py` | Code checks that several regulations share. Each gives findings for one rule id |
+| `checks.py`, `checks_ast.py` | Code checks that several regulations share. Each gives findings for one rule id. The checks do not read the folders in `SKIP_DIRS`, such as `.claude` with its session worktrees. PDL-01 and AIA-04 look for the name in the setting `audit_call` |
 | `config.py` | The `[regcheck]` table. Paths are relative to the project root. `{app}` is the app folder. An empty path makes the rule that needs it fail with the key name |
 | `profile.py` | The regulation profile: closed fields, each with a value and `file:line` evidence. A field without evidence is `unknown`. `check_evidence` also sets a field to `unknown` when the cited file or line does not exist under the project root |
 | `router.py`, `router.md.tmpl` | `route` prints `evidence not found: <field> <file:line>` for each bad citation. One decision table from profile fields to a mark for each document: `applies`, `limited`, `not now`, `if scope changes`. It never removes a declared document |

@@ -19,7 +19,7 @@ def _purpose_is_negative(ctx: Ctx) -> list[Finding]:
 
 
 def _no_clinical_advice(ctx: Ctx) -> list[Finding]:
-    files = [p for p in ctx.app_dir.rglob("*.md") if "prompts" in p.relative_to(ctx.app_dir).parts or "@v" in p.name]
+    files = [p for p in c.walk(ctx.app_dir, "*.md") if "prompts" in p.relative_to(ctx.app_dir).parts or "@v" in p.name]
     files += list(c.py_files(ctx.src))
     out = []
     for p in files:

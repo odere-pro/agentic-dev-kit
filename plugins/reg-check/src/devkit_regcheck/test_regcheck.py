@@ -68,6 +68,15 @@ def test_provider_import_outside_gateway_fails(repo: Path) -> None:
     assert [f.where for f in found] == [f"{APP}/src/pkg/bad.py:1"]
 
 
+def test_session_worktree_copies_are_not_scanned(repo: Path) -> None:
+    _write(repo, f"{APP}/.claude/worktrees/w1/src/pkg/bad.py", "import openai\n")
+    _write(repo, "demo_gate/.claude/worktrees/w1/bad.py", "import openai\n")
+    assert checks.model_calls_outside_gateway("X")(_ctx(repo)) == []
+    _write(repo, f"{APP}/.claude/worktrees/w1/src/pkg/prompts/extract.md", "Suggest a diagnosis.\n")
+    found = _run(repo)
+    assert not _fails(found, "GDPR-10") and not _fails(found, "MDR-01") and not _fails(found, "MDR-02")
+
+
 def test_skip_folders_above_the_project_root_do_not_hide_app_files(nested: Path) -> None:
     _write(nested, f"{APP}/src/pkg/bad.py", "import openai\n")
     _write(nested, f"{APP}/src/pkg/prompts/extract@v1.md", "Suggest a diagnosis for the patient.\n")
@@ -227,6 +236,17 @@ def test_rule_tied_to_a_requirement_skips_until_that_requirement_has_a_test(repo
     assert _fails(_run(repo), "PDL-01") and _fails(_run(repo), "AIA-04")
     _write(repo, f"{APP}/src/pkg/core.py", "from x import AuditWriter\n\n\ndef run() -> None: AuditWriter()\n")
     assert not _fails(_run(repo), "PDL-01")
+
+
+def test_audit_rules_look_for_the_configured_audit_call(repo: Path) -> None:
+    toml = repo / "devkit.toml"
+    toml.write_text(toml.read_text().replace('audit_call = "AuditWriter"', 'audit_call = "write_line"'))
+    _write(repo, f"{APP}/src/pkg/core.py", "def run() -> None: ...\n")
+    found = _run(repo)
+    assert _fails(found, "PDL-01") and _fails(found, "AIA-04")
+    _write(repo, f"{APP}/src/pkg/core.py", "from x import write_line\n\n\ndef run() -> None: write_line()\n")
+    found = _run(repo)
+    assert not _fails(found, "PDL-01") and not _fails(found, "AIA-04")
 
 
 def test_rule_tied_to_an_unknown_requirement_fails(repo: Path) -> None:
