@@ -5,6 +5,7 @@
     "house-rules@agentic-dev-kit": true,
     "gateway-guard@agentic-dev-kit": true,
     "eval-kit@agentic-dev-kit": true,
-    "team-build@agentic-dev-kit": true
+    "team-build@agentic-dev-kit": true,
+    "storybook-kit@agentic-dev-kit": true
   }
 }
