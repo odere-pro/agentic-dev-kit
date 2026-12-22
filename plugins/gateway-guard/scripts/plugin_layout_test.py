@@ -16,7 +16,7 @@ OWN_MODULES = {*HOOK_SCRIPTS}
 @pytest.mark.req("GG-01")
 def test_the_plugin_has_its_files_and_each_script_has_a_test() -> None:
     manifest = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
-    assert manifest["name"] == "gateway-guard" and manifest["version"] == "0.3.2"
+    assert manifest["name"] == "gateway-guard" and manifest["version"] == "0.3.3"
     assert manifest["license"] == "MIT" and manifest["author"]["name"] == "odere-pro"
     assert (PLUGIN / "README.md").is_file()
     for name in ("gateway_guard", "command_guard", "import_rules", "route_hosts"):

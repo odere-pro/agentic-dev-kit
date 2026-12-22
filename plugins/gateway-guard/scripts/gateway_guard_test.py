@@ -100,6 +100,17 @@ def test_http_client_import_passes_in_the_factory_folder_and_exempt_paths(
 
 
 @pytest.mark.req("GG-09")
+@pytest.mark.parametrize("text", ["import " + "httpx2\n", "client = httpx2." + "AsyncClient(timeout=5)\n"])
+@pytest.mark.parametrize(("rel", "blocked"), [(FACTORY, False), (APP_FILE, True)])
+def test_httpx2_import_and_call_pass_in_the_factory_file_only(
+    make_root: MakeRoot, state: Path, rel: str, blocked: bool, text: str
+) -> None:
+    root = make_root(TOML)
+    out = _run(_write(root, rel, text), root, state)
+    assert ("http-client-outside-gateway" in reason_of(out)) if blocked else out == ""
+
+
+@pytest.mark.req("GG-09")
 def test_the_exempt_path_keeps_the_provider_and_host_rules(make_root: MakeRoot, state: Path) -> None:
     root = make_root(TOML)
     assert "provider-import" in reason_of(_run(_write(root, "scripts/p.py", f"{PLANTED_IMPORT}\n"), root, state))
