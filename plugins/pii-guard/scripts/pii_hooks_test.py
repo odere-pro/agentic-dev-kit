@@ -26,6 +26,7 @@ PASTED_PNR = {
     "en dash": f"{PNR[:6]}\u2013{PNR[6:]}",
     "tab": f"{PNR[:6]}\t{PNR[6:]}",
 }
+VALUES = {"email": EMAIL, "phone": PHONE, "pnr": PNR}
 
 
 def _hook(name: str, event: object) -> dict[str, object] | None:
@@ -151,6 +152,54 @@ def test_output_with_a_pasted_personal_number_alerts(name: str) -> None:
     assert alerted and not leaked, name
 
 
+def _output_alerts(response: object, kind: str) -> bool:
+    out = _hook("output_pii_alert.py", {"tool_name": "Bash", "tool_response": response})
+    leaked = VALUES[kind] in json.dumps(out)
+    return out is not None and out["decision"] == "block" and kind in str(out["systemMessage"]) and not leaked
+
+
+@pytest.mark.parametrize("kind", VALUES)
+def test_a_value_at_the_start_of_a_line_of_stdout_alerts(kind: str) -> None:
+    alerted = _output_alerts({"stdout": f"row 1\n{VALUES[kind]}\nrow 3", "stderr": ""}, kind)
+    assert alerted, kind
+
+
+@pytest.mark.parametrize("kind", VALUES)
+def test_a_value_at_the_start_of_a_line_of_a_nested_field_alerts(kind: str) -> None:
+    diff = {"files": [{"hunks": [{"lines": [f" row 1\n{VALUES[kind]}\n row 3"]}]}]}
+    alerted = _output_alerts({"stdout": "3 passed", "bashEditDiff": diff}, kind)
+    assert alerted, kind
+
+
+@pytest.mark.parametrize("kind", VALUES)
+def test_a_value_in_a_key_of_the_output_alerts(kind: str) -> None:
+    alerted = _output_alerts({"rows": [{VALUES[kind]: "open"}]}, kind)
+    assert alerted, kind
+
+
+def test_a_personal_number_as_a_json_number_alerts() -> None:
+    alerted = _output_alerts({"rows": [{"id": int(PNR)}]}, "pnr")
+    assert alerted
+
+
+MARKED_OUTPUT = {
+    "a read of a marked file": {"file": {"filePath": "/r/a.py", "content": f"# pii-scan: synthetic\n{EMAIL}\n"}},
+    "a marker after the third line": {"stdout": f"a\nb\nc\n# pii-scan: synthetic\n{EMAIL}"},
+    "a marker in a different field": {"stdout": EMAIL, "stderr": "# pii-scan: synthetic"},
+}
+
+
+@pytest.mark.parametrize("name", MARKED_OUTPUT)
+def test_a_marker_in_any_place_of_the_output_fields_is_quiet(name: str) -> None:
+    quiet = _hook("output_pii_alert.py", {"tool_name": "Bash", "tool_response": MARKED_OUTPUT[name]}) is None
+    assert quiet, name
+
+
+def test_a_marker_after_the_third_line_of_a_plain_text_output_does_not_stop_the_alert() -> None:
+    alerted = _output_alerts(f"a\nb\nc\n# pii-scan: synthetic\n{EMAIL}", "email")
+    assert alerted
+
+
 def test_output_from_synthetic_paths_is_quiet() -> None:
     event = {"tool_name": "Read", "tool_input": {"file_path": "/r/app/data/synthetic/t.jsonl"}, "tool_response": EMAIL}
     assert _hook("output_pii_alert.py", event) is None
@@ -176,6 +225,17 @@ def test_an_email_in_the_edit_diff_of_a_command_alerts(sign: str) -> None:
     out = _hook("output_pii_alert.py", _bash_event_with_diff(sign + EMAIL))
     assert out and out["decision"] == "block" and "email" in str(out["systemMessage"])
     assert "a.person" not in json.dumps(out)
+
+
+def test_a_decorator_on_a_context_line_of_grep_is_quiet() -> None:
+    response = {"stdout": "11:import pytest\n12-@pytest.mark.req\n13:def test_a():\n--", "stderr": ""}
+    assert _hook("output_pii_alert.py", {"tool_name": "Bash", "tool_response": response}) is None
+
+
+@pytest.mark.parametrize("sign", ["-", ":"])
+def test_an_email_after_a_line_number_of_grep_alerts(sign: str) -> None:
+    alerted = _output_alerts({"stdout": f"11:row\n12{sign}{EMAIL}\n", "stderr": ""}, "email")
+    assert alerted, sign
 
 
 def _write_event(path: str, content: str) -> dict[str, object]:

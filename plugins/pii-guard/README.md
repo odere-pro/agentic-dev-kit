@@ -40,6 +40,15 @@ These limits are known:
 - A table row with a tab between a 6-digit and a 4-digit column follows the same rule. If the pair is a valid personnummer, one token replaces both cells.
 - The search does not find a number with a line break, a slash or more than 3 spaces or tabs between the two parts. It also does not find a number with a space or a dash inside one part.
 
+## Output hook
+
+The output hook runs after the tool, so it cannot stop the output. It warns the user and tells Claude not to use the values. These limits are known:
+
+- It does not find an email or a phone number directly after an escaped line break. That is a backslash and the letter `n`, for example in the output of `cat` for a JSON file.
+- It does not find a phone number directly after a hyphen. An example is a phone number at the start of a removed line in a diff.
+- The marker `pii-scan: synthetic` in any place of the output fields stops the alert for the full output. So the marker of one file can hide a value of a different file, for example in the diff of a full commit.
+- A different decorator with a dot in its name, such as `app.route`, counts as an email on a context line of `grep`. Only `pytest.mark` and `pytest.fixture` do not count.
+
 ## Golden set
 
 The test `test_golden.py` scores the `iban`, `card`, `account` and `phone` kinds against `tests/fixtures/golden_pii.jsonl`. The file holds 940 synthetic samples: 20 for each shape and for each hard negative. One seed makes it. Run `uv run python -m devkit_privacy.golden --write` to make it again. Each kind must have a precision of 0.96 or more and a recall of 0.98 or more. The test also scores 3 seeds that the file does not use.

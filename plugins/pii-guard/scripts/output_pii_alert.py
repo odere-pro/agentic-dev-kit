@@ -7,15 +7,23 @@ from typing import Any
 
 from hooklib import policy, read_event, say
 
-TAB_IN_JSON = r"\t"
+
+def _strings(value: Any) -> list[str]:
+    if isinstance(value, dict):
+        return [s for key, item in value.items() for s in (str(key), *_strings(item))]
+    if isinstance(value, list):
+        return [s for item in value for s in _strings(item)]
+    return [] if value is None else [str(value)]
 
 
-def _text(response: Any) -> str:
-    if isinstance(response, str):
-        return response
-    if response is None:
-        return ""
-    return json.dumps(response, ensure_ascii=False).replace(TAB_IN_JSON, "\t")
+def _kinds(response: Any) -> list[str]:
+    pol = policy()
+    from devkit_privacy.policy import MARKER
+
+    text = "\n".join(_strings(response))
+    if MARKER in text and not isinstance(response, str):
+        return []
+    return pol.kinds_in(text)
 
 
 def _only_synthetic(tool_input: dict[str, Any]) -> bool:
@@ -30,7 +38,7 @@ def decide(event: dict[str, Any]) -> str:
     tool_input = event.get("tool_input") or {}
     if _only_synthetic(tool_input):
         return ""
-    kinds = policy().kinds_in(_text(event.get("tool_response")))
+    kinds = _kinds(event.get("tool_response"))
     if not kinds:
         return ""
     tool = event.get("tool_name", "tool")

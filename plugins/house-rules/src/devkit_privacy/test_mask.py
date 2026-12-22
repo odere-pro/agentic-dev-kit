@@ -68,6 +68,29 @@ def test_an_email_on_a_diff_line_is_still_masked(prefix: str, local: str) -> Non
     assert "example.se" not in mask(line).text
 
 
+GREP_PREFIXES = ["12-", "12:", "test_a.py-12-", "src/test_a.py-12-", "test_a.py-"]
+
+
+@pytest.mark.parametrize("prefix", GREP_PREFIXES)
+@pytest.mark.parametrize("name", ["pytest.mark.parametrize", "pytest.fixture"])
+def test_a_decorator_on_a_grep_line_is_not_an_email(prefix: str, name: str) -> None:
+    line = f"{prefix}@{name}"
+    assert find_pii(line) == {}
+    assert mask(line).text == line
+
+
+@pytest.mark.parametrize("prefix", GREP_PREFIXES)
+@pytest.mark.parametrize("local", ["a.person", "7", "a-person", "a12", "a-", "12-"])
+def test_an_email_on_a_grep_line_is_still_masked(prefix: str, local: str) -> None:
+    line = prefix + local + "@example.se"
+    assert find_pii(line) == {"email": 1}
+    assert "example.se" not in mask(line).text
+
+
+def test_an_email_whose_name_part_looks_like_a_grep_line_number_is_masked() -> None:
+    assert find_pii("12-" + "@example.se") == {"email": 1}
+
+
 def test_prompt_file_names_are_not_emails() -> None:
     assert find_pii("see prompts/extract@v1.md, signature@v2.md, name@vN.md") == {}
 
