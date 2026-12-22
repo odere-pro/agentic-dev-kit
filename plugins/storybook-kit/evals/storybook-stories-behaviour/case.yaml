@@ -1,0 +1,61 @@
+schema_version: "1.0"
+name: storybook-stories-behaviour
+tags: [behaviour]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Edit, Write]
+  prompt: >-
+    Add stories for src/Button.tsx. Write the file. The packages are not installed and there is no network, so no test can run. Then list the stories and say what you did not verify.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:storybook\-kit:)?storybook-stories"'
+    min: 1
+  - name: 'runs-the-command'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '-m\s+devkit_storybook\.facts(?![\w.])'
+    min: 1
+  - name: 'reports-the-result'
+    type: 'regex'
+    pattern: 'Button\.stories\.tsx'
+  - name: 'project-title'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/Button.stories.tsx'
+    pattern: 'title:\s*.Controls/Button'
+  - name: 'project-owner'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/Button.stories.tsx'
+    pattern: 'owner:\s*.ui-team'
+  - name: 'disabled-story'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/Button.stories.tsx'
+    pattern: 'disabled:\s*true'
+  - name: 'loading-story'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/Button.stories.tsx'
+    pattern: 'loading:\s*true'
+  - name: 'framework-import'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/Button.stories.tsx'
+    pattern: '@storybook/react-vite'
+  - name: 'has-an-assertion'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'src/Button.stories.tsx'
+    pattern: 'play[\s\S]*await expect\('

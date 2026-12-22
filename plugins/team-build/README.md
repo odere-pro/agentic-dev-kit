@@ -54,6 +54,10 @@ The agents of this plugin run no shell. A PreToolUse hook in `scripts/` lets the
 
 `plugin.json` lists `deliver.js` and `team-build.js` in its `workflows` key. Claude Code loads them by name. If your Claude Code version does not load plugin workflows, give the Workflow tool the script path, for example `plugins/team-build/workflows/team-build.js`. Helpers and tests use `.mjs` and do not load as workflows.
 
+## Skills of other plugins
+
+`worker`, `developer` and `document-author` can load a skill of each installed plugin. The code builders look for a skill that fits before they write. A rule of the project or of the task card wins over a skill.
+
 ## Context
 
 The agents use the content tools of the plugin `house-rules` (`python3 -m devkit_context`).

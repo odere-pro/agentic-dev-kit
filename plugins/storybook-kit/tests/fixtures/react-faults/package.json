@@ -1,0 +1,21 @@
+{
+  "name": "react-faults",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "11.0.8",
+    "@storybook/addon-docs": "11.0.8",
+    "@storybook/react-vite": "11.0.8",
+    "storybook": "11.0.8",
+    "typescript": "5.9.3",
+    "vite": "8.4.5"
+  }
+}
