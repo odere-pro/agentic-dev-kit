@@ -31,6 +31,7 @@ packages = [
   "plugins/house-rules/src/devkit_context",
   "plugins/eval-kit/src/devkit_evals",
   "plugins/team-build/src/devkit_tasks",
+  "plugins/storybook-kit/src/devkit_storybook",
 ]
 
 [tool.hatch.build.targets.wheel.force-include]
@@ -64,7 +65,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF", "C901", "BLE001"]
 max-complexity = 10
 
 [tool.ruff.lint.isort]
-known-first-party = ["devkit_config", "devkit_privacy", "devkit_regcheck", "devkit_lints", "devkit_context", "devkit_evals", "devkit_tasks", "hooklib", "hook_io", "hook_cases"]
+known-first-party = ["devkit_config", "devkit_privacy", "devkit_regcheck", "devkit_lints", "devkit_context", "devkit_evals", "devkit_tasks", "devkit_storybook", "hooklib", "hook_io", "hook_cases"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/test_*.py" = ["S101", "S105", "S106", "S603", "S607"]
@@ -85,6 +86,7 @@ mypy_path = [
   "plugins/house-rules/src",
   "plugins/eval-kit/src",
   "plugins/team-build/src",
+  "plugins/storybook-kit/src",
 ]
 exclude = ["/evals/", "/fixtures/", "/mutants/", "^plugins/[^/]+/scripts/", "^plugins/(reg-check|house-rules|eval-kit)/src/devkit_(config|privacy)/"]
 
@@ -103,6 +105,7 @@ pythonpath = [
   "plugins/house-rules/src",
   "plugins/eval-kit/src",
   "plugins/team-build/src",
+  "plugins/storybook-kit/src",
 ]
 markers = [
   "claude: runs the real claude CLI; opt-in with make test-claude",

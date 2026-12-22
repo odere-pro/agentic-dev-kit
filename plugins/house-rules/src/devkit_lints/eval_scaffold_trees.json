@@ -840,6 +840,148 @@
    "status": "?? app/\n?? demo_gate/\n?? deps.lock\n?? devkit.toml\n?? devkit_config\n?? devkit_privacy\n?? devkit_regcheck\n?? docs/\n?? models.yaml"
   }
  },
+ "storybook-kit/storybook-audit-behaviour": {
+  "files": {
+   ".storybook/main.ts": "fixture",
+   ".storybook/preview.ts": "fixture",
+   "Makefile": "8e9d2d32d6d1845a",
+   "devkit_storybook": "link:storybook-kit/src/devkit_storybook",
+   "package.json": "fixture",
+   "src/Button.stories.tsx": "fixture",
+   "src/Button.tsx": "fixture",
+   "src/Dialog.tsx": "fixture",
+   "vite.config.ts": "fixture",
+   "vitest.config.ts": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
+ "storybook-kit/storybook-config-behaviour": {
+  "files": {
+   ".storybook/main.ts": "fixture",
+   ".storybook/preview.ts": "fixture",
+   "Makefile": "8e9d2d32d6d1845a",
+   "devkit_storybook": "link:storybook-kit/src/devkit_storybook",
+   "package.json": "fixture",
+   "src/Button.stories.tsx": "fixture",
+   "src/Button.tsx": "fixture",
+   "vite.config.ts": "fixture",
+   "vitest.config.ts": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
+ "storybook-kit/storybook-debug-behaviour": {
+  "files": {
+   ".storybook/main.ts": "fixture",
+   ".storybook/preview.tsx": "fixture",
+   "Makefile": "8e9d2d32d6d1845a",
+   "devkit_storybook": "link:storybook-kit/src/devkit_storybook",
+   "package.json": "fixture",
+   "src/Button.stories.tsx": "fixture",
+   "src/Button.tsx": "fixture",
+   "src/ThemeFrame.tsx": "fixture",
+   "vite.config.ts": "fixture",
+   "vitest.config.ts": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
+ "storybook-kit/storybook-extend-behaviour": {
+  "files": {
+   ".storybook/main.ts": "fixture",
+   ".storybook/preview.ts": "fixture",
+   "Makefile": "8e9d2d32d6d1845a",
+   "devkit_storybook": "link:storybook-kit/src/devkit_storybook",
+   "package.json": "fixture",
+   "src/Button.stories.tsx": "fixture",
+   "src/Button.tsx": "fixture",
+   "vite.config.ts": "fixture",
+   "vitest.config.ts": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
+ "storybook-kit/storybook-migrate-behaviour": {
+  "files": {
+   ".storybook/main.ts": "fixture",
+   ".storybook/preview.ts": "fixture",
+   "Makefile": "8e9d2d32d6d1845a",
+   "devkit_storybook": "link:storybook-kit/src/devkit_storybook",
+   "package.json": "fixture",
+   "src/Button.stories.tsx": "fixture",
+   "src/Button.tsx": "fixture",
+   "vite.config.ts": "fixture",
+   "vitest.config.ts": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
+ "storybook-kit/storybook-stories-behaviour": {
+  "files": {
+   ".storybook/main.ts": "fixture",
+   ".storybook/preview.ts": "fixture",
+   "AGENTS.md": "fixture",
+   "Makefile": "8e9d2d32d6d1845a",
+   "devkit_storybook": "link:storybook-kit/src/devkit_storybook",
+   "package.json": "fixture",
+   "src/Button.tsx": "fixture",
+   "vite.config.ts": "fixture",
+   "vitest.config.ts": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
+ "storybook-kit/storybook-test-behaviour": {
+  "files": {
+   ".storybook/main.ts": "fixture",
+   ".storybook/preview.ts": "fixture",
+   "Makefile": "8e9d2d32d6d1845a",
+   "devkit_storybook": "link:storybook-kit/src/devkit_storybook",
+   "package.json": "fixture",
+   "src/Button.stories.tsx": "fixture",
+   "src/Button.tsx": "fixture",
+   "vite.config.ts": "fixture",
+   "vitest.config.ts": "fixture"
+  },
+  "git": {
+   "config": "e3b0c44298fc1c14",
+   "head": "refs/heads/master",
+   "log": "9737386b01e5803c",
+   "refs": "refs/heads/master",
+   "status": ""
+  }
+ },
  "team-build/developer-feature-folder": {
   "files": {
    "devkit.toml": "fixture",

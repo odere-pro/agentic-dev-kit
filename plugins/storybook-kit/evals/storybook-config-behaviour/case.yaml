@@ -1,0 +1,55 @@
+schema_version: "1.0"
+name: storybook-config-behaviour
+tags: [behaviour]
+runs: 3
+context:
+  scaffold_script: scaffold.py
+execution:
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Edit, Write]
+  prompt: >-
+    The Guide page of our Storybook still shows the items for the docs addon, automatic docs and accessibility tests as open. Close these items in the configuration. The packages are not installed and there is no network, so edit the files only. Then report what you changed and what you did not verify.
+graders:
+  - name: 'skill-used'
+    type: 'tool_used'
+    tool: 'Skill'
+    input_match: '"skill"\s*:\s*"(?:storybook\-kit:)?storybook-config"'
+    min: 1
+  - name: 'runs-the-command'
+    type: 'tool_used'
+    tool: 'Bash'
+    input_match: '-m\s+devkit_storybook\.facts(?![\w.])|-m\s+devkit_storybook\.audit(?![\w.])'
+    min: 1
+  - name: 'reports-the-result'
+    type: 'regex'
+    pattern: 'addon-docs'
+  - name: 'docs-addon-in-main'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: '.storybook/main.ts'
+    pattern: 'addon-docs'
+  - name: 'docs-addon-in-package'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: 'package.json'
+    pattern: '"@storybook/addon-docs":\s*"[\^~]?11\.0\.8"'
+  - name: 'a11y-addon-in-main'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: '.storybook/main.ts'
+    pattern: 'addon-a11y'
+  - name: 'autodocs-tag'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: '.storybook/preview.ts'
+    pattern: 'tags:\s*\[[^\]]*autodocs'
+  - name: 'a11y-error'
+    type: 'regex'
+    target:
+      source: 'file'
+      path: '.storybook/preview.ts'
+    pattern: 'a11y:\s*\{[^}]*test:\s*.error'

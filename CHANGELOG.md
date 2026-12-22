@@ -10,6 +10,16 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### storybook-kit 0.1.0: skills for work on a Storybook
+
+- New plugin with 7 skills: set up, write stories, test, debug, audit, upgrade and extend. Each skill reads the facts of the project first, then uses the instructions of the installed Storybook. A rule of the project wins.
+- Three read-only commands: `devkit_storybook.facts`, `devkit_storybook.audit` and `devkit_storybook.sources`.
+- The references hold facts for Storybook 11.0.8 with React, Svelte and Astro. `make lint-sources` runs in `make check` and fails on a fact with no source.
+
+### team-build 0.8.0: the worker can load a skill
+
+- The `worker` agent has the `Skill` tool. `worker` and `developer` look for a skill that fits before they write, and run its commands through `devkit_tasks run`. The other agents do not change.
+
 ### pii-guard 0.5.3, reg-check 0.5.4, house-rules 0.9.2: a personnummer in each common pasted form
 
 - `mask` and `find_pii` now find a personnummer with spaces, tabs or a dash variant between the two parts. Examples are a no-break space, an en dash and a minus sign. They also find a number with invisible characters in it, such as a soft hyphen or a zero-width space. Before, they missed 13 of 18 tested forms, so the hooks and the scan also missed them.
