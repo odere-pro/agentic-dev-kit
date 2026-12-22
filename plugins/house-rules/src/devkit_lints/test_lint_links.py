@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -85,6 +86,24 @@ def test_spans_that_do_not_start_at_a_repo_folder_are_not_paths(repo: Path, span
 def test_an_absolute_path_with_a_star_is_skipped_and_the_next_path_is_checked(repo: Path, span: str) -> None:
     text = f"Copy `{span}`, then read `docs/missing.md`.\n"
     assert problems(repo, text) == ["D4 path 'docs/missing.md' does not exist"]
+
+
+@pytest.fixture
+def glob_of_python_312(monkeypatch: pytest.MonkeyPatch) -> None:
+    real = Path.glob
+
+    def strict(self: Path, pattern: str) -> Iterator[Path]:
+        if any("**" in part and part != "**" for part in pattern.split("/")):
+            raise ValueError("Invalid pattern: '**' can only be an entire path component")
+        return iter(real(self, pattern))
+
+    monkeypatch.setattr(Path, "glob", strict)
+
+
+@pytest.mark.usefixtures("glob_of_python_312")
+def test_a_double_star_inside_a_name_counts_as_one_star(repo: Path) -> None:
+    assert problems(repo, "Read `docs/**.md`, `docs/***` and `docs/**/*.md`.\n") == []
+    assert problems(repo, "Read `docs/**.txt`.\n") == ["D4 path 'docs/**.txt' does not exist"]
 
 
 def test_checks_can_be_turned_off_in_the_settings(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:

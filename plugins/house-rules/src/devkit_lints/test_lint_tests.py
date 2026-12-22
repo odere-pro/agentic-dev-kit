@@ -37,10 +37,11 @@ def test_unseeded_random_is_flagged(tmp_path: Path) -> None:
     assert "TL-02" not in _rules(tmp_path, seeded)
 
 
-def test_network_only_in_opt_in_tests(tmp_path: Path) -> None:
-    body = "import httpx\ndef test_a():\n    assert httpx.get('http://x')\n"
+@pytest.mark.parametrize("module", ["httpx", "httpx2"])
+def test_network_only_in_opt_in_tests(tmp_path: Path, module: str) -> None:
+    body = f"import {module}\ndef test_a():\n    assert {module}.get('http://x')\n"
     assert "TL-03" in _rules(tmp_path, body)
-    marked = "import httpx\n@pytest.mark.model\ndef test_a():\n    assert httpx.get('http://x')\n"
+    marked = f"import {module}\n@pytest.mark.model\ndef test_a():\n    assert {module}.get('http://x')\n"
     assert "TL-03" not in _rules(tmp_path, marked)
 
 

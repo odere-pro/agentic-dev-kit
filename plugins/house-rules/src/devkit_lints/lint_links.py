@@ -26,6 +26,7 @@ SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 SEGMENT_SPLIT = re.compile(r"&&|\|\||;|\|")
 TARGET = re.compile(r"^([^\s#.=:\t][^:=#]*?)\s*:(?!=)", re.MULTILINE)
 ABSOLUTE_GLOB = re.compile(r"^/.*\*")
+STAR_RUN = re.compile(r"\*{2,}")
 LINE_SUFFIX = re.compile(r":\d+(?:-\d+)?$")
 
 
@@ -146,6 +147,13 @@ def check_commands(repo: Repo, path: Path, doc: Doc) -> Iterator[tuple[int, str]
                     yield no, f"D3 {message}"
 
 
+def path_exists(root: Path, candidate: str) -> bool:
+    if "*" not in candidate:
+        return (root / candidate).exists()
+    parts = (part if part == "**" else STAR_RUN.sub("*", part) for part in candidate.split("/"))
+    return any(root.glob("/".join(parts)))
+
+
 def check_paths(repo: Repo, path: Path, doc: Doc) -> Iterator[tuple[int, str]]:
     for no, raw in doc.prose:
         for span in CODE_SPAN.findall(raw):
@@ -154,8 +162,7 @@ def check_paths(repo: Repo, path: Path, doc: Doc) -> Iterator[tuple[int, str]]:
                 continue
             if not (repo.root / candidate.split("/", 1)[0]).is_dir():
                 continue
-            found = any(repo.root.glob(candidate)) if "*" in candidate else (repo.root / candidate).exists()
-            if not found:
+            if not path_exists(repo.root, candidate):
                 yield no, f"D4 path '{candidate}' does not exist"
 
 

@@ -10,7 +10,7 @@ from devkit_lints import resolve_root, skip_set
 
 SKIP = {".venv", ".git", "out", "tmp", "__pycache__", "node_modules"}
 NETWORK = {"urlopen", "get", "post", "request", "Client", "AsyncClient", "create_connection"}
-NETWORK_MODULES = {"urllib", "request", "httpx", "requests", "socket", "aiohttp"}
+NETWORK_MODULES = {"urllib", "request", "httpx", "httpx2", "requests", "socket", "aiohttp"}
 OPT_IN = {"model", "claude"}
 OPT_OUT = "# lint-tests: ok "
 
