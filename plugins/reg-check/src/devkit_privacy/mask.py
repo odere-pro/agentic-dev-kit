@@ -9,7 +9,11 @@ from importlib import resources
 from devkit_privacy.bank import bank_steps
 from devkit_privacy.pnr import PNR_RE, has_space, ten_digits, valid_digits
 
-EMAIL_RE = re.compile(r"(?<![\\\w.+-])(?=[.+-]*\w)[\w.+-]+@(?!v(?:\d+|N)\b)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b")
+EMAIL_RE = re.compile(
+    r"(?<![\\\w.+-])(?=[.+-]*\w)[\w.+-]+"
+    r"@(?!(?:v(?:\d+|N)|pytest\.(?:mark|fixture))\b)"
+    r"[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b"
+)
 PHONE_RE = re.compile(
     r"(?<![\w-])(?:\+46 ?|0)\d{1,3}[ -]?\d{2,3}"
     r"(?:[ -]?\d{3}[ -]?\d{2}|(?:[ -]?\d{2}){2})"

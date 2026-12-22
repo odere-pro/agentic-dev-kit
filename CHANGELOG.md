@@ -10,6 +10,14 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### pii-guard 0.5.4, reg-check 0.5.5, house-rules 0.9.3: the output hook reads each line as a line
+
+- The output hook now alerts on an email or a phone number at the start of a line of tool output. Before, it searched JSON text, where a line break is a backslash and the letter `n`. The email and phone checks do not accept a letter before the value, so they missed it.
+- The hook now searches the strings, the keys and the numbers of the output, with a line break between them. A tab stays a tab, so the special case for a tab is not there now.
+- The marker `pii-scan: synthetic` works as before: in any place of the output fields it stops the alert for the full output.
+- The email check does not accept `pytest.mark` or `pytest.fixture` as a domain. With real line breaks, a decorator on a context line of `grep` counted as an email. Such a line has a line number and a hyphen before `@pytest.mark`. An email after a line number still counts. reg-check and house-rules hold the same copy of `devkit_privacy`.
+- The README of pii-guard lists what the output hook does not find.
+
 ### storybook-kit 0.1.0: skills for work on a Storybook
 
 - New plugin with 7 skills: set up, write stories, test, debug, audit, upgrade and extend. Each skill reads the facts of the project first, then uses the instructions of the installed Storybook. A rule of the project wins.
