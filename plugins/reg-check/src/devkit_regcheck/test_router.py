@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from devkit_regcheck import skills
+from devkit_regcheck import skill_docs, skills
 from devkit_regcheck.__main__ import main
 from devkit_regcheck.core import REG_IDS
 from devkit_regcheck.profile import load_profile
@@ -14,6 +14,11 @@ from devkit_regcheck.router import ART_LABEL, Route, route_profile
 
 PROFILES = Path(__file__).resolve().parents[2] / "tests/fixtures/profiles"
 APP = "app"
+
+
+@pytest.fixture
+def no_doc_render(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(skill_docs, "stale", lambda: [])
 
 
 def _marks(profile: str) -> dict[str, Route]:
@@ -146,7 +151,7 @@ def test_route_exits_2_for_an_unknown_app(repo: Path) -> None:
 
 
 @pytest.mark.req("RC-13")
-def test_the_router_skill_matches_the_render() -> None:
+def test_the_router_skill_matches_the_render(no_doc_render: None) -> None:
     assert (skills.SKILLS / "reg-router/SKILL.md").read_text(encoding="utf-8") == skills.render_router()
     assert "reg-router" not in skills.stale()
 
@@ -160,7 +165,9 @@ def test_the_router_skill_lists_every_document_and_never_claims_compliance() -> 
 
 
 @pytest.mark.req("RC-13")
-def test_drift_in_the_router_skill_gives_exit_1(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_drift_in_the_router_skill_gives_exit_1(
+    no_doc_render: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     folder = tmp_path / "reg-router"
     folder.mkdir()
     (folder / "SKILL.md").write_text("old text\n")
