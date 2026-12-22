@@ -35,4 +35,6 @@ The model must not decide pass or fail, count rounds or edit the task table by h
 - **Rounds:** a failed check adds 1 round. A passed check sets the count to 0. So `block` needs the last 2 checks to fail. At 2 rounds or more, `check` prints `round 2 of 2, block the task`.
 - **Output:** on `FAIL`, `check` writes the last 5 lines of the output under each failed command line. It indents them by 4 spaces.
 - **Run:** `uv run pytest plugins/team-build -q`.
+- **Timeout:** all steps of one command share one deadline. `run_steps` reads its clock one time for the deadline and one time after each step starts. So the start of a program counts in the timeout.
+- **Timeout tests:** do not put a short real timeout around a child that must print first. On a busy machine, the start of the interpreter can take longer than the timeout. Give `run_steps` a `clock` that waits for a signal from the child and then returns a time after the deadline.
 - **Tests:** `test_*.py` next to the modules. No test calls the network. Two tests use a real git repository in a temporary folder. One of them sets `--root` to a subfolder.

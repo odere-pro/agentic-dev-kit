@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import os
 import re
+import select
 import subprocess
 import sys
 from pathlib import Path
@@ -8,7 +10,16 @@ from pathlib import Path
 import pytest
 
 from devkit_tasks.fingerprint import compare, take
-from devkit_tasks.runners import TIMEOUT_CODE, CommandError, Ran, Step, split_command, system_git, system_run
+from devkit_tasks.runners import (
+    TIMEOUT_CODE,
+    CommandError,
+    Ran,
+    Step,
+    run_steps,
+    split_command,
+    system_git,
+    system_run,
+)
 
 pytestmark = pytest.mark.req("R5-S7")
 PY = sys.executable
@@ -119,7 +130,26 @@ def test_split_command_gives_argv_lists_and_settings() -> None:
 
 
 def test_run_stops_a_command_at_the_timeout_with_code_124(tmp_path: Path) -> None:
-    code = "import time; print('started', flush=True); time.sleep(30)"
-    ran = system_run(f'{PY} -c "{code}"', tmp_path, 0.5)
-    assert ran.code == TIMEOUT_CODE == 124
-    assert ran.output.splitlines() == ["started", "timed out after 0.5 s"]
+    ran = system_run("sleep 30", tmp_path, 0.05)
+    assert TIMEOUT_CODE == 124
+    assert ran == Ran(124, "timed out after 0.05 s\n")
+
+
+def test_run_keeps_the_output_from_before_the_timeout(tmp_path: Path) -> None:
+    os.mkfifo(tmp_path / "printed")
+    printed = os.open(tmp_path / "printed", os.O_RDWR)
+    times = iter([0.0, 600.0])
+
+    def clock() -> float:
+        now = next(times)
+        if now:
+            assert select.select([printed], [], [], 60)[0], "the child did not print in 60 s"
+        return now
+
+    tell = "open('printed', 'w').write('x')"
+    code = f"import time; print('started', flush=True); {tell}; time.sleep(30); print('finished')"
+    try:
+        ran = run_steps(split_command(f'{PY} -c "{code}"'), tmp_path, 600, clock)
+    finally:
+        os.close(printed)
+    assert ran == Ran(124, "started\ntimed out after 600 s\n")

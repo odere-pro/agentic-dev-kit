@@ -6,7 +6,7 @@ import shlex
 import signal
 import subprocess
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -82,7 +82,7 @@ def split_command(command: str) -> tuple[Step, ...]:
     return tuple(steps)
 
 
-def _run_step(step: Step, root: Path, timeout: float) -> Ran:
+def _run_step(step: Step, root: Path, deadline: float, clock: Callable[[], float]) -> Ran:
     try:
         proc = subprocess.Popen(
             list(step.argv),
@@ -97,7 +97,7 @@ def _run_step(step: Step, root: Path, timeout: float) -> Ran:
         return Ran(NOT_FOUND_CODE, f"{step.argv[0]}: not found\n")
     with proc:
         try:
-            out, _ = proc.communicate(timeout=max(timeout, 0.0))
+            out, _ = proc.communicate(timeout=max(deadline - clock(), 0.0))
         except subprocess.TimeoutExpired:
             os.killpg(proc.pid, signal.SIGKILL)
             out, _ = proc.communicate()
@@ -118,11 +118,11 @@ def with_last_argument(steps: tuple[Step, ...], argument: str) -> tuple[Step, ..
     return (*steps[:-1], Step((*last.argv, argument), last.env))
 
 
-def run_steps(steps: Sequence[Step], root: Path, timeout: float) -> Ran:
-    deadline = time.monotonic() + timeout
+def run_steps(steps: Sequence[Step], root: Path, timeout: float, clock: Callable[[], float] = time.monotonic) -> Ran:
+    deadline = clock() + timeout
     output = ""
     for step in steps:
-        ran = _run_step(step, root, deadline - time.monotonic())
+        ran = _run_step(step, root, deadline, clock)
         output += ran.output
         if ran.code == TIMEOUT_CODE:
             return Ran(TIMEOUT_CODE, f"{output}timed out after {timeout:g} s\n")
