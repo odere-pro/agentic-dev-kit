@@ -53,6 +53,21 @@ def test_escaped_newline_before_a_decorator_is_not_an_email() -> None:
     assert find_pii(r'"import httpx\n@pytest.mark.model\ndef test_a(): ..."') == {}
 
 
+@pytest.mark.parametrize("prefix", ["+", "-", "++", "+-."])
+def test_a_decorator_on_a_diff_line_is_not_an_email(prefix: str) -> None:
+    line = prefix + "@pytest.mark.parametrize"
+    assert find_pii(line) == {}
+    assert mask(line).text == line
+
+
+@pytest.mark.parametrize("prefix", ["+", "-", "+ ", "- "])
+@pytest.mark.parametrize("local", ["a.person", "a", "7", "_a", "a+tag", "a-"])
+def test_an_email_on_a_diff_line_is_still_masked(prefix: str, local: str) -> None:
+    line = prefix + local + "@example.se"
+    assert find_pii(line) == {"email": 1}
+    assert "example.se" not in mask(line).text
+
+
 def test_prompt_file_names_are_not_emails() -> None:
     assert find_pii("see prompts/extract@v1.md, signature@v2.md, name@vN.md") == {}
 

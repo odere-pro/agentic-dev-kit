@@ -10,6 +10,10 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### pii-guard 0.5.2, reg-check 0.5.3, house-rules 0.9.1: a decorator in a diff is not an email
+
+- The email check wants a letter, a digit or an underscore before the `@`. Before, a decorator on a changed line of a diff, such as `+@pytest.mark`, counted as an email. The output hook of pii-guard reads the edit diff of a Bash command, so it gave a false alarm. An email on a changed line still counts. reg-check and house-rules hold the same copy of `devkit_privacy`.
+
 ### reg-check and eval-kit: three fixes for an app at stage build
 
 - reg-check: the code checks do not read the folder `.claude`. A copy of the app code in a session worktree under `.claude/worktrees` no longer gives a FAIL row, such as GDPR-10.
