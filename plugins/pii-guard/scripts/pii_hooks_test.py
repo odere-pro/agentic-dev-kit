@@ -21,7 +21,11 @@ EMAIL_BUILT_AT_RUNTIME = "a.person" + "@example.se"
 EMAIL = EMAIL_BUILT_AT_RUNTIME
 PHONE = "070-123 " + "45 67"
 PNR = with_check_digit("811218987")
-PASTED_PNR = {"space": f"{PNR[:6]} {PNR[6:]}", "en dash": f"{PNR[:6]}\u2013{PNR[6:]}"}
+PASTED_PNR = {
+    "space": f"{PNR[:6]} {PNR[6:]}",
+    "en dash": f"{PNR[:6]}\u2013{PNR[6:]}",
+    "tab": f"{PNR[:6]}\t{PNR[6:]}",
+}
 
 
 def _hook(name: str, event: object) -> dict[str, object] | None:
@@ -128,6 +132,15 @@ def test_tool_output_with_pii_alerts_user_and_model() -> None:
     out = _hook("output_pii_alert.py", event)
     assert out and out["decision"] == "block" and "email" in str(out["systemMessage"])
     assert "a.person" not in json.dumps(out)
+
+
+@pytest.mark.parametrize("name", PASTED_PNR)
+def test_output_with_a_pasted_personal_number_alerts(name: str) -> None:
+    response = {"stdout": f"case {PASTED_PNR[name]} ok", "stderr": ""}
+    out = _hook("output_pii_alert.py", {"tool_name": "Bash", "tool_response": response})
+    alerted = out is not None and out["decision"] == "block" and "pnr" in str(out["systemMessage"])
+    leaked = PNR[6:] in json.dumps(out)
+    assert alerted and not leaked, name
 
 
 def test_output_from_synthetic_paths_is_quiet() -> None:

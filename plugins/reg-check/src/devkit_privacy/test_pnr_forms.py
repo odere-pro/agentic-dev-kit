@@ -27,6 +27,10 @@ FORMS = {
     "minus sign": f"{D6}\u2212{D4}",
     "soft hyphen in digits": f"{D6[:3]}\u00ad{D6[3:]}-{D4}",
     "zero-width space after hyphen": f"{D6}-\u200b{D4}",
+    "tab": f"{D6}\t{D4}",
+    "12 digits with tab": f"19{D6}\t{D4}",
+    "hyphen with tabs": f"{D6}\t-\t{D4}",
+    "tab and space": f"{D6}\t {D4}",
 }
 WRONG = D4[:3] + str((int(D4[3]) + 1) % 10)
 NO_DATE = with_check_digit("811318987")
@@ -37,7 +41,9 @@ NOT_A_PNR = {
     "two numbers, 8 and 4 digits": f"19{D6} {WRONG}",
     "two numbers, first is no date": f"{NO_DATE[:6]} {NO_DATE[6:]}",
     "two numbers with a line break": f"{D6}\n{D4}",
-    "two numbers with a tab": f"{D6}\t{D4}",
+    "two numbers with a tab": f"{D6}\t{WRONG}",
+    "two numbers with 4 tabs": f"{D6}\t\t\t\t{D4}",
+    "table row with a tab": f"{D6}\t{WRONG}\t{D6}",
     "two numbers with 4 spaces": f"{D6}    {D4}",
     "7 and 4 digits": f"1{D6} {D4}",
     "6 and 5 digits": f"{D6} {D4}1",

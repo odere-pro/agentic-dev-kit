@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-SPACES = r"[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"
+SPACES = r"[ \t\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"
 DASHES = r"[-+\u2010-\u2015\u2212\ufe58\ufe63\uff0b\uff0d]"
 INVISIBLE = r"[\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]"
 _DIGIT = rf"\d{INVISIBLE}*"

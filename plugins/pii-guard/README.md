@@ -29,7 +29,7 @@ The hooks, the scan and the mask find a personnummer in each common pasted form.
 | Between the two parts | Result |
 |---|---|
 | Nothing, a plus or a dash, such as a hyphen, an en dash or a minus sign | A valid number is a `pnr`. An invalid number is an `id` |
-| 1 to 3 spaces, with or without a dash. A no-break space is also a space | A valid number is a `pnr`. Other text stays |
+| 1 to 3 spaces or tabs, with or without a dash. A no-break space is also a space | A valid number is a `pnr`. Other text stays |
 
 The search ignores invisible characters, such as a soft hyphen or a zero-width space. The mask replaces them together with the number.
 
@@ -37,7 +37,8 @@ These limits are known:
 
 - About 0.7% of random pairs of a 6-digit number and a 4-digit number are also a valid personnummer. They count as `pnr`.
 - About 10% of compact times in the form `YYYYMMDD HHMM` are also a valid personnummer. They count as `pnr`.
-- The search does not find a number with a tab, a line break or a slash between the two parts. It also does not find a number with a space or a dash inside one part.
+- A table row with a tab between a 6-digit and a 4-digit column follows the same rule. If the pair is a valid personnummer, one token replaces both cells.
+- The search does not find a number with a line break, a slash or more than 3 spaces or tabs between the two parts. It also does not find a number with a space or a dash inside one part.
 
 ## Golden set
 
