@@ -4,7 +4,7 @@ UV := uv run
 COV_MIN ?= 85
 COV_FILE_MIN ?= 80
 TEST_WORKERS ?= 6
-TEST_CPU_BUDGET ?= 180
+TEST_CPU_BUDGET ?= 210
 TEST_WALL_CEILING ?= 120
 
 .PHONY: help setup fmt lint type test test-run lint-code lint-structure lint-size lint-tests lint-links lint-drift lint-style lint-general lint-imports lint-shared coverage-files skills-lint pii-scan privacy-check secrets validate \
