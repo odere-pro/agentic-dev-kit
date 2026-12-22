@@ -65,6 +65,14 @@ def test_read_of_a_file_with_a_pasted_personal_number_is_denied(tmp_path: Path, 
     assert named, name
 
 
+@pytest.mark.parametrize("name", PASTED_PNR)
+def test_write_of_a_pasted_personal_number_is_denied(tmp_path: Path, name: str) -> None:
+    tool_input = {"file_path": str(tmp_path / "notes.md"), "content": f"case {PASTED_PNR[name]}\n"}
+    reason = _deny_reason(_hook("pii_guard.py", {"tool_name": "Write", "tool_input": tool_input}))
+    named = "pnr" in reason and PNR[6:] not in reason
+    assert named, name
+
+
 def test_prompt_without_pii_passes() -> None:
     assert _hook("prompt_pii_guard.py", {"prompt": "implement REQ-6, see extract@v1.md"}) is None
 

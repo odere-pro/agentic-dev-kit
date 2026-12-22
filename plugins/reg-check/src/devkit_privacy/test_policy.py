@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from devkit_privacy.pnr import with_check_digit
 from devkit_privacy.policy import MAX_FILE_BYTES, Policy
 
 pytestmark = pytest.mark.req("PII-SCAN")
@@ -47,6 +48,14 @@ def test_config_replaces_the_allowed_folders_and_the_allowlist(tmp_path: Path) -
 def test_comments_and_blank_lines_in_the_allowlist_allow_nothing(tmp_path: Path) -> None:
     (tmp_path / ".pii-allowlist").write_text(f"# contacts\n\n# {EMAIL}\n")
     assert Policy.for_root(tmp_path).kinds_in(f"# {EMAIL}") == ["email"]
+
+
+def test_an_allowlisted_word_between_two_numbers_does_not_join_them(tmp_path: Path) -> None:
+    number = with_check_digit("811218987")
+    (tmp_path / ".pii-allowlist").write_text("ORDER-X\n")
+    policy = Policy.for_root(tmp_path)
+    found = [policy.kinds_in(f"{number[:6]}{gap}ORDER-X{gap}{number[6:]}") for gap in ("", " ")]
+    assert found == [[], []]
 
 
 def test_pii_glued_to_an_allowlisted_string_is_still_found(tmp_path: Path) -> None:

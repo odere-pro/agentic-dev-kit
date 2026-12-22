@@ -69,7 +69,7 @@ class Policy:
         if MARKER in "\n".join(text.splitlines()[:3]):
             return []
         for word in self.allow_words:
-            text = text.replace(word, " ")
+            text = text.replace(word, "\n")
         return sorted(k for k in find_pii(text) if k in self.kinds)
 
     def kinds_in_file(self, path: Path) -> list[str]:
