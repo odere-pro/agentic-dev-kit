@@ -31,7 +31,17 @@ FORMS = {
     "12 digits with tab": f"19{D6}\t{D4}",
     "hyphen with tabs": f"{D6}\t-\t{D4}",
     "tab and space": f"{D6}\t {D4}",
+    "3 spaces": f"{D6}   {D4}",
+    "hyphen with 3 spaces on each side": f"{D6}   -   {D4}",
 }
+SEPARATORS = {
+    "spaces": (0x09, 0x20, 0xA0, 0x1680, *range(0x2000, 0x200B), 0x202F, 0x205F, 0x3000),
+    "dashes": (0x2B, 0x2D, *range(0x2010, 0x2016), 0x2212, 0xFE58, 0xFE63, 0xFF0B, 0xFF0D),
+}
+INVISIBLE_POINTS = (
+    *(0xAD, 0x34F, 0x61C, 0x180E, 0xFEFF),
+    *(*range(0x200B, 0x2010), *range(0x202A, 0x202F), *range(0x2060, 0x2065), *range(0x2066, 0x2070)),
+)
 WRONG = D4[:3] + str((int(D4[3]) + 1) % 10)
 NO_DATE = with_check_digit("811318987")
 NOT_A_PNR = {
@@ -47,6 +57,8 @@ NOT_A_PNR = {
     "two numbers with 4 spaces": f"{D6}    {D4}",
     "7 and 4 digits": f"1{D6} {D4}",
     "6 and 5 digits": f"{D6} {D4}1",
+    "7 digits with an invisible character": f"1\u200b{D6}-{D4}",
+    "5 last digits with an invisible character": f"{D6}-{D4}\u200b1",
     "date": "2026-11-02",
     "date and time": "2026-11-02 14:30",
     "date range": "2026-11-02 \u2013 2026-11-09",
@@ -79,6 +91,18 @@ def test_mask_replaces_the_whole_span_of_each_pasted_form(name: str) -> None:
 def test_each_pasted_form_is_a_valid_number(name: str) -> None:
     valid = is_valid_pnr(FORMS[name])
     assert valid, name
+
+
+@pytest.mark.parametrize("group", SEPARATORS)
+def test_each_separator_character_joins_the_two_parts(group: str) -> None:
+    missed = [f"U+{n:04X}" for n in SEPARATORS[group] if find_pii(f"id {D6}{chr(n)}{D4} ok") != {"pnr": 1}]
+    assert missed == []
+
+
+def test_each_invisible_character_is_ignored() -> None:
+    texts = {n: f"id {D6[:2]}{chr(n)}{D6[2:]}-{D4} ok" for n in INVISIBLE_POINTS}
+    missed = [f"U+{n:04X}" for n, text in texts.items() if mask(text).text != "id [PNR-1] ok"]
+    assert missed == []
 
 
 def test_invisible_characters_in_every_gap_are_part_of_the_span() -> None:
