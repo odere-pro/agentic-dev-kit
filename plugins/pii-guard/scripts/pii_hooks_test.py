@@ -14,10 +14,14 @@ sys.path.insert(0, str(HERE))
 
 import read_pii_guard  # noqa: E402
 
+from devkit_privacy.pnr import with_check_digit  # noqa: E402
+
 pytestmark = pytest.mark.req("SH-HOOKS")
 EMAIL_BUILT_AT_RUNTIME = "a.person" + "@example.se"
 EMAIL = EMAIL_BUILT_AT_RUNTIME
 PHONE = "070-123 " + "45 67"
+PNR = with_check_digit("811218987")
+PASTED_PNR = {"space": f"{PNR[:6]} {PNR[6:]}", "en dash": f"{PNR[:6]}\u2013{PNR[6:]}"}
 
 
 def _hook(name: str, event: object) -> dict[str, object] | None:
@@ -38,6 +42,23 @@ def test_prompt_with_pii_is_blocked_before_the_model() -> None:
     out = _hook("prompt_pii_guard.py", {"prompt": f"check this note, mail {EMAIL}"})
     assert out and out["decision"] == "block" and "email" in str(out["reason"])
     assert "a.person" not in json.dumps(out)
+
+
+@pytest.mark.parametrize("name", PASTED_PNR)
+def test_prompt_with_a_pasted_personal_number_is_blocked(name: str) -> None:
+    out = _hook("prompt_pii_guard.py", {"prompt": f"check the case of {PASTED_PNR[name]}"})
+    blocked = out is not None and out["decision"] == "block" and "pnr" in str(out["reason"])
+    leaked = PNR[6:] in json.dumps(out)
+    assert blocked and not leaked, name
+
+
+@pytest.mark.parametrize("name", PASTED_PNR)
+def test_read_of_a_file_with_a_pasted_personal_number_is_denied(tmp_path: Path, name: str) -> None:
+    f = tmp_path / "notes.md"
+    f.write_text(f"case {PASTED_PNR[name]}\n", encoding="utf-8")
+    reason = _deny_reason(_hook("read_pii_guard.py", {"tool_name": "Read", "tool_input": {"file_path": str(f)}}))
+    named = "pnr" in reason and PNR[6:] not in reason
+    assert named, name
 
 
 def test_prompt_without_pii_passes() -> None:

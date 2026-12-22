@@ -2,7 +2,17 @@ from __future__ import annotations
 
 import re
 
-PNR_RE = re.compile(r"(?<!\d)(?:\d{2})?(\d{6})[-+]?(\d{4})(?!\d)")
+SPACES = r"[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"
+DASHES = r"[-+\u2010-\u2015\u2212\ufe58\ufe63\uff0b\uff0d]"
+INVISIBLE = r"[\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]"
+_DIGIT = rf"\d{INVISIBLE}*"
+_GAP = rf"(?:{SPACES}{INVISIBLE}*){{0,3}}"
+PNR_RE = re.compile(
+    rf"(?<!\d)(?<!\d{INVISIBLE})(?:{_DIGIT}{_DIGIT})?(?P<date>(?:{_DIGIT}){{6}})"
+    rf"(?P<gap>{_GAP}(?:{DASHES}{INVISIBLE}*{_GAP})?)"
+    rf"(?P<last>(?:{_DIGIT}){{3}}\d)(?!{INVISIBLE}*\d)"
+)
+_SPACE_RE = re.compile(SPACES)
 COORDINATION_OFFSET = 60
 
 
@@ -25,10 +35,18 @@ def _date_ok(yymmdd: str) -> bool:
     return 1 <= month <= 12 and 1 <= day <= 31
 
 
+def ten_digits(m: re.Match[str]) -> str:
+    return "".join(str(int(ch)) for ch in m["date"] + m["last"] if ch.isdecimal())
+
+
+def has_space(m: re.Match[str]) -> bool:
+    return _SPACE_RE.search(m["gap"]) is not None
+
+
+def valid_digits(ten: str) -> bool:
+    return _date_ok(ten[:6]) and luhn_ok(ten)
+
+
 def is_valid_pnr(text: str) -> bool:
     m = PNR_RE.fullmatch(text.strip())
-    return m is not None and _valid_parts(m.group(1), m.group(2))
-
-
-def _valid_parts(date6: str, last4: str) -> bool:
-    return _date_ok(date6) and luhn_ok(date6 + last4)
+    return m is not None and valid_digits(ten_digits(m))
