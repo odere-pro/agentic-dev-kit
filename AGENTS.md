@@ -36,7 +36,7 @@ This repo is a public Claude Code marketplace. It ships seven plugins for work w
 
 - `make setup`: install with uv.
 - `make lint-shared`: each shared copy equals its source.
-- `make test`: offline tests with a coverage gate and a CPU time budget. `TEST_CPU_BUDGET` limits the CPU seconds of all test processes, and `TEST_WALL_CEILING` stops a hang. The CPU time does not change much when the machine is busy.
+- `make test`: offline tests with a coverage gate and a CPU time budget. `TEST_CPU_BUDGET` limits the CPU seconds of all test processes, and `TEST_WALL_CEILING` stops a hang. The CPU time does not change much when the machine is busy. The target unsets `PYTHONDONTWRITEBYTECODE`. With that variable, a new worktree never gets a bytecode cache. Each child process then compiles `coverage` again, and a run costs about 35 s more CPU.
 - `make lint-imports`: standard library only, `python3` hooks and a test for each plugin module.
 - `make coverage-files`: 80% coverage or more for each plugin module, after `make test`.
 - `make check`: the gate before every commit.

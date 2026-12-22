@@ -18,6 +18,11 @@ This file lists the changes of each plugin release. The owner sets the tags.
 - The email check does not accept `pytest.mark` or `pytest.fixture` as a domain. With real line breaks, a decorator on a context line of `grep` counted as an email. Such a line has a line number and a hyphen before `@pytest.mark`. An email after a line number still counts. reg-check and house-rules hold the same copy of `devkit_privacy`.
 - The README of pii-guard lists what the output hook does not find.
 
+### This repo: less CPU time in `make test`
+
+- `make test` unsets `PYTHONDONTWRITEBYTECODE`. The Claude desktop app sets this variable in its sessions, so a new worktree never got a bytecode cache. Each child process of a test then compiled `coverage` again, and a run was at the edge of `TEST_CPU_BUDGET`.
+- Two tests of `reg-router` no longer render the documents of the other skills.
+
 ### storybook-kit 0.1.0: skills for work on a Storybook
 
 - New plugin with 7 skills: set up, write stories, test, debug, audit, upgrade and extend. Each skill reads the facts of the project first, then uses the instructions of the installed Storybook. A rule of the project wins.

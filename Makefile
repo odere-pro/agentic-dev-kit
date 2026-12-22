@@ -42,6 +42,7 @@ type-hooks: ## mypy strict, once per plugin scripts folder that holds a .py file
 
 test: ## Offline tests with a coverage gate and a CPU time budget; no sockets, no keys
 	@env -u ANTHROPIC_API_KEY -u ROUTER_API_KEY -u OPENROUTER_API_KEY -u CLAUDE_PROJECT_DIR \
+	  -u PYTHONDONTWRITEBYTECODE \
 	  $(UV) python -m devkit_lints.time_budget --label "make test" \
 	  --cpu $(TEST_CPU_BUDGET) --wall $(TEST_WALL_CEILING) -- $(MAKE) --no-print-directory test-run
 
