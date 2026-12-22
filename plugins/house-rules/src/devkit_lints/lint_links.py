@@ -25,6 +25,7 @@ PATH_SPAN = re.compile(r"^[\w./*-]+/[\w./*-]+$")
 SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 SEGMENT_SPLIT = re.compile(r"&&|\|\||;|\|")
 TARGET = re.compile(r"^([^\s#.=:\t][^:=#]*?)\s*:(?!=)", re.MULTILINE)
+ABSOLUTE_GLOB = re.compile(r"^/.*\*")
 LINE_SUFFIX = re.compile(r":\d+(?:-\d+)?$")
 
 
@@ -149,7 +150,7 @@ def check_paths(repo: Repo, path: Path, doc: Doc) -> Iterator[tuple[int, str]]:
     for no, raw in doc.prose:
         for span in CODE_SPAN.findall(raw):
             candidate = LINE_SUFFIX.sub("", span.strip().split("::", 1)[0])
-            if not PATH_SPAN.match(candidate) or SCHEME.match(candidate):
+            if not PATH_SPAN.match(candidate) or SCHEME.match(candidate) or ABSOLUTE_GLOB.match(candidate):
                 continue
             if not (repo.root / candidate.split("/", 1)[0]).is_dir():
                 continue

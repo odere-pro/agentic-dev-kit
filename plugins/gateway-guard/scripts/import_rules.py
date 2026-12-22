@@ -14,9 +14,9 @@ DEFAULT_PROVIDER = (
     r"|langchain_\w+|pydantic_ai\.providers"
 )
 DEFAULT_ALLOWLIST = ["Model", "fallback", "instrumented", "function", "test"]
-DEFAULT_HTTP_CLIENT = r"httpx|requests|aiohttp|urllib3|urllib\.request|http\.client"
+DEFAULT_HTTP_CLIENT = r"httpx2?|requests|aiohttp|urllib3|urllib\.request|http\.client"
 DEFAULT_HTTP_CALL = (
-    r"\b(?:httpx|requests|urllib3)\.(?:get|post|put|patch|delete|head|request|Client|AsyncClient|Session)\("
+    r"\b(?:httpx2?|requests|urllib3)\.(?:get|post|put|patch|delete|head|request|Client|AsyncClient|Session)\("
     r"|\burlopen\(|\baiohttp\.ClientSession\("
 )
 MODELS_FROM = re.compile(

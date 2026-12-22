@@ -81,6 +81,12 @@ def test_spans_that_do_not_start_at_a_repo_folder_are_not_paths(repo: Path, span
     assert problems(repo, f"Use `{span}`.\n") == []
 
 
+@pytest.mark.parametrize("span", ["/srv/shots/*/*.png", "/*/x", "/srv/**/x.png"])
+def test_an_absolute_path_with_a_star_is_skipped_and_the_next_path_is_checked(repo: Path, span: str) -> None:
+    text = f"Copy `{span}`, then read `docs/missing.md`.\n"
+    assert problems(repo, text) == ["D4 path 'docs/missing.md' does not exist"]
+
+
 def test_checks_can_be_turned_off_in_the_settings(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     (repo / "devkit.toml").write_text('[lints]\nlink_checks = ["fences"]\n', encoding="utf-8")
     (repo / "README.md").write_text("[gone](gone.md) `docs/gone.md`\n", encoding="utf-8")

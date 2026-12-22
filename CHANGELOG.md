@@ -10,6 +10,15 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### gateway-guard 0.3.3: the guard knows `httpx2`
+
+- The defaults of `http_client_pattern` and `http_call_pattern` now include `httpx2`. Before, an import of `httpx2` or a call such as `httpx2.AsyncClient(` outside the gateway folder passed. The gateway folder and the exempt paths work as before.
+- A project that sets these keys in `devkit.toml` keeps its own patterns.
+
+### house-rules 0.9.4: `lint_links` does not stop on an absolute path with a `*`
+
+- D4 now skips an absolute path with a `*` in inline code, such as `/tmp/shots/*.png`. Before, the lint stopped with a `NotImplementedError` and checked no more files. An absolute path without a `*` works as before.
+
 ### reg-check 0.5.6: one start of the models loader for each check run
 
 - A check run of one app now starts the models loader of the project one time. Before, GDPR-06, AIA-05 and NIS2-03 each started it with the same input. Each rule still gives its own finding, and the statuses do not change.

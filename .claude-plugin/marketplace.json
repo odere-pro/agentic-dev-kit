@@ -21,13 +21,13 @@
       "name": "house-rules",
       "source": "./plugins/house-rules",
       "description": "Standing rules for work with AI: code before model, outcome tests, determinism, Simplified Technical English. Skills ste, build-step, slice-plan and verify. Lints, a slice check, an evidence page, test intent and mutation enforce the mechanical part.",
-      "version": "0.9.3"
+      "version": "0.9.4"
     },
     {
       "name": "gateway-guard",
       "source": "./plugins/gateway-guard",
       "description": "Blocks a model call that skips the gateway, at write time and in Bash: provider imports, HTTP clients and hosts off the allowlist.",
-      "version": "0.3.2"
+      "version": "0.3.3"
     },
     {
       "name": "eval-kit",
