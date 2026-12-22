@@ -10,6 +10,16 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### storybook-kit 0.1.0: skills for work on a Storybook
+
+- New plugin with 7 skills: set up, write stories, test, debug, audit, upgrade and extend. Each skill reads the facts of the project first, then uses the instructions of the installed Storybook. A rule of the project wins.
+- Three read-only commands: `devkit_storybook.facts`, `devkit_storybook.audit` and `devkit_storybook.sources`.
+- The references hold facts for Storybook 11.0.8 with React, Svelte and Astro. `make lint-sources` runs in `make check` and fails on a fact with no source.
+
+### team-build 0.8.0: the worker can load a skill
+
+- The `worker` agent has the `Skill` tool. `worker` and `developer` look for a skill that fits before they write, and run its commands through `devkit_tasks run`. The other agents do not change.
+
 ### pii-guard 0.5.2, reg-check 0.5.3, house-rules 0.9.1: a decorator in a diff is not an email
 
 - The email check wants a letter, a digit or an underscore before the `@`. Before, a decorator on a changed line of a diff, such as `+@pytest.mark`, counted as an email. The output hook of pii-guard reads the edit diff of a Bash command, so it gave a false alarm. An email on a changed line still counts. reg-check and house-rules hold the same copy of `devkit_privacy`.

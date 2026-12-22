@@ -10,7 +10,7 @@ TEST_WALL_CEILING ?= 120
 .PHONY: help setup fmt lint type test test-run lint-code lint-structure lint-size lint-tests lint-links lint-drift lint-style lint-general lint-imports lint-shared coverage-files skills-lint pii-scan privacy-check secrets validate \
         skills-render check eval-plugin tag mutate mutation route ste-check ste-commits ste-suggest ste-amend-check ste-amend eval-ste test-workflows eval eval-chain eval-pair \
         type-hooks commit-lint verify-changed red-green slice-check slice-report evidence test-intent ai-inventory check-summary eval-record \
-        skill-new skill-standard
+        skill-new skill-standard lint-sources
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -148,6 +148,9 @@ lint-shared: ## Each plugin holds byte-equal copies of devkit_config and devkit_
 lint-imports: ## Plugin code uses the standard library only, hooks are python3 scripts, each module has a test
 	$(UV) python -m devkit_lints.lint_imports
 
+lint-sources: ## Each fact of the Storybook references has a source with a version and a date
+	@PYTHONPATH=plugins/storybook-kit/src $(UV) python -m devkit_storybook.sources
+
 coverage-files: ## Each plugin module has COV_FILE_MIN coverage; reads the data of the last make test
 	@mkdir -p out
 	$(UV) coverage json -q -o out/coverage.json
@@ -183,7 +186,7 @@ skill-standard: ## Report each skill that is not at the skill standard: make ski
 skills-render: ## Rewrite the regulation skills from the rule registry
 	$(UV) python -m devkit_regcheck.skills --write
 
-check: lint lint-code lint-structure lint-context lint-size lint-tests lint-links lint-drift lint-style lint-general lint-imports lint-shared type test coverage-files skills-lint slice-report pii-scan secrets validate check-summary ## The gate before every commit
+check: lint lint-code lint-structure lint-context lint-size lint-tests lint-links lint-drift lint-style lint-general lint-imports lint-shared lint-sources type test coverage-files skills-lint slice-report pii-scan secrets validate check-summary ## The gate before every commit
 
 check-summary:
 	@command -v gitleaks >/dev/null || echo "check: WARN secrets skipped (gitleaks not installed)"

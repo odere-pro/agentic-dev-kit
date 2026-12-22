@@ -1,12 +1,12 @@
 ---
-description: "The marketplace of six plugins and two agent teams for work with AI coding agents."
+description: "The marketplace of seven plugins and two agent teams for work with AI coding agents."
 tags: [readme, root]
 timestamp: 2026-12-08T00:26:40Z
 ---
 
 # agentic-dev-kit
 
-A Claude Code marketplace with six plugins for work with AI coding agents and two agent teams. Add the marketplace, then install the plugins you need.
+A Claude Code marketplace with seven plugins for work with AI coding agents and two agent teams. Add the marketplace, then install the plugins you need.
 
 ## Plugins
 
@@ -18,6 +18,7 @@ A Claude Code marketplace with six plugins for work with AI coding agents and tw
 | `gateway-guard` | Two hooks block a model call that skips the gateway: provider imports, HTTP clients and hosts off the allowlist. |
 | `eval-kit` | Runs an eval set against one model or one model chain. Writes counts, intervals and every miss. Skills: `dataset`, `eval-run`. |
 | `team-build` | Two teams and a solo mode. Skill: `team-run` works a task file until no task is open. |
+| `storybook-kit` | Seven skills for a Storybook: `storybook-config`, `storybook-stories`, `storybook-test`, `storybook-debug`, `storybook-audit`, `storybook-migrate`, `storybook-extend`. Three commands read the facts of a project, rank faults and check the sources. |
 
 ## Teams
 
@@ -40,6 +41,7 @@ claude plugin install house-rules@agentic-dev-kit --scope project
 claude plugin install gateway-guard@agentic-dev-kit --scope project
 claude plugin install eval-kit@agentic-dev-kit --scope project
 claude plugin install team-build@agentic-dev-kit --scope project
+claude plugin install storybook-kit@agentic-dev-kit --scope project
 ```
 
 `reg-check` needs `pii-guard`. The plugin code uses the Python standard library only. It runs from the plugin folder with `python3` 3.11 or later and needs no install. Run `uv sync` only for work on this repository.
@@ -91,6 +93,7 @@ Put a `devkit.toml` in the project root. The tools read it. A missing file gives
 | `[evidence]` | `acceptance` | `{app}/spec/acceptance.yaml` | The acceptance file that `test-intent` reads. `{app}` is the app folder |
 | `[mutation]` | `threshold`, `target`, `report`, `stage`, `stage_files` | `80`, `90`, ... | Mutation score that fails, and the score you aim for |
 | `[team]` | `mode` | `team` | The default mode of `team-run` for a deliver request: `team` (the delivery team), `solo` (opt out of the team agents) or `role` (opt in to the role team). The words of the owner override it |
+| `[storybook]` | `rules` | `[]` | Files with the Storybook rules of the project. The skills of `storybook-kit` read them first, and they win |
 
 An unknown key in `[regcheck]` gives an error. The kit reads `devkit.toml` only.
 
@@ -143,6 +146,7 @@ A chain is an ordered list of models in `models.yaml`, under `roles.<role>.chain
 | `make ai-inventory WRITE=1` | List the AI use of the repo |
 | `make eval`, `make eval-chain` | Run an eval on one model or one chain. These calls cost tokens. `eval-pair` is the old name |
 | `make eval-ste` | Run the evals of the `ste` skill through OpenRouter. These calls cost tokens. The record is in [ste-evals.md](plugins/house-rules/docs/ste-evals.md) |
+| `make lint-sources` | Each fact of the Storybook references has a source, a version and a date |
 | `make skills-render` | Rewrite the regulation skills from the rule registry |
 
 ## Limits

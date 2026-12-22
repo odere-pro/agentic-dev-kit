@@ -3,7 +3,7 @@
   "owner": {
     "name": "odere-pro"
   },
-  "description": "Plugins for work with AI coding agents: PII guards, regulation checks, house rules, a gateway guard, evals and two teams.",
+  "description": "Plugins for work with AI coding agents: PII guards, regulation checks, house rules, a gateway guard, evals, two teams and Storybook skills.",
   "plugins": [
     {
       "name": "pii-guard",
@@ -39,7 +39,13 @@
       "name": "team-build",
       "source": "./plugins/team-build",
       "description": "Two teams, a solo mode and a run skill: a delivery team of four agents and a role team of six agents that work a task file until no task is open.",
-      "version": "0.7.0"
+      "version": "0.8.0"
+    },
+    {
+      "name": "storybook-kit",
+      "source": "./plugins/storybook-kit",
+      "description": "Skills to set up, write, test, debug, audit, upgrade and extend a Storybook. They use the instructions of the installed Storybook first, then dated references. Three commands give the facts of the project, a ranked audit and a source check.",
+      "version": "0.1.0"
     }
   ]
 }
