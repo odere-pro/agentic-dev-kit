@@ -7,7 +7,7 @@ from functools import cache
 from importlib import resources
 
 from devkit_privacy.bank import bank_steps
-from devkit_privacy.pnr import PNR_RE, _valid_parts
+from devkit_privacy.pnr import PNR_RE, has_space, ten_digits, valid_digits
 
 EMAIL_RE = re.compile(r"(?<![\\\w.+-])(?=[.+-]*\w)[\w.+-]+@(?!v(?:\d+|N)\b)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b")
 PHONE_RE = re.compile(
@@ -60,8 +60,10 @@ def _id_or_mobile(value: str) -> str:
 
 def _pnr_or_id(tokens: _Tokens) -> Callable[[re.Match[str]], str]:
     def sub(m: re.Match[str]) -> str:
-        kind = "pnr" if _valid_parts(m.group(1), m.group(2)) else _id_or_mobile(m.group())
-        return tokens.token(kind, m.group(1) + m.group(2))
+        ten = ten_digits(m)
+        if valid_digits(ten):
+            return tokens.token("pnr", ten)
+        return m.group() if has_space(m) else tokens.token(_id_or_mobile(m.group()), ten)
 
     return sub
 
@@ -102,4 +104,4 @@ def mask(text: str) -> MaskResult:
 
 
 def find_pii(text: str) -> dict[str, int]:
-    return mask(TOKEN_RE.sub(" ", text)).counts
+    return mask(TOKEN_RE.sub("\n", text)).counts

@@ -20,6 +20,15 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 - The `worker` agent has the `Skill` tool. `worker` and `developer` look for a skill that fits before they write, and run its commands through `devkit_tasks run`. The other agents do not change.
 
+### pii-guard 0.5.3, reg-check 0.5.4, house-rules 0.9.2: a personnummer in each common pasted form
+
+- `mask` and `find_pii` now find a personnummer with spaces, tabs or a dash variant between the two parts. Examples are a no-break space, an en dash and a minus sign. They also find a number with invisible characters in it, such as a soft hyphen or a zero-width space. Before, they missed 13 of 18 tested forms, so the hooks and the scan also missed them.
+- If a space or a tab separates the two parts, only a number with a valid date and a valid check digit counts. Ordinary number pairs stay. The limits are in the README of pii-guard.
+- A dash variant works as the hyphen. A 6-digit and a 4-digit number with an en dash between them and a bad check digit is now an `id`.
+- The mask replaces the full original text of the number, and the invisible characters go with it. Each form of one number gets the same token.
+- The output hook of pii-guard turns each tab in the JSON text of a tool result back into a tab. Before, it did not see a number with a tab.
+- reg-check and house-rules hold the same copy of `devkit_privacy`.
+
 ### pii-guard 0.5.2, reg-check 0.5.3, house-rules 0.9.1: a decorator in a diff is not an email
 
 - The email check wants a letter, a digit or an underscore before the `@`. Before, a decorator on a changed line of a diff, such as `+@pytest.mark`, counted as an email. The output hook of pii-guard reads the edit diff of a Bash command, so it gave a false alarm. An email on a changed line still counts. reg-check and house-rules hold the same copy of `devkit_privacy`.

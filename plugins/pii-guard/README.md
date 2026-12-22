@@ -22,6 +22,24 @@ A bank identifier must pass a check, so a random code rarely counts:
 
 A phone number has 9 or 10 national digits, in groups that a space or a hyphen separates. An 8-digit number counts only in the `0N-NN NN NN` form. A plain run of 10 digits is an `id`, unless it starts with 070, 072, 073, 076 or 079. A valid personnummer stays a `pnr`.
 
+## Personnummer forms
+
+The hooks, the scan and the mask find a personnummer in each common pasted form. The first part has 6 or 8 digits, and the last part has 4 digits.
+
+| Between the two parts | Result |
+|---|---|
+| Nothing, a plus or a dash, such as a hyphen, an en dash or a minus sign | A valid number is a `pnr`. An invalid number is an `id` |
+| 1 to 3 spaces or tabs, with or without a dash. A no-break space is also a space | A valid number is a `pnr`. Other text stays |
+
+The search ignores invisible characters, such as a soft hyphen or a zero-width space. The mask replaces them together with the number.
+
+These limits are known:
+
+- About 0.7% of random pairs of a 6-digit number and a 4-digit number are also a valid personnummer. They count as `pnr`.
+- About 10% of compact times in the form `YYYYMMDD HHMM` are also a valid personnummer. They count as `pnr`.
+- A table row with a tab between a 6-digit and a 4-digit column follows the same rule. If the pair is a valid personnummer, one token replaces both cells.
+- The search does not find a number with a line break, a slash or more than 3 spaces or tabs between the two parts. It also does not find a number with a space or a dash inside one part.
+
 ## Golden set
 
 The test `test_golden.py` scores the `iban`, `card`, `account` and `phone` kinds against `tests/fixtures/golden_pii.jsonl`. The file holds 940 synthetic samples: 20 for each shape and for each hard negative. One seed makes it. Run `uv run python -m devkit_privacy.golden --write` to make it again. Each kind must have a precision of 0.96 or more and a recall of 0.98 or more. The test also scores 3 seeds that the file does not use.

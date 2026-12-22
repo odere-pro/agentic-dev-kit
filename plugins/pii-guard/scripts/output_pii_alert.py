@@ -7,11 +7,15 @@ from typing import Any
 
 from hooklib import policy, read_event, say
 
+TAB_IN_JSON = r"\t"
+
 
 def _text(response: Any) -> str:
     if isinstance(response, str):
         return response
-    return json.dumps(response, ensure_ascii=False) if response is not None else ""
+    if response is None:
+        return ""
+    return json.dumps(response, ensure_ascii=False).replace(TAB_IN_JSON, "\t")
 
 
 def _only_synthetic(tool_input: dict[str, Any]) -> bool:
