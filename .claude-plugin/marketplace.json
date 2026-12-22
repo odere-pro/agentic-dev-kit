@@ -9,19 +9,19 @@
       "name": "pii-guard",
       "source": "./plugins/pii-guard",
       "description": "Stops personal data before it reaches the model: prompt, write, read and output guards, and a counts-only repo scan.",
-      "version": "0.5.1"
+      "version": "0.5.2"
     },
     {
       "name": "reg-check",
       "source": "./plugins/reg-check",
       "description": "Twelve regulation documents, each a skill with a code checker. General: GDPR, AI Act, NIS2, OWASP LLM. Medical domain only: MDR and device standards, EHDS, Swedish patient data, audit and secrecy rules. Rules have 4 severities. A router picks the documents. A person answers the review rules.",
-      "version": "0.5.2"
+      "version": "0.5.3"
     },
     {
       "name": "house-rules",
       "source": "./plugins/house-rules",
       "description": "Standing rules for work with AI: code before model, outcome tests, determinism, Simplified Technical English. Skills ste, build-step, slice-plan and verify. Lints, a slice check, an evidence page, test intent and mutation enforce the mechanical part.",
-      "version": "0.9.0"
+      "version": "0.9.1"
     },
     {
       "name": "gateway-guard",

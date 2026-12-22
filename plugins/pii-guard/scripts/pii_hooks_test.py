@@ -119,6 +119,23 @@ def test_clean_output_is_quiet() -> None:
     assert _hook("output_pii_alert.py", event) is None
 
 
+def _bash_event_with_diff(line: str) -> dict[str, object]:
+    response = {"stdout": "3 passed", "stderr": "", "bashEditDiff": [{"lines": ["+", line, " def test_a():"]}]}
+    return {"tool_name": "Bash", "tool_input": {"command": "make test"}, "tool_response": response}
+
+
+@pytest.mark.parametrize("sign", ["+", "-"])
+def test_a_decorator_in_the_edit_diff_of_a_command_is_quiet(sign: str) -> None:
+    assert _hook("output_pii_alert.py", _bash_event_with_diff(sign + "@pytest.mark.parametrize")) is None
+
+
+@pytest.mark.parametrize("sign", ["+", "-"])
+def test_an_email_in_the_edit_diff_of_a_command_alerts(sign: str) -> None:
+    out = _hook("output_pii_alert.py", _bash_event_with_diff(sign + EMAIL))
+    assert out and out["decision"] == "block" and "email" in str(out["systemMessage"])
+    assert "a.person" not in json.dumps(out)
+
+
 def _write_event(path: str, content: str) -> dict[str, object]:
     return {"tool_name": "Write", "tool_input": {"file_path": path, "content": content}}
 
