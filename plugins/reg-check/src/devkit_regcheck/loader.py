@@ -3,8 +3,11 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal
 
-from devkit_regcheck.core import Ctx, Finding
+from devkit_regcheck.config import Config
 
 LOADER_TIMEOUT_S = 60
 EXIT_NOT_IMPORTABLE = 3
@@ -28,17 +31,25 @@ except Exception as exc:
 """
 
 
-def load_models(ctx: Ctx, rule: str) -> list[Finding]:
-    models, loader = ctx.cfg.path("models"), ctx.cfg.text("models_loader")
+@dataclass(frozen=True)
+class LoaderProblem:
+    status: Literal["FAIL", "ERROR"]
+    detail: str
+    where: Path
+
+
+def run_loader(cfg: Config) -> LoaderProblem | None:
+    settings = cfg.root / "devkit.toml"
+    models, loader = cfg.path("models"), cfg.text("models_loader")
     if models is None or not loader:
-        return [Finding(rule, "FAIL", "set [regcheck] models and models_loader in devkit.toml", "devkit.toml")]
+        return LoaderProblem("FAIL", "set [regcheck] models and models_loader in devkit.toml", settings)
     module, _, func = loader.partition(":")
-    dirs = ctx.cfg.paths("loader_paths") or ctx.cfg.paths("code_dirs")
+    dirs = cfg.paths("loader_paths") or cfg.paths("code_dirs")
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(str(d) for d in dirs)}
     try:
         run = subprocess.run(
             [sys.executable, "-c", LOADER_CHILD, module, func, str(models)],
-            cwd=ctx.root,
+            cwd=cfg.root,
             env=env,
             capture_output=True,
             text=True,
@@ -46,11 +57,11 @@ def load_models(ctx: Ctx, rule: str) -> list[Finding]:
             check=False,
         )
     except subprocess.TimeoutExpired:
-        return [Finding(rule, "ERROR", "loader not importable: the loader did not finish", ctx.rel(models))]
+        return LoaderProblem("ERROR", "loader not importable: the loader did not finish", models)
     if run.returncode == EXIT_NOT_IMPORTABLE:
         why = (run.stderr.strip().splitlines() or ["import failed"])[-1]
-        return [Finding(rule, "ERROR", f"loader not importable: {why}", "devkit.toml")]
+        return LoaderProblem("ERROR", f"loader not importable: {why}", settings)
     if run.returncode != 0:
         why = (run.stderr.strip().splitlines() or ["loader failed"])[-1]
-        return [Finding(rule, "FAIL", f"{models.name}: {why}", ctx.rel(models))]
-    return []
+        return LoaderProblem("FAIL", f"{models.name}: {why}", models)
+    return None

@@ -3,11 +3,13 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from functools import cached_property
 from pathlib import Path
 from typing import Literal
 
 from devkit_config.yaml_subset import load as load_yaml
 from devkit_regcheck.config import Config
+from devkit_regcheck.loader import LoaderProblem, run_loader
 
 Status = Literal["PASS", "FAIL", "WARN", "REVIEW", "ANSWERED", "SKIP", "ERROR"]
 SEVERITIES = ("critical", "high", "medium", "low")
@@ -64,6 +66,10 @@ class Ctx:
     @property
     def stage(self) -> str:
         return str(self.declared.get("stage", "build"))
+
+    @cached_property
+    def loader_problem(self) -> LoaderProblem | None:
+        return run_loader(self.cfg)
 
     def has_code(self) -> bool:
         return self.src.is_dir() and any(self.src.rglob("*.py"))
