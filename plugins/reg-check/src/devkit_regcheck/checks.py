@@ -7,7 +7,6 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from devkit_regcheck.core import REG_IDS, Check, Ctx, Finding, declared_ids
-from devkit_regcheck.loader import load_models
 
 SKIP_DIRS = {
     ".claude",
@@ -180,9 +179,14 @@ def no_content_in_traces(rule: str) -> Check:
     return check
 
 
+def _models_file(ctx: Ctx, rule: str) -> list[Finding]:
+    problem = ctx.loader_problem
+    return [Finding(rule, problem.status, problem.detail, ctx.rel(problem.where))] if problem else []
+
+
 def endpoints_policy(rule: str) -> Check:
     def check(ctx: Ctx) -> list[Finding]:
-        out = load_models(ctx, rule)
+        out = _models_file(ctx, rule)
         allowed = ctx.cfg.hosts()
         for p in py_files(ctx.app_dir):
             for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):

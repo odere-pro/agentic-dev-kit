@@ -10,6 +10,11 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### reg-check 0.5.6: one start of the models loader for each check run
+
+- A check run of one app now starts the models loader of the project one time. Before, GDPR-06, AIA-05 and NIS2-03 each started it with the same input. Each rule still gives its own finding, and the statuses do not change.
+- The next check run starts the loader again, so it sees a change of the models file.
+
 ### pii-guard 0.5.4, reg-check 0.5.5, house-rules 0.9.3: the output hook reads each line as a line
 
 - The output hook now alerts on an email or a phone number at the start of a line of tool output. Before, it searched JSON text, where a line break is a backslash and the letter `n`. The email and phone checks do not accept a letter before the value, so they missed it.
