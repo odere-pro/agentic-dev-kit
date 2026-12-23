@@ -34,7 +34,7 @@ file_table = true
 
 [frontmatter]
 kinds = ["agents", "todo", "readme", "changelog", "adr", "spec", "design", "plan", "runbook", "eval", "record", "generated", "rule", "reference", "example"]
-scopes = ["root", "docs", "rules", "scripts", "skills", "src", "pii-guard", "reg-check", "house-rules", "gateway-guard", "eval-kit", "team-build", "storybook-kit"]
+scopes = ["root", "docs", "rules", "scripts", "skills", "src", "pii-guard", "reg-check", "house-rules", "gateway-guard", "eval-kit", "team-build"]
 exempt = [
   "**/SKILL.md",
   "**/agents/*.md",

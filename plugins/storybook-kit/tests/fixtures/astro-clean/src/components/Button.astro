@@ -1,9 +1,0 @@
----
-interface Props {
-  label: string;
-  disabled?: boolean;
-}
-const { label, disabled = false } = Astro.props;
----
-
-<button type="button" disabled={disabled}>{label}</button>

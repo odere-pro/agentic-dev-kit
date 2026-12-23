@@ -8,7 +8,7 @@ timestamp: 2026-12-08T00:26:40Z
 
 ## Goal
 
-This repo is a public Claude Code marketplace. It ships seven plugins for work with AI coding agents and two agent teams:
+This repo is a public Claude Code marketplace. It ships six plugins for work with AI coding agents and two agent teams:
 
 - `pii-guard` stops personal data before it reaches the model.
 - `reg-check` checks code against declared regulations.
@@ -16,7 +16,6 @@ This repo is a public Claude Code marketplace. It ships seven plugins for work w
 - `gateway-guard` blocks a model call that skips the gateway.
 - `eval-kit` runs evals on one model or one model chain.
 - `team-build` holds the delivery team, the role team and solo mode. The delivery team is the default.
-- `storybook-kit` holds skills, dated references and read-only commands for work on a Storybook.
 
 ## Hard rules
 
@@ -41,7 +40,6 @@ This repo is a public Claude Code marketplace. It ships seven plugins for work w
 - `make coverage-files`: 80% coverage or more for each plugin module, after `make test`.
 - `make check`: the gate before every commit.
 - `make lint-context`: the front matter, structure and context layer lints in one run of `python -m devkit_context check`.
-- `make lint-sources`: each fact of the Storybook references has a source, a version and a date.
 - `make skills-render`: rewrite the regulation skills from the rule registry.
 - `make skill-new SPEC=<file>`, `make skill-standard`: make a skill at the skill standard, and report each skill that is not. The project skill [`.claude/skills/skill-new`](.claude/skills/skill-new/README.md) tells the model how.
 - `make slice-check`, `make evidence`, `make test-intent`: checks for one slice and one app.
@@ -51,8 +49,7 @@ This repo is a public Claude Code marketplace. It ships seven plugins for work w
 
 ```text
 .claude-plugin/   marketplace.json
-plugins/          pii-guard, reg-check, house-rules, gateway-guard, eval-kit, team-build,
-                  storybook-kit
+plugins/          pii-guard, reg-check, house-rules, gateway-guard, eval-kit, team-build
                   (each: src or scripts, hooks, skills, evals)
 docs/adr/         architecture decisions
 devkit.toml       settings for this repo
