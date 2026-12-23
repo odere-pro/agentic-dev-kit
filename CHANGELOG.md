@@ -39,11 +39,11 @@ This file lists the changes of each plugin release. The owner sets the tags.
 - `make test` unsets `PYTHONDONTWRITEBYTECODE`. The Claude desktop app sets this variable in its sessions, so a new worktree never got a bytecode cache. Each child process of a test then compiled `coverage` again, and a run was at the edge of `TEST_CPU_BUDGET`.
 - Two tests of `reg-router` no longer render the documents of the other skills.
 
-### storybook-kit 0.1.0: skills for work on a Storybook
+### storybook-kit: the plugin has a new home
 
-- New plugin with 7 skills: set up, write stories, test, debug, audit, upgrade and extend. Each skill reads the facts of the project first, then uses the instructions of the installed Storybook. A rule of the project wins.
-- Three read-only commands: `devkit_storybook.facts`, `devkit_storybook.audit` and `devkit_storybook.sources`.
-- The references hold facts for Storybook 11.0.8 with React, Svelte and Astro. `make lint-sources` runs in `make check` and fails on a fact with no source.
+- The plugin is now in the marketplace `ui-component-library`, in the repo `odere-pro/ui-component-library`. The skills and the commands keep their names.
+- If a project enables `storybook-kit@agentic-dev-kit`, add the new marketplace and enable `storybook-kit@ui-component-library`.
+- `make lint-sources` moved with it.
 
 ### team-build 0.8.0: the worker can load a skill
 

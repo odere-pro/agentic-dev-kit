@@ -6,6 +6,8 @@ timestamp: 2026-12-22T12:00:00Z
 
 # Design card: run 6, storybook-kit
 
+The plugin moved to the repo `odere-pro/ui-component-library` on 2026-12-23. This card is the record of its design.
+
 Bottom line: a new plugin holds 7 Storybook skills, 3 read-only commands and dated references. The `worker` agent gets the `Skill` tool, so a team can use them. Stream folders: `plugins/storybook-kit` and `plugins/team-build/agents`.
 
 ## Requirements
