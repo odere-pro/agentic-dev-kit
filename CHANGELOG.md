@@ -41,8 +41,8 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ### storybook-kit: the plugin has a new home
 
-- The plugin is now in the marketplace `ui-component-library`, in the repo `odere-pro/ui-component-library`. The skills and the commands keep their names.
-- If a project enables `storybook-kit@agentic-dev-kit`, add the new marketplace and enable `storybook-kit@ui-component-library`.
+- The plugin is now in the marketplace `ui-components-kit`, in the repo `odere-pro/ui-components-kit`. The skills and the commands keep their names.
+- If a project enables `storybook-kit@agentic-dev-kit`, add the new marketplace and enable `storybook-kit@ui-components-kit`.
 - `make lint-sources` moved with it.
 
 ### team-build 0.8.0: the worker can load a skill
