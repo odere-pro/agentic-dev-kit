@@ -3,6 +3,7 @@ import '@odere-pro/ui-components-kit-css/theme.css';
 import '../styles/site.css';
 import { mode } from '@odere-pro/ui-components-kit-core';
 import { marketplaceName } from '../catalog/catalog.ts';
+import { restoreColumns } from '../components/side-columns.ts';
 import { origin, to } from '../site.ts';
 
 interface Props {
@@ -30,7 +31,7 @@ const pageTitle = title === marketplaceName ? title : `${title} | ${marketplaceN
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <link rel="icon" href={to('/favicon.svg')} type="image/svg+xml" />
-    <script is:inline set:html={mode.prePaint} />
+    <script is:inline set:html={`${mode.prePaint}${restoreColumns}`} />
   </head>
   <body>
     <slot />

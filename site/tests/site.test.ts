@@ -140,6 +140,17 @@ test('the sidebar lists each part in the order of the page', () => {
   );
 });
 
+test('each sidebar has a button that hides it and an edge that changes its width', () => {
+  for (const side of ['left', 'right']) {
+    const toggle = new RegExp(`<button[^>]*data-column-toggle="${side}"[^>]*>`).exec(guide)?.[0];
+    const edge = new RegExp(`<div[^>]*data-column-edge="${side}"[^>]*>`).exec(guide)?.[0];
+    assert.match(toggle ?? '', new RegExp(`aria-label="Show the ${side} sidebar"`));
+    assert.match(toggle ?? '', /aria-expanded="true"/);
+    assert.match(edge ?? '', new RegExp(`aria-label="Width of the ${side} sidebar"`));
+    assert.match(edge ?? '', /role="separator"[^>]*tabindex="0"/);
+  }
+});
+
 test('the outline of each part lists its sections', () => {
   assert.ok(parts.length > 0);
   for (const { id, number, text } of parts) {
@@ -162,6 +173,14 @@ test('the reading time of each part comes from its words', () => {
     assert.ok(minutes >= 1, `${id} has no reading time: ${label}`);
     assert.ok(Math.abs(minutes - words / 200) <= 1, `${id}: ${minutes} min for ${words} words`);
   }
+});
+
+test('the guide starts with the large title and the command that adds the marketplace', () => {
+  const landing = partAt('overview').text;
+  const title = /<header[^>]*class="ui-page-title".*?<\/header>/s.exec(landing)?.[0] ?? '';
+  assert.match(title, new RegExp(`<h1[^>]*>${marketplace.name}</h1>`));
+  assert.ok(landing.indexOf(title) < landing.indexOf('data-section'));
+  assert.ok(sectionAt('overview', 'add').includes(`claude plugin marketplace add ${repo}`));
 });
 
 test('the overview links to each plugin, and the first step adds the marketplace', () => {

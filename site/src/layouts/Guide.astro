@@ -5,6 +5,7 @@ import Toc from '@odere-pro/ui-components-kit-astro/Toc.astro';
 import { marketplaceDescription, marketplaceName } from '../catalog/catalog.ts';
 import { minutesOf } from '../catalog/minutes.ts';
 import { parts } from '../catalog/parts.ts';
+import SideColumns from '../components/SideColumns.astro';
 import Sidebar from '../components/Sidebar.astro';
 import Page from './Page.astro';
 
@@ -12,6 +13,7 @@ const content = await Astro.slots.render('default');
 ---
 
 <Page path="/" title={marketplaceName} description={marketplaceDescription}>
+  <SideColumns />
   <Frame
     class="guide"
     leftLabel="Parts of the guide"

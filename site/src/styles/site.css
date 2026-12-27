@@ -4,7 +4,7 @@ html {
 
 .guide,
 .alone {
-  --ui-width-measure: 60ch;
+  --ui-width-measure: 100%;
   --ui-type-h1-size: 55px;
   --ui-type-h1-line-height: 60px;
   --ui-type-h3-size: 22px;
@@ -15,8 +15,6 @@ html {
 }
 
 .guide {
-  --site-left: calc(var(--ui-space-9) + var(--ui-space-8));
-  --site-right: calc(var(--ui-space-9) + var(--ui-space-7));
   --site-bar: calc(2 * var(--ui-height-control) + var(--ui-space-6));
 
   grid-template-columns: var(--site-left) 0 0 repeat(10, minmax(0, 1fr));
@@ -30,10 +28,9 @@ html {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.guide > main > .ui-part,
-.alone > .ui-part {
-  max-inline-size: calc(var(--site-row-name) + 62ch);
-  margin-inline: auto;
+.guide .landing {
+  margin-block: calc(-1 * var(--ui-space-6)) 0;
+  margin-inline: calc(-1 * var(--ui-space-7));
 }
 
 .alone {
@@ -177,6 +174,18 @@ html {
 }
 
 @container ui-frame (width >= 880px) {
+  .guide .landing {
+    container-type: inline-size;
+  }
+
+  .guide .landing h1 {
+    font-size: min(
+      var(--ui-type-display-size),
+      calc((100cqi - 2 * var(--ui-space-7)) / 6.5)
+    );
+    line-height: 1.1;
+  }
+
   .guide > [data-slot='left'] {
     display: flex;
     flex-direction: column;
@@ -257,6 +266,11 @@ html {
 
   .guide > main {
     margin-block-start: var(--site-bar);
+  }
+
+  .guide .landing {
+    margin-block-start: calc(-1 * var(--ui-space-5));
+    margin-inline: calc(-1 * var(--ui-space-5));
   }
 
   .guide > main * {

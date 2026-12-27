@@ -16,7 +16,12 @@ const before: Outline[] = [
   [
     'overview',
     'Overview',
-    { about: 'What this is', words: 'Four words to know', pick: 'Pick a plugin by what you need' },
+    {
+      add: 'Add the marketplace to Claude Code',
+      about: 'What this is',
+      words: 'Four words to know',
+      pick: 'Pick a plugin by what you need',
+    },
   ],
   [
     'start',
