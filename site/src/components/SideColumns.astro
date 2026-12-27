@@ -1,0 +1,38 @@
+---
+import '../styles/side-columns.css';
+import { sides } from './side-columns.ts';
+---
+
+<div class="columns" role="group" aria-label="Sidebars">
+  {sides.map((side) => (
+    <button
+      type="button"
+      data-column-toggle={side}
+      aria-label={`Show the ${side} sidebar`}
+      aria-expanded="true"
+    >
+      <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20">
+        <rect x="2.5" y="4.5" width="15" height="11" rx="2.5" fill="none" stroke="currentColor" />
+        <path d="M7.5 4.5v11" stroke="currentColor" />
+        <path data-panel d="M5 4.5h2.5v11H5A2.5 2.5 0 0 1 2.5 13V7A2.5 2.5 0 0 1 5 4.5z" fill="currentColor" />
+      </svg>
+    </button>
+    <div
+      data-column-edge={side}
+      role="separator"
+      tabindex="0"
+      aria-label={`Width of the ${side} sidebar`}
+      aria-orientation="vertical"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+    </div>
+  ))}
+</div>
+
+<script>
+  import { bindColumns } from './side-columns.ts';
+
+  bindColumns();
+</script>

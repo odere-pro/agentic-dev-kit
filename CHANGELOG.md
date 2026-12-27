@@ -14,6 +14,7 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 - The folder `site/` holds an Astro app. It is one page: a guide with an overview, the first install, a part for each plugin, the settings and the fixes. It reads the plugin files at build time.
 - The sidebar shows the parts with their reading time, the part of the page read and a search. The search goes to the row of a plugin, a skill or an agent.
+- A button hides each sidebar, and its edge changes its width with a drag, a click or the arrow keys. The browser keeps both. The content uses all of the free width.
 - The addresses of the first version, such as `/plugins/reg-check/`, do not exist now. The page for a wrong address links to each part of the guide.
 - The workflow `.github/workflows/pages.yml` checks the site on each pull request and publishes it from `main`.
 - `.claude/settings.json` enables `astro-kit` from the marketplace `ui-components-marketplace`. The install also enables `design-principles` and `storybook-kit`, because `astro-kit` needs them.

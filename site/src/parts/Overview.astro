@@ -1,6 +1,7 @@
 ---
 import Card from '@odere-pro/ui-components-kit-astro/Card.astro';
 import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import PageTitle from '@odere-pro/ui-components-kit-astro/PageTitle.astro';
 import {
   type Plugin,
   count,
@@ -8,9 +9,13 @@ import {
   marketplaceName,
   plugins,
 } from '../catalog/catalog.ts';
-import Chapter from '../components/Chapter.astro';
+import { partAt } from '../catalog/parts.ts';
+import Command from '../components/Command.astro';
 import Rows from '../components/Rows.astro';
 import Topic from '../components/Topic.astro';
+import { repo } from '../site.ts';
+
+const { id, number, label } = partAt('overview');
 
 const contents = ({ skills, agents, hooks }: Plugin) =>
   [
@@ -53,7 +58,20 @@ const words = [
 ];
 ---
 
-<Chapter id="overview" kicker="Guide" title={marketplaceName} lead={marketplaceDescription}>
+<section class="ui-part" id={id} tabindex="-1" data-part={number} aria-label={label}>
+  <div class="landing">
+    <PageTitle title={marketplaceName} lead={marketplaceDescription} />
+  </div>
+  <Topic id="overview-add">
+    <Command
+      text={`claude plugin marketplace add ${repo}`}
+      name="the command that adds the marketplace"
+    />
+    <p>
+      Then install the plugins that you need.{' '}
+      <Link href="#start" label="Follow the steps from the start" />
+    </p>
+  </Topic>
   <Topic id="overview-about">
     <p>
       This is a marketplace for Claude Code: one place with {plugins.length} plugins that make work
@@ -61,8 +79,7 @@ const words = [
       install only the plugins that you need.
     </p>
     <p>
-      You know what you want? <Link href="#overview-pick" label="Pick a plugin" />. You are new
-      here? <Link href="#start" label="Follow the first install" />.
+      You know what you need? <Link href="#overview-pick" label="Pick a plugin" />.
     </p>
   </Topic>
   <Topic id="overview-words">
@@ -75,4 +92,4 @@ const words = [
       </Card>)}
     </div>
   </Topic>
-</Chapter>
+</section>

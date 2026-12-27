@@ -24,8 +24,9 @@ A new reader must learn what the marketplace is, pick a plugin and start a first
 | `src/content/settings.ts` | The settings that the guide shows. The README holds the full table |
 | `src/parts/` | The text of the parts. `PluginPart.astro` makes the part of each plugin |
 | `src/layouts/`, `src/components/` | The frame, the sidebar, a heading with its place, a table with two columns and the command block |
+| `src/components/side-columns.ts` | The width of each sidebar and the button that hides it. `SideColumns.astro` has the controls and `src/styles/side-columns.css` has their place |
 | `src/pages/` | `index.astro` puts the parts in order. `404.astro` answers a wrong address |
-| `tests/` | `site.test.ts` reads the built page and the repo files. `documents.test.ts` tests the links, the sections, the settings and the reading time |
+| `tests/` | `site.test.ts` reads the built page and the repo files. `documents.test.ts` tests the links, the sections, the settings and the reading time. `side-columns.test.ts` tests the width of a sidebar after a key, a drag and a click |
 
 - **Commands:** `make site-install`, `make site-dev` and `make site-check`. They need Node 26 and pnpm. `make check` does not run them.
 - **Publish:** `.github/workflows/pages.yml` runs `make site-check` on each pull request. A push to `main` also publishes the site.
@@ -33,6 +34,9 @@ A new reader must learn what the marketplace is, pick a plugin and start a first
 - **New hook event:** add its words to `MOMENTS` in `src/catalog/catalog.ts`.
 - **New section:** add it to `src/catalog/parts.ts`, and use its id in a `Topic`. A test compares the outline with the page.
 - **Place of a skill or an agent:** its id is the plugin name and its own name, such as `reg-check-gdpr`. A search result goes to it.
+- **Start of the page:** the first part has a `PageTitle` in place of the header of a `Part`. It is a `section` with the class `ui-part` in `src/parts/Overview.astro`, so the sidebar can mark it.
+- **Saved widths:** each key in the browser storage starts with `agentic-dev-kit-`, because other sites use the same host. A script in the head of the page sets the widths before the first paint.
+- **Width of the content:** the content uses all of the free width. Do not set a maximum width.
 - **Long text:** the guide holds steps and short facts. The reference text stays in the README, behind the link "Full reference".
 - **Components:** they come from `@odere-pro/ui-components-kit-astro`. Before you change a page, use the skills of `astro-kit`.
 - **Styles:** `src/styles/site.css` sets the widths, the type sizes and the bar on a phone. Its rules are not in a layer, so they win over the rules of the kit.
