@@ -28,13 +28,13 @@ target = 90
 
 [structure]
 roots = ["plugins/*/src"]
-fixed = ["plugins/gateway-guard/scripts", "plugins/house-rules/scripts", "plugins/pii-guard/scripts"]
+fixed = ["plugins/gateway-guard/scripts", "plugins/house-rules/scripts", "plugins/pii-guard/scripts", "site"]
 tests = "beside"
 file_table = true
 
 [frontmatter]
 kinds = ["agents", "todo", "readme", "changelog", "adr", "spec", "design", "plan", "runbook", "eval", "record", "generated", "rule", "reference", "example"]
-scopes = ["root", "docs", "rules", "scripts", "skills", "src", "pii-guard", "reg-check", "house-rules", "gateway-guard", "eval-kit", "team-build"]
+scopes = ["root", "docs", "rules", "scripts", "skills", "src", "pii-guard", "reg-check", "house-rules", "gateway-guard", "eval-kit", "team-build", "site"]
 exempt = [
   "**/SKILL.md",
   "**/agents/*.md",

@@ -1,0 +1,97 @@
+---
+import AppNav from '@odere-pro/ui-components-kit-astro/AppNav.astro';
+import ModeSwitch from '@odere-pro/ui-components-kit-astro/ModeSwitch.astro';
+import SearchDialog from '@odere-pro/ui-components-kit-astro/SearchDialog.astro';
+import { agents, marketplaceName, plugins, skills } from '../catalog/catalog.ts';
+import { leadOf } from '../catalog/front-matter.ts';
+import { github, to } from '../site.ts';
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+
+const start = [
+  { label: 'Home', path: '/', icon: 'home' },
+  { label: 'Get started', path: '/start/', icon: 'play' },
+];
+const more = [
+  { label: 'Skills and agents', path: '/skills/', icon: 'sparkle' },
+  { label: 'Settings', path: '/settings/', icon: 'settings' },
+  { label: 'Changelog', path: '/changelog/', icon: 'history' },
+];
+const pluginPages = plugins.map(({ name, address }) => ({
+  label: name,
+  path: address,
+  icon: 'plug_connected',
+}));
+const items = [
+  ...[...start, ...pluginPages, ...more].map(({ label, path: page, icon }) => ({
+    label,
+    href: to(page),
+    icon,
+    current: page === path,
+  })),
+  { label: 'Source on GitHub', href: github, icon: 'open' },
+];
+
+const groups = [
+  {
+    label: 'Plugins',
+    items: plugins.map(({ name, address, need }) => ({
+      label: name,
+      href: to(address),
+      icon: 'plug_connected',
+      context: need,
+    })),
+  },
+  {
+    label: 'Skills',
+    items: skills.map(({ command, address, summary }) => ({
+      label: command,
+      href: to(address),
+      icon: 'sparkle',
+      context: leadOf(summary),
+    })),
+  },
+  {
+    label: 'Agents',
+    items: agents.map(({ name, plugin, summary }) => ({
+      label: `${plugin}:${name}`,
+      href: `${to(`/plugins/${plugin}/`)}#agents`,
+      icon: 'bot',
+      context: leadOf(summary),
+    })),
+  },
+  {
+    label: 'Pages',
+    items: [...start, ...more].map(({ label, path: page, icon }) => ({
+      label,
+      href: to(page),
+      icon,
+    })),
+  },
+];
+---
+
+<AppNav label="Pages" appName={marketplaceName} menuLabel="List of pages" items={items} />
+<div class="controls">
+  <SearchDialog
+    label="Search"
+    fieldLabel="Search plugins, skills and agents"
+    closeLabel="Close the search"
+    resultsLabel="Results"
+    count="Results: {shown}"
+    emptyText="Nothing matches. Try the name of a plugin or a skill."
+    controlKey="Ctrl"
+    searchPage={to('/skills/')}
+    groups={groups}
+  />
+  <ModeSwitch
+    dark="Dark"
+    light="Light"
+    toDark="Switch to dark mode"
+    toLight="Switch to light mode"
+  />
+</div>

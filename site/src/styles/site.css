@@ -1,0 +1,50 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  align-items: center;
+}
+
+.blocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-5);
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-5);
+  margin-block-end: var(--ui-space-7);
+}
+
+.guide {
+  margin-block-start: var(--ui-space-8);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--ui-space-5);
+}
+
+.cards > * {
+  align-content: start;
+}
+
+.quiet {
+  color: var(--ui-color-muted);
+  font-size: var(--ui-type-small-size);
+  line-height: var(--ui-type-small-line-height);
+}
+
+.name {
+  white-space: nowrap;
+}
+
+@container ui-frame (width < 880px) {
+  .controls {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+}

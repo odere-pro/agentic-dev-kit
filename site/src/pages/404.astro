@@ -1,0 +1,21 @@
+---
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import List from '@odere-pro/ui-components-kit-astro/List.astro';
+import Screen from '../layouts/Screen.astro';
+import { to } from '../site.ts';
+---
+
+<Screen
+  path="/404/"
+  title="This page does not exist"
+  lead="The plugin or the skill can have a new name. Search for it, or start from one of these pages."
+  hidden
+>
+  <List>
+    <Fragment slot="itemsContent">
+      <li><Link href={to('/')} label="All plugins" /></li>
+      <li><Link href={to('/skills/')} label="All skills and agents" /></li>
+      <li><Link href={to('/start/')} label="Get started" /></li>
+    </Fragment>
+  </List>
+</Screen>

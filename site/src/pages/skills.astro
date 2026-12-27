@@ -1,0 +1,83 @@
+---
+import FilterBar from '@odere-pro/ui-components-kit-astro/FilterBar.astro';
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import Section from '@odere-pro/ui-components-kit-astro/Section.astro';
+import Table from '@odere-pro/ui-components-kit-astro/Table.astro';
+import { agents, count, plugins, skills } from '../catalog/catalog.ts';
+import Inline from '../components/Inline.astro';
+import Screen from '../layouts/Screen.astro';
+import { to } from '../site.ts';
+
+const chips = (entries: { plugin: string }[]) => [
+  { value: '', label: 'All' },
+  ...plugins
+    .filter(({ name }) => entries.some(({ plugin }) => plugin === name))
+    .map(({ name }) => ({ value: name, label: name })),
+];
+
+const lists = [
+  {
+    id: 'skills',
+    title: 'Skills',
+    head: ['Skill', 'What it does', 'Plugin'],
+    entries: skills.map(({ name, plugin, summary, address }) => ({
+      name,
+      plugin,
+      summary,
+      href: to(address),
+    })),
+  },
+  {
+    id: 'agents',
+    title: 'Agents',
+    head: ['Agent', 'What it does', 'Plugin'],
+    entries: agents.map(({ name, plugin, summary }) => ({
+      name,
+      plugin,
+      summary,
+      href: `${to(`/plugins/${plugin}/`)}#agents`,
+    })),
+  },
+];
+---
+
+<Screen
+  path="/skills/"
+  title="Skills and agents"
+  lead={`${count(skills.length, 'skill')} and ${count(agents.length, 'agent')}. A skill gives Claude a procedure. An agent does one job in its own context.`}
+>
+  {lists.map(({ id, title, head, entries }) => <Section id={id} title={title}>
+    <div class="blocks">
+      <FilterBar
+        table={`${id}-table`}
+        label={`Filter the ${title.toLowerCase()} by plugin`}
+        count="{shown} of {total} in {caption}"
+        filters={chips(entries)}
+      />
+      <Table
+        id={`${id}-table`}
+        caption={title}
+        captionHidden
+        head={head}
+        rows={entries.map(({ name, summary, plugin }) => [name, summary, plugin])}
+      >
+        <Fragment slot="rowsContent">
+          <thead>
+            <tr>
+              {head.map((cell) => <th scope="col">{cell}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map(({ name, summary, plugin, href }) => <tr data-values={plugin}>
+              <th scope="row">
+                <Link href={href} label={name} />
+              </th>
+              <td><Inline text={summary} /></td>
+              <td class="name">{plugin}</td>
+            </tr>)}
+          </tbody>
+        </Fragment>
+      </Table>
+    </div>
+  </Section>)}
+</Screen>

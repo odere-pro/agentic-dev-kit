@@ -1,0 +1,15 @@
+---
+import CopyButton from '@odere-pro/ui-components-kit-astro/CopyButton.astro';
+import { copy } from '../content/texts.ts';
+
+interface Props {
+  text: string;
+  name: string;
+}
+
+const { text, name } = Astro.props;
+---
+
+<CopyButton {...copy} description={name}>
+  <pre><code>{text}</code></pre>
+</CopyButton>

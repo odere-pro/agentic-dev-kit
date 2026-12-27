@@ -1,0 +1,38 @@
+---
+import '@odere-pro/ui-components-kit-css/theme.css';
+import '../styles/site.css';
+import { mode } from '@odere-pro/ui-components-kit-core';
+import { marketplaceName } from '../catalog/catalog.ts';
+import { origin, to } from '../site.ts';
+
+interface Props {
+  path: string;
+  title: string;
+  description: string;
+  hidden?: boolean;
+}
+
+const { path, title, description, hidden = false } = Astro.props;
+const url = `${origin}${to(path)}`;
+const pageTitle = title === marketplaceName ? title : `${title} | ${marketplaceName}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={marketplaceName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href={to('/favicon.svg')} type="image/svg+xml" />
+    <script is:inline set:html={mode.prePaint} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
