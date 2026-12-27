@@ -1,0 +1,25 @@
+---
+import Part from '@odere-pro/ui-components-kit-astro/Part.astro';
+import { partAt } from '../catalog/parts.ts';
+
+interface Props {
+  id: string;
+  kicker: string;
+  lead: string;
+  title?: string;
+}
+
+const { id, kicker, lead, title } = Astro.props;
+const { number, label } = partAt(id);
+---
+
+<Part
+  id={id}
+  number={number}
+  kicker={`${number} · ${kicker}`}
+  title={title ?? label}
+  lead={lead}
+  level={number === '1' ? 1 : 2}
+>
+  <slot />
+</Part>

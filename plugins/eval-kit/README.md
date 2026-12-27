@@ -8,6 +8,26 @@ timestamp: 2026-12-08T05:25:40Z
 
 Bottom line: eval-kit runs an eval set against a model and writes counts, Wilson intervals and every miss.
 
+## Use it
+
+1. Write the labels in `eval/cases.yaml` and the limits in `eval/thresholds.yaml` of your app. An agent never edits them.
+2. Let Claude make more synthetic cases. Write this in Claude Code:
+
+   ```text
+   /eval-kit:dataset
+   ```
+
+3. Run the cases against one model. Replace `<ref>` with a model of your `models.yaml`. For a chain of models, write `CHAIN=1`:
+
+   ```text
+   /eval-kit:eval-run MODEL=<ref>
+   ```
+
+4. Open `eval/RESULTS.md` of your app. It gives the result of each threshold and lists every miss.
+5. Change the prompt or the model, then run the same cases again. Compare the counts.
+
+A run calls a real model, so it costs tokens.
+
 ## What it holds
 
 - `devkit_evals.cases`: loads `cases.yaml` and `thresholds.yaml`. It checks the frozen test split.

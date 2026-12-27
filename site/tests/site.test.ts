@@ -11,26 +11,65 @@ interface Marketplace {
 const marketplace = JSON.parse(
   readFileSync('../.claude-plugin/marketplace.json', 'utf8'),
 ) as Marketplace;
-const folderOf = (source: string) => `../${source.replace(/^\.\//, '')}`;
+const folderOf = (source: string) => source.replace(/^\.\//, '');
 const listed = (folder: string) => (existsSync(folder) ? readdirSync(folder) : []);
 const skills = marketplace.plugins.flatMap(({ name, source }) =>
-  listed(`${folderOf(source)}/skills`)
-    .filter((skill) => existsSync(`${folderOf(source)}/skills/${skill}/SKILL.md`))
-    .map((skill) => ({ plugin: name, skill })),
+  listed(`../${folderOf(source)}/skills`)
+    .filter((skill) => existsSync(`../${folderOf(source)}/skills/${skill}/SKILL.md`))
+    .map((skill) => ({
+      plugin: name,
+      name: skill,
+      file: `${folderOf(source)}/skills/${skill}/README.md`,
+    })),
 );
 const agents = marketplace.plugins.flatMap(({ name, source }) =>
-  listed(`${folderOf(source)}/agents`)
+  listed(`../${folderOf(source)}/agents`)
     .filter((file) => file.endsWith('.md'))
-    .map((file) => ({ plugin: name, agent: file.replace(/\.md$/, '') })),
+    .map((file) => ({
+      plugin: name,
+      name: file.replace(/\.md$/, ''),
+      file: `${folderOf(source)}/agents/${file}`,
+    })),
 );
+const stepsOf = (source: string) => {
+  const readme = readFileSync(`../${folderOf(source)}/README.md`, 'utf8');
+  return /^## Use it\n(.*?)^## /ms.exec(readme)?.[1] ?? '';
+};
 
 const files = globSync('dist/**/*.html').sort();
 const html = new Map(files.map((file) => [file, readFileSync(file, 'utf8')]));
-const page = (address: string) => {
-  const text = html.get(`dist${address}index.html`);
-  assert.ok(text, `${address} has no page`);
+const guide = html.get('dist/index.html') ?? '';
+const parts = guide
+  .split(/(?=<section[^>]*\sdata-part=")/)
+  .slice(1)
+  .map((text) => ({
+    id: /\sid="([^"]+)"/.exec(text)?.[1] ?? '',
+    number: /\sdata-part="([^"]+)"/.exec(text)?.[1] ?? '',
+    text: text.split('</main>')[0] ?? '',
+  }));
+const partAt = (id: string) => {
+  const part = parts.find((one) => one.id === id);
+  assert.ok(part, `the guide has no part ${id}`);
+  return part;
+};
+const sectionAt = (part: string, name: string) => {
+  const id = `${part}-${name}`;
+  const text = partAt(part)
+    .text.split(/(?=<section[^>]*\sdata-section)/)
+    .find((one) => one.slice(0, one.indexOf('>')).includes(`id="${id}"`));
+  assert.ok(text, `the guide has no section ${id}`);
   return text;
 };
+const rowAt = (id: string) => {
+  const row = new RegExp(`<tr[^>]*\\sid="${id}".*?</tr>`, 's').exec(guide)?.[0];
+  assert.ok(row, `the guide has no row ${id}`);
+  return row;
+};
+const plain = (text: string) =>
+  text
+    .replace(/<(script|style)[\s>].*?<\/\1>/gs, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#?\w+;/g, ' ');
 const addressOf = (file: string) =>
   `${base}${file.replace(/^dist/, '').replace(/index\.html$/, '')}`;
 
@@ -40,12 +79,24 @@ test('the repo has plugins, skills and agents to show', () => {
   assert.ok(agents.length > 0);
 });
 
-test('each page has 1 h1 and its canonical address', () => {
+test('the site is 1 guide, and 1 page for a wrong address', () => {
+  assert.deepEqual(files, ['dist/404.html', 'dist/index.html']);
+});
+
+test('each page has 1 h1, and only the guide has a canonical address', () => {
   assert.ok(files.length > 0, 'run make site-check, which builds the site first');
   for (const [file, text] of html) {
     assert.equal(text.match(/<h1[\s>]/g)?.length, 1, file);
     const canonical = `rel="canonical" href="${origin}${addressOf(file)}"`;
     assert.equal(text.includes(canonical), !file.endsWith('404.html'), file);
+  }
+});
+
+test('each id is on a page 1 time', () => {
+  for (const [file, text] of html) {
+    const ids = [...text.matchAll(/<[^>]+\sid="([^"]+)"/g)].map(([, id]) => id);
+    const repeated = ids.filter((id, index) => ids.indexOf(id) !== index);
+    assert.deepEqual(repeated, [], file);
   }
 });
 
@@ -78,37 +129,85 @@ test('each link to a file on GitHub names a file of the repo', () => {
   assert.ok(found > 0);
 });
 
-test('the home page gives the add command and links to each plugin', () => {
-  const home = page('/');
-  assert.ok(home.includes(`claude plugin marketplace add ${repo}`));
-  for (const { name } of marketplace.plugins) {
-    assert.ok(home.includes(`href="${base}/plugins/${name}/"`), name);
-  }
+test('the sidebar lists each part in the order of the page', () => {
+  const nav = /<nav[^>]*class="ui-part-nav".*?<\/nav>/s.exec(guide)?.[0] ?? '';
+  const places = [...nav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
+  const plugins = marketplace.plugins.map(({ name }) => name);
+  assert.deepEqual(places, ['overview', 'start', ...plugins, 'settings', 'update']);
+  assert.deepEqual(
+    parts.map(({ id }) => id),
+    places,
+  );
 });
 
-test('each plugin page gives its version and its install command', () => {
-  for (const { name, version } of marketplace.plugins) {
-    const text = page(`/plugins/${name}/`);
-    assert.ok(text.includes(version), `${name} shows no version ${version}`);
-    assert.ok(
-      text.includes(`claude plugin install ${name}@${marketplace.name} --scope project`),
-      name,
+test('the outline of each part lists its sections', () => {
+  assert.ok(parts.length > 0);
+  for (const { id, number, text } of parts) {
+    const toc = new RegExp(`<nav[^>]*data-toc="${number}".*?</nav>`, 's').exec(guide)?.[0] ?? '';
+    const places = [...toc.matchAll(/href="#([^"]+)"/g)].map(([, place]) => place);
+    const sections = [...text.matchAll(/<section[^>]*data-section[^>]*>/g)].map(
+      ([tag]) => /\sid="([^"]+)"/.exec(tag)?.[1],
     );
+    assert.ok(sections.length > 1, `${id} has no sections`);
+    assert.deepEqual(places, sections, id);
   }
 });
 
-test('each skill has a page with its command and a row in the list', () => {
-  const list = page('/skills/');
-  for (const { plugin, skill } of skills) {
-    const address = `/plugins/${plugin}/${skill}/`;
-    assert.ok(page(address).includes(`<code>/${plugin}:${skill}</code>`), address);
-    assert.ok(list.includes(`href="${base}${address}"`), `${address} is not in the list`);
+test('the reading time of each part comes from its words', () => {
+  assert.ok(parts.length > 0);
+  for (const { id, text } of parts) {
+    const label = new RegExp(`href="#${id}"[^>]*>([^<]* min)<`).exec(guide)?.[1] ?? '';
+    const minutes = Number(/· (\d+) min$/.exec(label)?.[1]);
+    const words = plain(text).match(/[\p{L}\p{N}]\S*/gu)?.length ?? 0;
+    assert.ok(minutes >= 1, `${id} has no reading time: ${label}`);
+    assert.ok(Math.abs(minutes - words / 200) <= 1, `${id}: ${minutes} min for ${words} words`);
   }
 });
 
-test('each agent is on the page of its plugin', () => {
-  for (const { plugin, agent } of agents) {
-    assert.ok(page(`/plugins/${plugin}/`).includes(`/agents/${agent}.md"`), `${plugin}:${agent}`);
+test('the overview links to each plugin, and the first step adds the marketplace', () => {
+  const overview = partAt('overview').text;
+  for (const { name } of marketplace.plugins) {
+    assert.ok(overview.includes(`href="#${name}"`), name);
+  }
+  assert.ok(sectionAt('start', 'add').includes(`claude plugin marketplace add ${repo}`));
+});
+
+test('each plugin part gives its version, its install command and the steps to use it', () => {
+  for (const { name, source, version } of marketplace.plugins) {
+    const install = `claude plugin install ${name}@${marketplace.name} --scope project`;
+    const steps = stepsOf(source).match(/^\d\. /gm)?.length ?? 0;
+    assert.ok(partAt(name).text.includes(version), `${name} shows no version ${version}`);
+    assert.ok(sectionAt(name, 'install').includes(install), name);
+    assert.ok(steps >= 3, `the README of ${name} has no steps`);
+    assert.equal(sectionAt(name, 'use').match(/<li[\s>]/g)?.length, steps, name);
+  }
+});
+
+test('each command in the steps starts a skill that exists', () => {
+  const known = skills.map(({ plugin, name }) => `/${plugin}:${name}`);
+  const used = marketplace.plugins.flatMap(({ source }) =>
+    [...stepsOf(source).matchAll(/^\s*(\/[\w-]+:[\w-]+)/gm)].map(([, command = '']) => command),
+  );
+  assert.ok(used.length > 0);
+  assert.deepEqual(
+    used.filter((command) => !known.includes(command)),
+    [],
+  );
+});
+
+test('each skill and each agent has a row with a link to its file', () => {
+  for (const { plugin, name, file } of [...skills, ...agents]) {
+    const row = rowAt(`${plugin}-${name}`);
+    assert.ok(row.includes(`/blob/main/${file}"`), `${plugin}:${name}`);
+    assert.ok(plain(row).includes(name), `${plugin}:${name}`);
+  }
+});
+
+test('the name in a row stays on 1 line', () => {
+  const styles = [guide, ...globSync('dist/**/*.css').map((file) => readFileSync(file, 'utf8'))];
+  assert.match(styles.join('\n'), /\.rows th\b[^{}]*\{[^}]*white-space:\s*nowrap/);
+  for (const { plugin, name } of skills) {
+    assert.match(rowAt(`${plugin}-${name}`), /<th[^>]*scope="row"/);
   }
 });
 

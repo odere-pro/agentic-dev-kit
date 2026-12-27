@@ -21,7 +21,7 @@ export interface Purpose {
   when: string;
 }
 
-export const leadOf = (summary: string): string => summary.split(/(?<=\.) /)[0] ?? summary;
+export const sentencesOf = (text: string): string[] => text.split(/(?<=[.!?]) +/).filter(Boolean);
 
 export function splitPurpose(description: string, path: string): Purpose {
   const start = description.search(/(?<=\. )Use /);

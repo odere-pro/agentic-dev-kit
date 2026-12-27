@@ -1,0 +1,52 @@
+---
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import { onGithub, settingsOf } from '../catalog/documents.ts';
+import { sentencesOf } from '../catalog/front-matter.ts';
+import Chapter from '../components/Chapter.astro';
+import Command from '../components/Command.astro';
+import Rows from '../components/Rows.astro';
+import Topic from '../components/Topic.astro';
+import { firstSettings } from '../content/settings.ts';
+import { newTab } from '../content/texts.ts';
+
+const example = `[privacy]
+allowed_dirs = ["data/synthetic", "tests/fixtures", "docs/samples"]
+
+[team]
+mode = "solo"`;
+---
+
+<Chapter
+  id="settings"
+  kicker="Reference"
+  lead="Change what the plugins check with one file in your project."
+>
+  <Topic id="settings-file">
+    <p>
+      Put a file with the name <code>devkit.toml</code> in the root of your project. Each plugin
+      reads its own tables. A setting that is not in the file keeps its default.
+    </p>
+    <Command text={example} name="an example of devkit.toml" />
+  </Topic>
+  <Topic id="settings-first">
+    <Rows
+      caption="The settings to change first"
+      head={['Table', 'Setting']}
+      rows={settingsOf(firstSettings).map(({ table, key, value, meaning }) => ({
+        name: `\`${table}\``,
+        lines: [key, ...sentencesOf(meaning), `Default: ${value}`],
+      }))}
+    />
+  </Topic>
+  <Topic id="settings-all">
+    <p>
+      The README of the marketplace has the table of all settings.{' '}
+      <Link
+        href={`${onGithub('README.md')}#settings`}
+        label="Read all settings"
+        external
+        externalHint={newTab}
+      />
+    </p>
+  </Topic>
+</Chapter>

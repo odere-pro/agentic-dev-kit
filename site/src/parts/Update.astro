@@ -1,0 +1,66 @@
+---
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import { marketplaceName } from '../catalog/catalog.ts';
+import { onGithub } from '../catalog/documents.ts';
+import Chapter from '../components/Chapter.astro';
+import Command from '../components/Command.astro';
+import Topic from '../components/Topic.astro';
+import { exampleId } from '../content/example.ts';
+import { newTab } from '../content/texts.ts';
+---
+
+<Chapter
+  id="update"
+  kicker="Reference"
+  lead="Get a new version, remove a plugin, or find out why something does not work."
+>
+  <Topic id="update-get">
+    <p>Get the new versions from the marketplace:</p>
+    <Command
+      text={`claude plugin marketplace update ${marketplaceName}`}
+      name="the command that updates the marketplace"
+    />
+    <p>Then update the plugin, and start a new session:</p>
+    <Command
+      text={`claude plugin update ${exampleId} --scope project`}
+      name="the command that updates a plugin"
+    />
+  </Topic>
+  <Topic id="update-remove">
+    <Command
+      text={`claude plugin uninstall ${exampleId} --scope project`}
+      name="the command that removes a plugin"
+    />
+  </Topic>
+  <Topic id="update-problems">
+    <dl>
+      <dt>A skill does not show</dt>
+      <dd>
+        Run <code>claude plugin list</code>. The plugin must be enabled. Then start a new session.
+      </dd>
+      <dt>A hook says that Python is too old</dt>
+      <dd>
+        Run <code>python3 --version</code>. Put Python 3.11 or later first on your
+        <code>PATH</code>.
+      </dd>
+      <dt>A check stops text or a host that is correct</dt>
+      <dd>
+        Allow it in <code>devkit.toml</code>. <Link
+          href="#settings-first"
+          label="Find the setting to change"
+        />
+      </dd>
+    </dl>
+  </Topic>
+  <Topic id="update-changes">
+    <p>
+      The changelog lists each version of each plugin.{' '}
+      <Link
+        href={onGithub('CHANGELOG.md')}
+        label="Read the changelog"
+        external
+        externalHint={newTab}
+      />
+    </p>
+  </Topic>
+</Chapter>

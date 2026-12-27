@@ -1,0 +1,30 @@
+---
+import Frame from '@odere-pro/ui-components-kit-astro/Frame.astro';
+import Kicker from '@odere-pro/ui-components-kit-astro/Kicker.astro';
+import Toc from '@odere-pro/ui-components-kit-astro/Toc.astro';
+import { marketplaceDescription, marketplaceName } from '../catalog/catalog.ts';
+import { minutesOf } from '../catalog/minutes.ts';
+import { parts } from '../catalog/parts.ts';
+import Sidebar from '../components/Sidebar.astro';
+import Page from './Page.astro';
+
+const content = await Astro.slots.render('default');
+---
+
+<Page path="/" title={marketplaceName} description={marketplaceDescription}>
+  <Frame
+    class="guide"
+    leftLabel="Parts of the guide"
+    rightLabel="Sections of this part"
+    skipLabel="Skip to the content"
+  >
+    <Sidebar slot="left" minutes={minutesOf(content)} />
+    <Fragment set:html={content} />
+    <Fragment slot="right">
+      <Kicker text="In this part" aria-hidden="true" />
+      {parts.map(({ number, label, sections }) => (
+        <Toc part={number} label={`In the part ${label}`} items={sections} />
+      ))}
+    </Fragment>
+  </Frame>
+</Page>

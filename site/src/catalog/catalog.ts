@@ -17,14 +17,15 @@ interface HookFile {
 }
 
 export interface Skill extends Purpose {
+  id: string;
   name: string;
   plugin: string;
   command: string;
   readme: string;
-  address: string;
 }
 
 export interface Agent extends Purpose {
+  id: string;
   name: string;
   plugin: string;
   model: string;
@@ -43,7 +44,6 @@ export interface Plugin {
   need: string;
   description: string;
   version: string;
-  address: string;
   readme: string;
   install: string;
   dependencies: string[];
@@ -69,11 +69,11 @@ function skillsOf(plugin: string, folder: string): Skill[] {
       const path = `${folder}/skills/${name}/SKILL.md`;
       return {
         ...splitPurpose(frontMatter(path)('description'), path),
+        id: `${plugin}-${name}`,
         name,
         plugin,
         command: `/${plugin}:${name}`,
         readme: `${folder}/skills/${name}/README.md`,
-        address: `/plugins/${plugin}/${name}/`,
       };
     });
 }
@@ -86,9 +86,10 @@ function agentsOf(plugin: string, folder: string): Agent[] {
       const value = frontMatter(file);
       return {
         ...splitPurpose(value('description'), file),
+        id: `${plugin}-${value('name')}`,
         name: value('name'),
         plugin,
-        model: value('model') === 'inherit' ? 'session model' : value('model'),
+        model: value('model') === 'inherit' ? 'the model of your session' : value('model'),
         file,
       };
     });
@@ -105,7 +106,7 @@ function hooksOf(folder: string): Hook[] {
         const script = /scripts\/([\w-]+\.py)/.exec(command)?.[1];
         if (!script) throw new Error(`${path}: a hook of ${event} names no script`);
         const tools = group.matcher?.replaceAll('|', ', ').replace('mcp__.*', 'MCP tools');
-        return { moment, tools: tools ?? 'No tool', script, file: `${folder}/scripts/${script}` };
+        return { moment, tools: tools ?? '', script, file: `${folder}/scripts/${script}` };
       }),
     );
   });
@@ -121,7 +122,6 @@ function pluginOf({ name, source, description, version }: Marketplace['plugins']
     need,
     description,
     version,
-    address: `/plugins/${name}/`,
     readme: `${folder}/README.md`,
     install: `claude plugin install ${name}@${marketplace.name} --scope project`,
     dependencies: readJson<Manifest>(`${folder}/.claude-plugin/plugin.json`).dependencies ?? [],

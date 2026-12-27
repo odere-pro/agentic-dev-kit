@@ -1,0 +1,78 @@
+---
+import Card from '@odere-pro/ui-components-kit-astro/Card.astro';
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import {
+  type Plugin,
+  count,
+  marketplaceDescription,
+  marketplaceName,
+  plugins,
+} from '../catalog/catalog.ts';
+import Chapter from '../components/Chapter.astro';
+import Rows from '../components/Rows.astro';
+import Topic from '../components/Topic.astro';
+
+const contents = ({ skills, agents, hooks }: Plugin) =>
+  [
+    skills.length > 0 && count(skills.length, 'skill'),
+    agents.length > 0 && count(agents.length, 'agent'),
+    hooks.length > 0 && count(hooks.length, 'hook'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+const words = [
+  {
+    name: 'Plugin',
+    lines: [
+      'A package that you install in your project.',
+      'It holds skills, hooks and agents for one need.',
+    ],
+  },
+  {
+    name: 'Skill',
+    lines: [
+      'A procedure that Claude follows, such as "check this change".',
+      'You start it with a command, or Claude starts it when your request fits.',
+    ],
+  },
+  {
+    name: 'Hook',
+    lines: [
+      'A check that runs on its own at a fixed moment, such as before Claude writes a file.',
+      'You start nothing.',
+    ],
+  },
+  {
+    name: 'Agent',
+    lines: [
+      'A helper with one job and its own context, such as a reviewer.',
+      'You ask for it by name, or a skill starts it.',
+    ],
+  },
+];
+---
+
+<Chapter id="overview" kicker="Guide" title={marketplaceName} lead={marketplaceDescription}>
+  <Topic id="overview-about">
+    <p>
+      This is a marketplace for Claude Code: one place with {plugins.length} plugins that make work
+      with AI coding agents safer and easier to check. You add the marketplace one time. Then you
+      install only the plugins that you need.
+    </p>
+    <p>
+      You know what you want? <Link href="#overview-pick" label="Pick a plugin" />. You are new
+      here? <Link href="#start" label="Follow the first install" />.
+    </p>
+  </Topic>
+  <Topic id="overview-words">
+    <Rows caption="Four words to know" head={['Word', 'What it means']} rows={words} />
+  </Topic>
+  <Topic id="overview-pick">
+    <div class="cards">
+      {plugins.map((plugin) => <Card label={plugin.name} title={plugin.need} text={contents(plugin)}>
+        <Link slot="actions" href={`#${plugin.name}`} label={`Read about ${plugin.name}`} />
+      </Card>)}
+    </div>
+  </Topic>
+</Chapter>

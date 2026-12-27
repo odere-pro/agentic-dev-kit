@@ -1,0 +1,15 @@
+---
+import Section from '@odere-pro/ui-components-kit-astro/Section.astro';
+import { parts, sectionAt } from '../catalog/parts.ts';
+
+interface Props {
+  id: string;
+}
+
+const { id, label } = sectionAt(Astro.props.id);
+const inFirstPart = parts[0]?.sections.some((section) => section.id === id);
+---
+
+<Section id={id} title={label} level={inFirstPart ? 2 : 3}>
+  <slot />
+</Section>

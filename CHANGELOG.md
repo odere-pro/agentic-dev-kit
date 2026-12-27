@@ -12,9 +12,16 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ### This repo: a site on GitHub Pages
 
-- The folder `site/` holds an Astro app with a page for each plugin and each skill. It also has a search, an install guide and the settings. It reads the plugin files at build time.
+- The folder `site/` holds an Astro app. It is one page: a guide with an overview, the first install, a part for each plugin, the settings and the fixes. It reads the plugin files at build time.
+- The sidebar shows the parts with their reading time, the part of the page read and a search. The search goes to the row of a plugin, a skill or an agent.
+- The addresses of the first version, such as `/plugins/reg-check/`, do not exist now. The page for a wrong address links to each part of the guide.
 - The workflow `.github/workflows/pages.yml` checks the site on each pull request and publishes it from `main`.
 - `.claude/settings.json` enables `astro-kit` from the marketplace `ui-components-marketplace`. The install also enables `design-principles` and `storybook-kit`, because `astro-kit` needs them.
+
+### All plugins: "Use it" in each README
+
+- Each plugin README now has the section "Use it": the first steps after the install, with the commands to write. The site shows these steps.
+- The plugin code and the plugin versions do not change.
 
 ### gateway-guard 0.3.3: the guard knows `httpx2`
 

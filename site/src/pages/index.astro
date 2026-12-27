@@ -1,43 +1,17 @@
 ---
-import Card from '@odere-pro/ui-components-kit-astro/Card.astro';
-import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
-import Section from '@odere-pro/ui-components-kit-astro/Section.astro';
-import { count, marketplaceDescription, marketplaceName, plugins } from '../catalog/catalog.ts';
-import Command from '../components/Command.astro';
-import Screen from '../layouts/Screen.astro';
-import { repo, to } from '../site.ts';
-
-const contents = ({ skills, agents, hooks }: (typeof plugins)[number]) =>
-  [
-    skills.length > 0 && count(skills.length, 'skill'),
-    agents.length > 0 && count(agents.length, 'agent'),
-    hooks.length > 0 && count(hooks.length, 'hook'),
-  ]
-    .filter(Boolean)
-    .join(', ');
+import { plugins } from '../catalog/catalog.ts';
+import Guide from '../layouts/Guide.astro';
+import Overview from '../parts/Overview.astro';
+import PluginPart from '../parts/PluginPart.astro';
+import Settings from '../parts/Settings.astro';
+import Start from '../parts/Start.astro';
+import Update from '../parts/Update.astro';
 ---
 
-<Screen path="/" title={marketplaceName} lead={marketplaceDescription}>
-  <Section id="add" title="Add the marketplace to Claude Code">
-    <Command
-      text={`claude plugin marketplace add ${repo}`}
-      name="the command that adds the marketplace"
-    />
-    <p>
-      Then install the plugins that you need.{' '}
-      <Link href={to('/start/')} label="Follow the steps from the start" />
-    </p>
-  </Section>
-  <Section id="plugins" title="Pick a plugin by what you need">
-    <div class="cards">
-      {plugins.map((plugin) => <Card
-        label={plugin.name}
-        title={plugin.need}
-        text={plugin.description}
-      >
-        <p class="quiet">{contents(plugin)}</p>
-        <Link slot="actions" href={to(plugin.address)} label={`Open ${plugin.name}`} />
-      </Card>)}
-    </div>
-  </Section>
-</Screen>
+<Guide>
+  <Overview />
+  <Start />
+  {plugins.map((plugin) => <PluginPart plugin={plugin} />)}
+  <Settings />
+  <Update />
+</Guide>
