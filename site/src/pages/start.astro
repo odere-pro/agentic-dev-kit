@@ -1,0 +1,145 @@
+---
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import List from '@odere-pro/ui-components-kit-astro/List.astro';
+import Part from '@odere-pro/ui-components-kit-astro/Part.astro';
+import Section from '@odere-pro/ui-components-kit-astro/Section.astro';
+import Table from '@odere-pro/ui-components-kit-astro/Table.astro';
+import { marketplaceName, plugins } from '../catalog/catalog.ts';
+import Command from '../components/Command.astro';
+import Document from '../layouts/Document.astro';
+import { repo, to } from '../site.ts';
+
+const example = plugins.find(({ name }) => name === 'house-rules');
+const skill = example?.skills.find(({ name }) => name === 'verify');
+if (!example || !skill) throw new Error('start.astro: the example skill is not in the marketplace');
+
+const id = `${example.name}@${marketplaceName}`;
+const settings = {
+  extraKnownMarketplaces: { [marketplaceName]: { source: { source: 'github', repo } } },
+  enabledPlugins: { [id]: true },
+};
+
+const setUp = [
+  { id: 'before', label: 'Before you start' },
+  { id: 'add', label: '1. Add the marketplace' },
+  { id: 'install', label: '2. Install a plugin' },
+  { id: 'use', label: '3. Start a skill' },
+  { id: 'share', label: '4. Share it with your team' },
+] as const;
+const later = [
+  { id: 'update', label: 'Update' },
+  { id: 'remove', label: 'Remove' },
+  { id: 'problems', label: 'If something does not work' },
+] as const;
+const scopes = [
+  ['project', 'You and your team, in this project', '.claude/settings.json'],
+  ['local', 'Only you, in this project', '.claude/settings.local.json'],
+  ['user', 'Only you, in each project', '~/.claude/settings.json'],
+];
+---
+
+<Document
+  path="/start/"
+  title="Get started"
+  kicker="Guide"
+  lead="Add the marketplace, install one plugin and start its first skill."
+  outline={[
+    { part: '1', label: 'Set up', items: [...setUp] },
+    { part: '2', label: 'Later', items: [...later] },
+  ]}
+>
+  <Part id="set-up" number="1" kicker="" title="Set up" level={2}>
+    <Section id={setUp[0].id} title={setUp[0].label} level={3}>
+      <List>
+        <Fragment slot="itemsContent">
+          <li>You need Claude Code.</li>
+          <li>
+            You need <code>python3</code> 3.11 or later, because each hook is a Python script. The
+            <code>python3</code> that comes with macOS is older. The plugins install no Python
+            packages.
+          </li>
+        </Fragment>
+      </List>
+    </Section>
+    <Section id={setUp[1].id} title={setUp[1].label} level={3}>
+      <p>Run this command in a terminal. You do it one time for each computer.</p>
+      <Command
+        text={`claude plugin marketplace add ${repo}`}
+        name="the command that adds the marketplace"
+      />
+      <p>
+        In a Claude Code session, write <code>/plugin marketplace add {repo}</code> to do the same.
+      </p>
+    </Section>
+    <Section id={setUp[2].id} title={setUp[2].label} level={3}>
+      <p>Go to the folder of your project. Then run the command of the plugin, for example:</p>
+      <Command text={example.install} name={`the command that installs ${example.name}`} />
+      <p>
+        Each plugin works on its own.{' '}
+        <Link href={`${to('/')}#plugins`} label="Pick a plugin by what you need" />
+      </p>
+      <Table
+        caption="The value of --scope"
+        head={['Scope', 'Who gets the plugin', 'Where Claude Code keeps it']}
+        rows={scopes}
+      />
+    </Section>
+    <Section id={setUp[3].id} title={setUp[3].label} level={3}>
+      <p>Start a new Claude Code session, because a plugin loads at the start. Then write:</p>
+      <Command text={skill.command} name={`the command of the skill ${skill.name}`} />
+      <p>
+        You can also ask in your own words. Claude starts a skill when your request fits it.{' '}
+        <Link href={to('/skills/')} label="Find a skill or an agent" />
+      </p>
+    </Section>
+    <Section id={setUp[4].id} title={setUp[4].label} level={3}>
+      <p>
+        Commit <code>.claude/settings.json</code>. Add the marketplace to it, so that Claude Code
+        knows where the plugin comes from:
+      </p>
+      <Command text={JSON.stringify(settings, null, 2)} name="the settings for a team" />
+    </Section>
+  </Part>
+  <Part id="later" number="2" kicker="" title="Later" level={2}>
+    <Section id={later[0].id} title={later[0].label} level={3}>
+      <p>Get the new versions from the marketplace, then update the plugin:</p>
+      <Command
+        text={`claude plugin marketplace update ${marketplaceName}`}
+        name="the command that updates the marketplace"
+      />
+      <Command
+        text={`claude plugin update ${id} --scope project`}
+        name="the command that updates a plugin"
+      />
+      <p>
+        Start a new session after an update.{' '}
+        <Link href={to('/changelog/')} label="Read what changed" />
+      </p>
+    </Section>
+    <Section id={later[1].id} title={later[1].label} level={3}>
+      <Command
+        text={`claude plugin uninstall ${id} --scope project`}
+        name="the command that removes a plugin"
+      />
+    </Section>
+    <Section id={later[2].id} title={later[2].label} level={3}>
+      <List>
+        <Fragment slot="itemsContent">
+          <li>
+            <strong>A skill does not show.</strong> Run <code>claude plugin list</code>. The plugin
+            must be enabled. Then start a new session.
+          </li>
+          <li>
+            <strong>A hook says that Python is too old.</strong> Run <code>python3 --version</code>.
+            Put Python 3.11 or later first on your <code>PATH</code>.
+          </li>
+          <li>
+            <strong>A check stops text or a host that is correct.</strong> Change the setting in
+            <code>devkit.toml</code>.{' '}
+            <Link href={to('/settings/')} label="Read each setting" />
+          </li>
+        </Fragment>
+      </List>
+    </Section>
+  </Part>
+</Document>

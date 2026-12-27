@@ -44,6 +44,7 @@ This repo is a public Claude Code marketplace. It ships six plugins for work wit
 - `make skill-new SPEC=<file>`, `make skill-standard`: make a skill at the skill standard, and report each skill that is not. The project skill [`.claude/skills/skill-new`](.claude/skills/skill-new/README.md) tells the model how.
 - `make slice-check`, `make evidence`, `make test-intent`: checks for one slice and one app.
 - `make tag`: tag each plugin at its manifest version.
+- `make site-install`, `make site-dev`, `make site-check`: install, start and check the site. Run `make site-check` after a change to `site/`, `marketplace.json`, a README or a front matter. It is not in `make check`, because it needs pnpm.
 
 ## Map
 
@@ -52,6 +53,7 @@ This repo is a public Claude Code marketplace. It ships six plugins for work wit
 plugins/          pii-guard, reg-check, house-rules, gateway-guard, eval-kit, team-build
                   (each: src or scripts, hooks, skills, evals)
 docs/adr/         architecture decisions
+site/             the site on GitHub Pages, an Astro app that reads the plugin files
 devkit.toml       settings for this repo
 ```
 

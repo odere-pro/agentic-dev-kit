@@ -10,7 +10,7 @@ TEST_WALL_CEILING ?= 120
 .PHONY: help setup fmt lint type test test-run lint-code lint-structure lint-size lint-tests lint-links lint-drift lint-style lint-general lint-imports lint-shared coverage-files skills-lint pii-scan privacy-check secrets validate \
         skills-render check eval-plugin tag mutate mutation route ste-check ste-commits ste-suggest ste-amend-check ste-amend eval-ste test-workflows eval eval-chain eval-pair \
         type-hooks commit-lint verify-changed red-green slice-check slice-report evidence test-intent ai-inventory check-summary eval-record \
-        skill-new skill-standard
+        skill-new skill-standard site-install site-dev site-check
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -185,6 +185,19 @@ skills-render: ## Rewrite the regulation skills from the rule registry
 	$(UV) python -m devkit_regcheck.skills --write
 
 check: lint lint-code lint-structure lint-context lint-size lint-tests lint-links lint-drift lint-style lint-general lint-imports lint-shared type test coverage-files skills-lint slice-report pii-scan secrets validate check-summary ## The gate before every commit
+
+SITE := ASTRO_TELEMETRY_DISABLED=1 pnpm --dir site
+
+site-install: ## Install the packages of the site (needs Node 26 and pnpm)
+	$(SITE) install --frozen-lockfile
+
+site-dev: ## Start the site on this machine
+	$(SITE) dev
+
+site-check: ## Check the types of the site, build it and test it. Not in check
+	$(SITE) typecheck
+	$(SITE) build
+	$(SITE) test
 
 check-summary:
 	@command -v gitleaks >/dev/null || echo "check: WARN secrets skipped (gitleaks not installed)"

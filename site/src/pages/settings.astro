@@ -1,0 +1,35 @@
+---
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import List from '@odere-pro/ui-components-kit-astro/List.astro';
+import Markdown from '@odere-pro/ui-components-kit-astro/Markdown.astro';
+import { documentAt, onlySections } from '../catalog/documents.ts';
+import { markdown } from '../content/texts.ts';
+import Document from '../layouts/Document.astro';
+
+const tree = onlySections(documentAt('README.md'), [
+  'Settings',
+  'Severity model',
+  'Router',
+  'Chains',
+  'Make targets',
+  'Limits',
+]);
+---
+
+<Document
+  path="/settings/"
+  title="Settings and commands"
+  kicker="Reference"
+  lead="Set the plugins with one file, devkit.toml, in the root of your project."
+>
+  <List>
+    <Fragment slot="itemsContent">
+      {tree.sections.map(({ id, label }) => <li>
+        <Link href={`#${id}`} label={label} />
+      </li>)}
+    </Fragment>
+  </List>
+  <div class="guide">
+    <Markdown tree={tree} texts={markdown} omitTitle />
+  </div>
+</Document>

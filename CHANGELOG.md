@@ -10,6 +10,12 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### This repo: a site on GitHub Pages
+
+- The folder `site/` holds an Astro app with a page for each plugin and each skill. It also has a search, an install guide and the settings. It reads the plugin files at build time.
+- The workflow `.github/workflows/pages.yml` checks the site on each pull request and publishes it from `main`.
+- `.claude/settings.json` enables `astro-kit` from the marketplace `ui-components-marketplace`. The install also enables `design-principles` and `storybook-kit`, because `astro-kit` needs them.
+
 ### gateway-guard 0.3.3: the guard knows `httpx2`
 
 - The defaults of `http_client_pattern` and `http_call_pattern` now include `httpx2`. Before, an import of `httpx2` or a call such as `httpx2.AsyncClient(` outside the gateway folder passed. The gateway folder and the exempt paths work as before.
@@ -41,8 +47,8 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ### storybook-kit: the plugin has a new home
 
-- The plugin is now in the marketplace `ui-components-kit`, in the repo `odere-pro/ui-components-kit`. The skills and the commands keep their names.
-- If a project enables `storybook-kit@agentic-dev-kit`, add the new marketplace and enable `storybook-kit@ui-components-kit`.
+- The plugin is now in the marketplace `ui-components-marketplace`, in the repo `odere-pro/ui-components-marketplace`. The skills and the commands keep their names.
+- If a project enables `storybook-kit@agentic-dev-kit`, add the new marketplace and enable `storybook-kit@ui-components-marketplace`.
 - `make lint-sources` moved with it.
 
 ### team-build 0.8.0: the worker can load a skill

@@ -1,0 +1,61 @@
+---
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import Markdown from '@odere-pro/ui-components-kit-astro/Markdown.astro';
+import Part from '@odere-pro/ui-components-kit-astro/Part.astro';
+import Section from '@odere-pro/ui-components-kit-astro/Section.astro';
+import { type Skill, skills } from '../../../catalog/catalog.ts';
+import { documentAt, withoutSections } from '../../../catalog/documents.ts';
+import { leadOf } from '../../../catalog/front-matter.ts';
+import Command from '../../../components/Command.astro';
+import Inline from '../../../components/Inline.astro';
+import { markdown } from '../../../content/texts.ts';
+import Document from '../../../layouts/Document.astro';
+import { to } from '../../../site.ts';
+
+interface Props {
+  skill: Skill;
+}
+
+export const getStaticPaths = () =>
+  skills.map((skill) => ({
+    params: { plugin: skill.plugin, skill: skill.name },
+    props: { skill },
+  }));
+
+const { skill } = Astro.props;
+const lead = leadOf(skill.summary);
+const guide = withoutSections(documentAt(skill.readme, 'guide-'), ['', skill.name]);
+const use = [
+  { id: 'start', label: 'Start it' },
+  { id: 'when', label: 'When Claude starts it' },
+] as const;
+---
+
+<Document
+  path={skill.address}
+  title={skill.name}
+  kicker={`Skill of ${skill.plugin}`}
+  lead={lead}
+  text={skill.summary.slice(lead.length).trim()}
+  outline={[
+    { part: '1', label: 'Use it', items: [...use] },
+    { part: '2', label: 'Guide', items: guide.sections },
+  ]}
+>
+  <Part id="use" number="1" kicker="" title="Use it" level={2}>
+    <Section id={use[0].id} title={use[0].label} level={3}>
+      <p>
+        Install <Link href={to(`/plugins/${skill.plugin}/`)} label={skill.plugin} /> first. Then
+        write this command in a Claude Code session:
+      </p>
+      <Command text={skill.command} name={`the command of the skill ${skill.name}`} />
+    </Section>
+    <Section id={use[1].id} title={use[1].label} level={3}>
+      <p>Claude reads this text to decide if the skill fits your request:</p>
+      <p><Inline text={skill.when} /></p>
+    </Section>
+  </Part>
+  <div class="guide">
+    <Markdown tree={guide} texts={markdown} part="2" omitTitle />
+  </div>
+</Document>
