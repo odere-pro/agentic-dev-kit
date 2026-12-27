@@ -1,0 +1,119 @@
+---
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import ModeSwitch from '@odere-pro/ui-components-kit-astro/ModeSwitch.astro';
+import PartNav from '@odere-pro/ui-components-kit-astro/PartNav.astro';
+import ProgressBar from '@odere-pro/ui-components-kit-astro/ProgressBar.astro';
+import SearchDialog from '@odere-pro/ui-components-kit-astro/SearchDialog.astro';
+import { agents, marketplaceName, plugins, skills } from '../catalog/catalog.ts';
+import { sentencesOf } from '../catalog/front-matter.ts';
+import { parts } from '../catalog/parts.ts';
+import { newTab } from '../content/texts.ts';
+import { github } from '../site.ts';
+
+interface Props {
+  minutes: Map<string, number>;
+}
+
+const { minutes } = Astro.props;
+const guidePages = parts.filter(({ id }) => !plugins.some(({ name }) => name === id));
+
+const groups = [
+  {
+    label: 'Plugins',
+    items: plugins.map(({ name, need }) => ({
+      label: name,
+      href: `#${name}`,
+      icon: 'plug_connected',
+      context: need,
+    })),
+  },
+  {
+    label: 'Skills',
+    items: skills.map(({ id, command, summary }) => ({
+      label: command,
+      href: `#${id}`,
+      icon: 'sparkle',
+      context: sentencesOf(summary)[0],
+    })),
+  },
+  {
+    label: 'Agents',
+    items: agents.map(({ id, plugin, name, summary }) => ({
+      label: `${plugin}:${name}`,
+      href: `#${id}`,
+      icon: 'bot',
+      context: sentencesOf(summary)[0],
+    })),
+  },
+  {
+    label: 'Guide',
+    items: guidePages.flatMap(({ label: part, sections }) =>
+      sections.map(({ id, label }) => ({
+        label,
+        href: `#${id}`,
+        icon: 'document',
+        context: part,
+      })),
+    ),
+  },
+];
+---
+
+<div class="brand">
+  <a href={`#${parts[0]?.id}`}>{marketplaceName}</a>
+  <p>Claude Code marketplace</p>
+</div>
+<SearchDialog
+  label="Search"
+  fieldLabel="Search plugins, skills and agents"
+  closeLabel="Close the search"
+  resultsLabel="Results"
+  count="Results: {shown}"
+  emptyText="Nothing matches. Try the name of a plugin or a skill."
+  controlKey="Ctrl"
+  groups={groups}
+/>
+<PartNav
+  label="Parts"
+  parts={parts.map(({ id, number, label }) => ({
+    id,
+    number,
+    label: `${label} · ${minutes.get(number)} min`,
+  }))}
+/>
+<ProgressBar
+  value={0}
+  label="Part of the page read"
+  text="0%"
+  template="{percent}%"
+  detail={`Part 1 of ${parts.length}`}
+  detailTemplate="Part {part} of {total}"
+  variant="dotted"
+/>
+<div class="foot">
+  <Link href={github} label="GitHub" external externalHint={newTab} />
+  <ModeSwitch
+    dark="◐ Dark"
+    light="◑ Light"
+    toDark="Switch to dark mode"
+    toLight="Switch to light mode"
+  />
+</div>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.ui-part-nav');
+
+  const keepCurrentInView = (strip: HTMLElement) => {
+    const current = strip.querySelector('[aria-current]')?.closest('li');
+    if (!current || strip.scrollWidth <= strip.clientWidth) return;
+    const offset = current.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+    strip.scrollTo({ left: strip.scrollLeft + offset });
+  };
+
+  if (nav) {
+    new MutationObserver(() => keepCurrentInView(nav)).observe(nav, {
+      attributeFilter: ['aria-current'],
+      subtree: true,
+    });
+  }
+</script>

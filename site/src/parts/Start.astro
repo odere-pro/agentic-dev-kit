@@ -1,0 +1,75 @@
+---
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import List from '@odere-pro/ui-components-kit-astro/List.astro';
+import Chapter from '../components/Chapter.astro';
+import Command from '../components/Command.astro';
+import Rows from '../components/Rows.astro';
+import Topic from '../components/Topic.astro';
+import { example, exampleSkill, teamSettings } from '../content/example.ts';
+import { repo } from '../site.ts';
+
+const scopes = [
+  {
+    name: '`project`',
+    lines: ['You and your team, in this project.', 'File: `.claude/settings.json`'],
+  },
+  {
+    name: '`local`',
+    lines: ['Only you, in this project.', 'File: `.claude/settings.local.json`'],
+  },
+  {
+    name: '`user`',
+    lines: ['Only you, in each project.', 'File: `~/.claude/settings.json`'],
+  },
+];
+---
+
+<Chapter
+  id="start"
+  kicker="Guide"
+  lead="Add the marketplace, install one plugin and start its first skill."
+>
+  <Topic id="start-before">
+    <List>
+      <Fragment slot="itemsContent">
+        <li>You need Claude Code.</li>
+        <li>
+          You need <code>python3</code> 3.11 or later, because each hook is a Python script. The
+          <code>python3</code> that comes with macOS is older.
+        </li>
+        <li>You install no Python package.</li>
+      </Fragment>
+    </List>
+  </Topic>
+  <Topic id="start-add">
+    <p>Run this command in a terminal. You do it one time for each computer.</p>
+    <Command
+      text={`claude plugin marketplace add ${repo}`}
+      name="the command that adds the marketplace"
+    />
+  </Topic>
+  <Topic id="start-install">
+    <p>
+      Go to the folder of your project. Then run the command of the plugin. This example installs
+      {' '}<Link href={`#${example.name}`} label={example.name} />:
+    </p>
+    <Command text={example.install} name={`the command that installs ${example.name}`} />
+    <p>The word after <code>--scope</code> says who gets the plugin:</p>
+    <Rows caption="The values of --scope" head={['Scope', 'Who gets the plugin']} rows={scopes} />
+  </Topic>
+  <Topic id="start-use">
+    <p>Start a new Claude Code session, because a plugin loads at the start. Then write:</p>
+    <Command text={exampleSkill.command} name={`the command of the skill ${exampleSkill.name}`} />
+    <p>
+      Claude runs the checks for your changed files and shows a report. You can also ask in your own
+      words, such as "check my change before I commit".
+    </p>
+  </Topic>
+  <Topic id="start-share">
+    <p>
+      Commit <code>.claude/settings.json</code>. Add the marketplace to it, so that Claude Code
+      knows where the plugin comes from:
+    </p>
+    <Command text={teamSettings} name="the settings for a team" />
+  </Topic>
+</Chapter>

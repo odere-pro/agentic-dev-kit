@@ -1,21 +1,25 @@
 ---
 import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
 import List from '@odere-pro/ui-components-kit-astro/List.astro';
-import Screen from '../layouts/Screen.astro';
+import Part from '@odere-pro/ui-components-kit-astro/Part.astro';
+import { parts } from '../catalog/parts.ts';
+import Page from '../layouts/Page.astro';
 import { to } from '../site.ts';
+
+const title = 'This page does not exist';
+const lead = 'The guide is one page now. Go to the part that you need.';
 ---
 
-<Screen
-  path="/404/"
-  title="This page does not exist"
-  lead="The plugin or the skill can have a new name. Search for it, or start from one of these pages."
-  hidden
->
-  <List>
-    <Fragment slot="itemsContent">
-      <li><Link href={to('/')} label="All plugins" /></li>
-      <li><Link href={to('/skills/')} label="All skills and agents" /></li>
-      <li><Link href={to('/start/')} label="Get started" /></li>
-    </Fragment>
-  </List>
-</Screen>
+<Page path="/404/" title={title} description={lead} hidden>
+  <main class="alone">
+    <Part id="missing" number="1" kicker="Error 404" title={title} lead={lead}>
+      <List>
+        <Fragment slot="itemsContent">
+          {parts.map(({ id, label }) => <li>
+            <Link href={`${to('/')}#${id}`} label={label} />
+          </li>)}
+        </Fragment>
+      </List>
+    </Part>
+  </main>
+</Page>

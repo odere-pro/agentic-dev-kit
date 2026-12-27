@@ -8,7 +8,7 @@ timestamp: 2026-12-08T00:26:40Z
 
 A Claude Code marketplace with six plugins for work with AI coding agents and two agent teams. Add the marketplace, then install the plugins you need.
 
-To find a plugin, a skill or a setting, open [the site of the marketplace](https://odere-pro.github.io/agentic-dev-kit/). It has a search and a guide to the first install.
+To pick a plugin and start its first skill, read [the guide to the marketplace](https://odere-pro.github.io/agentic-dev-kit/). It is one page with a search.
 
 ## Plugins
 

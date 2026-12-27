@@ -1,0 +1,43 @@
+---
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import Table from '@odere-pro/ui-components-kit-astro/Table.astro';
+import { newTab } from '../content/texts.ts';
+import Inline from './Inline.astro';
+import Lines from './Lines.astro';
+
+interface Props {
+  caption: string;
+  head: [string, string];
+  rows: { id?: string; name: string; href?: string; lines: string[] }[];
+}
+
+const { caption, head, rows } = Astro.props;
+---
+
+<Table
+  class="rows"
+  caption={caption}
+  captionHidden
+  head={head}
+  rows={rows.map(({ name, lines }) => [name, lines.join(' ')])}
+>
+  <Fragment slot="rowsContent">
+    <thead>
+      <tr>
+        {head.map((cell) => <th scope="col">{cell}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(({ id, name, href, lines }) => <tr id={id}>
+        <th scope="row">
+          {href ? (
+            <Link href={href} label={name} external externalHint={newTab} />
+          ) : (
+            <Inline text={name} />
+          )}
+        </th>
+        <td><Lines lines={lines} /></td>
+      </tr>)}
+    </tbody>
+  </Fragment>
+</Table>

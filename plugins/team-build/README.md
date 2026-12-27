@@ -8,6 +8,26 @@ timestamp: 2026-12-08T05:25:40Z
 
 Bottom line: team-build gives 2 teams and a skill that runs the delivery team by default. The delivery team has 4 agents. The role team has 6 agents.
 
+## Use it
+
+1. Write your tasks in `TASKS.md`, one row for each task. A task is done when each of its acceptance commands passes:
+
+   ```text
+   | id | title | files | acceptance commands | status |
+   |---|---|---|---|---|
+   | T1 | Show the new type in the report | `app/cli.py` | `uv run pytest -k report` | open |
+   ```
+
+2. Start the team. Write this in Claude Code, or ask Claude to deliver the tasks:
+
+   ```text
+   /team-build:team-run
+   ```
+
+3. Wait for the delivery team. Its 4 agents plan each task, build it test first and check the exit codes. The team pushes nothing by default.
+4. Read `BLOCKED.md`. A task goes there when it still fails after 2 fix rounds, and it needs your decision.
+5. To work without a team, set `mode = "solo"` in the `[team]` table of `devkit.toml`. One session then does the tasks in order.
+
 ## What it holds
 
 | Part | Model | Job |

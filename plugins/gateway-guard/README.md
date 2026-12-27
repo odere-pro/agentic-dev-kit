@@ -8,6 +8,20 @@ timestamp: 2026-12-08T05:25:39Z
 
 Blocks a model call that skips the gateway, at write time and in Bash.
 
+## Use it
+
+1. Tell the hooks where your gateway is. Put this in `devkit.toml`, with your own file and hosts:
+
+   ```toml
+   [regcheck]
+   gateway_factory = "src/gateway.py"
+   allowed_hosts = ["localhost", "127.0.0.1", "llm.example.com"]
+   ```
+
+2. Work as usual. Two hooks check each Python file that Claude writes and each Bash command. You start none of them.
+3. Test the guard. Ask Claude to write `import openai` in a new Python file. The hook blocks the file and names the kind `provider-import`.
+4. If a hook blocks a host that is correct, add the host to `allowed_hosts`.
+
 ## What it does
 
 Two hooks run before a tool call. Both read `devkit.toml` only.

@@ -8,6 +8,19 @@ timestamp: 2026-12-08T00:26:40Z
 
 Stops personal data before it reaches the model: prompt, write, read and output guards, and a counts-only repo scan.
 
+## Use it
+
+1. Start a new session and work as usual. Four hooks check your prompts, your files and the tool results. You start none of them.
+2. If a hook blocks your prompt, replace the value with a token such as `[PNR-1]`. Then send the prompt again.
+3. Before a commit, scan the project. Write this in Claude Code:
+
+   ```text
+   /pii-guard:check-privacy
+   ```
+
+4. Read the count of each check. A 0 means that the check found nothing. The report never shows a value.
+5. If a test needs such text, put it in `tests/fixtures/` or `data/synthetic/`. To allow another folder, set `allowed_dirs` in the `[privacy]` table of `devkit.toml`.
+
 ## What it does
 
 Four hooks run on every prompt, write, read and tool result. They stop a personnummer, an email address, a phone number or a bank identifier outside synthetic data before the model sees it. The `check-privacy` skill runs one command, `python -m devkit_privacy.check`. It reports counts and places, never values.

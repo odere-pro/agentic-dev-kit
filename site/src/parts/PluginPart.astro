@@ -1,0 +1,94 @@
+---
+import Link from '@odere-pro/ui-components-kit-astro/Link.astro';
+import Markdown from '@odere-pro/ui-components-kit-astro/Markdown.astro';
+import type { Plugin } from '../catalog/catalog.ts';
+import { bodyOf, documentAt, onGithub } from '../catalog/documents.ts';
+import { sentencesOf } from '../catalog/front-matter.ts';
+import Chapter from '../components/Chapter.astro';
+import Command from '../components/Command.astro';
+import Lines from '../components/Lines.astro';
+import Rows from '../components/Rows.astro';
+import Topic from '../components/Topic.astro';
+import { markdown, newTab } from '../content/texts.ts';
+
+interface Props {
+  plugin: Plugin;
+}
+
+const { plugin } = Astro.props;
+const { name, skills, agents, hooks, dependencies } = plugin;
+const steps = bodyOf(documentAt(plugin.readme), 'Use it');
+---
+
+<Chapter id={name} kicker={`Plugin · version ${plugin.version}`} lead={`${plugin.need}.`}>
+  <Lines lines={sentencesOf(plugin.description)} />
+  <Topic id={`${name}-install`}>
+    <p>Run this command in the folder of your project:</p>
+    <Command text={plugin.install} name={`the command that installs ${name}`} />
+    <p class="quiet">
+      {dependencies.length > 0 && (
+        <>
+          It also installs {dependencies.map((other) => (
+            <Link href={`#${other}`} label={other} />
+          ))}, because {name} needs it.
+        </>
+      )}
+      You must <Link href="#start-add" label="add the marketplace" /> one time before this.
+    </p>
+  </Topic>
+  <Topic id={`${name}-use`}>
+    <Markdown tree={steps} texts={markdown} omitTitle />
+  </Topic>
+  {skills.length > 0 && <Topic id={`${name}-skills`}>
+    <p>
+      To start a skill, write <code>/{name}:</code> and its name in Claude Code. You can also ask in
+      your own words. Claude starts a skill when your request fits it.
+    </p>
+    <Rows
+      caption={`Skills of ${name}`}
+      head={['Skill', 'What it does']}
+      rows={skills.map((skill) => ({
+        id: skill.id,
+        name: skill.name,
+        href: onGithub(skill.readme),
+        lines: sentencesOf(skill.summary),
+      }))}
+    />
+  </Topic>}
+  {agents.length > 0 && <Topic id={`${name}-agents`}>
+    <p>To use an agent, ask Claude for it by name. A skill can also start it.</p>
+    <Rows
+      caption={`Agents of ${name}`}
+      head={['Agent', 'What it does']}
+      rows={agents.map((agent) => ({
+        id: agent.id,
+        name: agent.name,
+        href: onGithub(agent.file),
+        lines: [...sentencesOf(agent.summary), `Runs on ${agent.model}.`],
+      }))}
+    />
+  </Topic>}
+  {hooks.length > 0 && <Topic id={`${name}-hooks`}>
+    <p>Claude Code runs the hooks for you after the install. You start none of them.</p>
+    <Rows
+      caption={`Hooks of ${name}`}
+      head={['Hook', 'When it runs']}
+      rows={hooks.map((hook) => ({
+        name: hook.script,
+        href: onGithub(hook.file),
+        lines: [`${hook.moment}.`, ...(hook.tools ? [`Tools: ${hook.tools}.`] : [])],
+      }))}
+    />
+  </Topic>}
+  <Topic id={`${name}-more`}>
+    <p>
+      The README has each detail: the rules, the settings and the limits.{' '}
+      <Link
+        href={onGithub(plugin.readme)}
+        label={`Full reference of ${name}`}
+        external
+        externalHint={newTab}
+      />
+    </p>
+  </Topic>
+</Chapter>

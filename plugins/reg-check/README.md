@@ -8,6 +8,30 @@ timestamp: 2026-12-08T00:26:40Z
 
 One skill per regulation document, 12 in all, with a code checker. The checker reports PASS, FAIL, WARN or REVIEW per rule, with file and line. It never claims compliance.
 
+## Use it
+
+1. Find the regulations that apply to your app. Write this in Claude Code:
+
+   ```text
+   /reg-check:reg-router
+   ```
+
+2. Read the list of documents that Claude proposes, and confirm it. A person must do this step.
+3. Before a merge or a release, check the app against each document on the list:
+
+   ```text
+   /reg-check:compliance-review
+   ```
+
+4. Fix each `fail:` line. It names the rule, the file and the line. A person answers each `warn:` line.
+5. Answer the open questions of the report. Claude cites the line that proves each answer, and a person signs off:
+
+   ```text
+   /reg-check:reg-review
+   ```
+
+The report tells you what the checks found. It never says that your app is compliant.
+
 ## What it does
 
 Claude loads the matching skill when a change touches personal data, prompts, logs, model calls, alerts or suppliers. The general documents are GDPR, the EU AI Act, NIS2 and the OWASP LLM list. The other 8 documents are for the medical domain only. The router selects them only when the regulation profile sets `domain: medical`. The checker reads `regulations.yaml` per app and reports each rule with file and line. It never claims compliance.

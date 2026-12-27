@@ -8,6 +8,24 @@ timestamp: 2026-12-08T00:26:40Z
 
 Standing rules for work with AI: code before model, outcome tests, determinism, Simplified Technical English. Skills ste, build-step, slice-plan and verify. Lints, a slice check, an evidence page, test intent and mutation enforce the mechanical part.
 
+## Use it
+
+1. Start a new session. A hook gives Claude the working rules and the writing rules. You start nothing.
+2. Build one requirement of your spec, test first. Write this in Claude Code, with the ID of the requirement:
+
+   ```text
+   /house-rules:build-step REQ-10
+   ```
+
+3. Before you call the work done, run the checks for the changed files:
+
+   ```text
+   /house-rules:verify
+   ```
+
+4. Read the report. It gives `PASS` or `FAIL` for each command. The `Left:` line names the work that is not done.
+5. Add your own test command. Set `python` and `full` in the `[verify]` table of `devkit.toml`.
+
 ## What it does
 
 A SessionStart hook adds two rule files to the context. One says how to work: code before model, outcome tests, determinism. One says how to write: Simplified Technical English. Four lints check the mechanical part.

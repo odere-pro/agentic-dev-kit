@@ -1,0 +1,13 @@
+---
+import Inline from './Inline.astro';
+
+interface Props {
+  lines: string[];
+}
+
+const { lines } = Astro.props;
+---
+
+<div class="lines">
+  {lines.map((line) => <p><Inline text={line} /></p>)}
+</div>
