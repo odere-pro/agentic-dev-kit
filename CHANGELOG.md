@@ -10,6 +10,12 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### house-rules 0.9.6: `lint_links` skips an absolute path and a placeholder
+
+- D4 now skips each path in inline code that starts with `/`, such as the API route `/v1/runs`. Before, the lint looked for it on the disk of the computer, so the result was different on each computer.
+- D4 now reads a path that starts with `../` from the folder of the document. Before, it read the path from the root of the repo. D4 skips such a path when it leaves the repo.
+- D3 now skips a name with a placeholder in angle brackets, such as `scripts/<script>.py`, `make <target>` or `make <lint|test>`. It still checks the other names of the command.
+
 ### pii-guard 0.5.5, reg-check 0.5.7, house-rules 0.9.5: a row of short numbers is not a card
 
 - A row of numbers with 1, 2, 3 or 5 digits each, such as rates in a log, does not count as a card now. Before, about 8% to 10% of such rows passed the Luhn check. A card now needs the groups of a card and one kind of separator.
