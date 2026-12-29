@@ -10,6 +10,13 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### pii-guard 0.5.5, reg-check 0.5.7, house-rules 0.9.5: a row of short numbers is not a card
+
+- A row of numbers with 1, 2, 3 or 5 digits each, such as rates in a log, does not count as a card now. Before, about 8% to 10% of such rows passed the Luhn check. A card now needs the groups of a card and one kind of separator.
+- A card next to a different number in the same row now counts. Before, a year or a row number before the card hid it.
+- The search now tries each group in a row, so more rows of 4-digit numbers count as a card. The README of pii-guard gives the measured limits.
+- reg-check and house-rules hold the same copy of `devkit_privacy`.
+
 ### This repo: a site on GitHub Pages
 
 - The folder `site/` holds an Astro app. It is one page: a guide with an overview, the first install, a part for each plugin, the settings and the fixes. It reads the plugin files at build time.
