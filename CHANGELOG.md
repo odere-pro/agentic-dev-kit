@@ -10,6 +10,13 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 ## Not released
 
+### eval-kit 0.5.0: a new version for the changes since 0.4.0
+
+- The code of eval-kit changed after the tag of 0.4.0, but the version did not. `claude plugin update` compares versions, so an installed copy did not get the changes. The new version sends them.
+- A threshold that fails on one split now fails the run with exit code 1. An app that passed with 0.4.0 can fail now.
+- The commands run from the plugin folder with `python3`, without `uv` and without a second plugin. The skills `dataset` and `eval-run` give both forms.
+- Each skill has a README, references and an example.
+
 ### house-rules 0.9.6: `lint_links` skips an absolute path and a placeholder
 
 - D4 now skips each path in inline code that starts with `/`, such as the API route `/v1/runs`. Before, the lint looked for it on the disk of the computer, so the result was different on each computer.
