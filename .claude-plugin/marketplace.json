@@ -33,7 +33,7 @@
       "name": "eval-kit",
       "source": "./plugins/eval-kit",
       "description": "Runs an eval set against one model or one model chain and writes counts, intervals and every miss.",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "name": "team-build",
