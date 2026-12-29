@@ -137,6 +137,10 @@ A feature folder is a folder directly under a feature root. Hidden folders, `__p
 | `D3` | A command in a shell block names a make target, a Python module, a script or a `uv sync --extra` that does not exist |
 | `D4` | A path in inline code starts at a folder of the repo, but the path does not exist |
 
+`D3` skips a name with a placeholder in angle brackets, such as `scripts/<script>.py` or `make <target>`. It checks the other names of the command.
+
+`D4` skips a path that starts with `/`, such as an API route or a path in a container. It reads a path that starts with `../` from the folder of the document. It skips such a path when the path leaves the repo.
+
 `[lints] link_checks` picks the checks. A repo whose docs name paths of another project can turn `paths` off.
 
 ## Commit lint

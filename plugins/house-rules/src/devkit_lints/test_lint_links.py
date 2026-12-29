@@ -68,6 +68,37 @@ def test_a_command_that_points_at_nothing_is_named(repo: Path, line: str, found:
     assert problems(repo, f"{FENCE}sh\n$ {line}\n{FENCE}\n") == [found]
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "uv run python scripts/<script>.py --out x",
+        "python3 <script> data/out.py",
+        "python3 tools/<your script>.py",
+        "python3 -m <package>.cli",
+        "uv sync --extra <extra>",
+        "make <target>",
+        "make <lint|test>",
+        "make lint FILE=<path of the file>",
+    ],
+)
+def test_a_placeholder_in_a_command_is_not_a_name(repo: Path, line: str) -> None:
+    assert problems(repo, f"{FENCE}sh\n{line}\n{FENCE}\n") == []
+
+
+@pytest.mark.parametrize(
+    ("line", "found"),
+    [
+        ("make <target> nope", "D3 make target 'nope' not in Makefile"),
+        ("make <lint|test> && python3 tools/gone.py", "D3 script 'tools/gone.py' not found"),
+        ("python3 tools/gone.py <file>", "D3 script 'tools/gone.py' not found"),
+        ("python3 tools/gone.py < in.txt > out.txt", "D3 script 'tools/gone.py' not found"),
+        ("python3 tools/gone.py <in.txt >out.txt", "D3 script 'tools/gone.py' not found"),
+    ],
+)
+def test_a_wrong_name_next_to_a_placeholder_or_a_redirect_is_named(repo: Path, line: str, found: str) -> None:
+    assert problems(repo, f"{FENCE}sh\n{line}\n{FENCE}\n") == [found]
+
+
 def test_commands_outside_shell_blocks_are_not_checked(repo: Path) -> None:
     assert problems(repo, f"{FENCE}text\nmake deploy\n{FENCE}\n") == []
 
@@ -82,10 +113,27 @@ def test_spans_that_do_not_start_at_a_repo_folder_are_not_paths(repo: Path, span
     assert problems(repo, f"Use `{span}`.\n") == []
 
 
-@pytest.mark.parametrize("span", ["/srv/shots/*/*.png", "/*/x", "/srv/**/x.png"])
-def test_an_absolute_path_with_a_star_is_skipped_and_the_next_path_is_checked(repo: Path, span: str) -> None:
+@pytest.mark.parametrize(
+    "span", ["/v1/runs", "/app/data/", "../x", "../../other/x.md", "/srv/shots/*/*.png", "/*/x", "/srv/**/x.png"]
+)
+def test_a_path_outside_the_repo_is_skipped_and_the_next_path_is_checked(repo: Path, span: str) -> None:
     text = f"Copy `{span}`, then read `docs/missing.md`.\n"
     assert problems(repo, text) == ["D4 path 'docs/missing.md' does not exist"]
+
+
+def test_a_parent_path_is_read_from_the_folder_of_its_file(repo: Path) -> None:
+    (repo / "docs/api").mkdir()
+    text = "Read `../guide.md`, `../../docs/guide.md`, `../../docs/*.md` and `../other/x.md`.\n"
+    assert problems(repo, text, "docs/api/x.md") == []
+    gone = "Read `../../docs/missing.md`.\n"
+    assert problems(repo, gone, "docs/api/x.md") == ["D4 path '../../docs/missing.md' does not exist"]
+
+
+def test_a_parent_path_that_leaves_the_repo_is_skipped(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    (tmp_path / "sibling").mkdir()
+    assert problems(root, "Read `../sibling/missing.md`.\n") == []
 
 
 @pytest.fixture

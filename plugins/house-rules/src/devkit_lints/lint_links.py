@@ -25,7 +25,8 @@ PATH_SPAN = re.compile(r"^[\w./*-]+/[\w./*-]+$")
 SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 SEGMENT_SPLIT = re.compile(r"&&|\|\||;|\|")
 TARGET = re.compile(r"^([^\s#.=:\t][^:=#]*?)\s*:(?!=)", re.MULTILINE)
-ABSOLUTE_GLOB = re.compile(r"^/.*\*")
+PLACEHOLDER = re.compile(r"<[^\s<>](?:[^<>]*[^\s<>])?>")
+BLANK = "<>"
 STAR_RUN = re.compile(r"\*{2,}")
 LINE_SUFFIX = re.compile(r":\d+(?:-\d+)?$")
 
@@ -97,15 +98,15 @@ def _module(name: str) -> bool:
 
 def check_python(repo: Repo, args: list[str]) -> list[str]:
     if args[:1] == ["-m"] and len(args) > 1:
-        return [] if _module(args[1]) else [f"module '{args[1]}' not found"]
-    script = next((a for a in args if a.endswith(".py")), None)
-    return [f"script '{script}' not found"] if script and not (repo.root / script).exists() else []
+        return [] if BLANK in args[1] or _module(args[1]) else [f"module '{args[1]}' not found"]
+    script = next((a for a in args if a.endswith(".py") or BLANK in a), BLANK)
+    return [] if BLANK in script or (repo.root / script).exists() else [f"script '{script}' not found"]
 
 
 def check_uv(repo: Repo, args: list[str]) -> list[str]:
     if args[:1] == ["sync"]:
         extras = repo.extras()
-        wanted = [args[i + 1] for i, a in enumerate(args[:-1]) if a == "--extra"]
+        wanted = [args[i + 1] for i, a in enumerate(args[:-1]) if a == "--extra" and BLANK not in args[i + 1]]
         return [f"extra '{x}' is not in pyproject.toml" for x in wanted if extras is not None and x not in extras]
     rest = _drop_flags(args[1:]) if args[:1] == ["run"] else []
     return check_python(repo, rest[1:]) if rest[:1] and rest[0] in PYTHONS else []
@@ -127,7 +128,7 @@ def check_segment(repo: Repo, segment: str) -> list[str]:
     head, args = (tokens[0], tokens[1:]) if tokens else ("", [])
     if head == "make":
         targets = repo.make_targets()
-        names = [a for a in args if not a.startswith("-") and "=" not in a]
+        names = [a for a in args if not a.startswith("-") and "=" not in a and BLANK not in a]
         return [f"make target '{n}' not in Makefile" for n in names if n not in targets]
     if head == "uv":
         return check_uv(repo, args)
@@ -142,7 +143,7 @@ def check_commands(repo: Repo, path: Path, doc: Doc) -> Iterator[tuple[int, str]
             text = re.sub(r"\s+#.*$", "", raw.strip().removeprefix("$ "))
             if not text or text.startswith("#"):
                 continue
-            for segment in SEGMENT_SPLIT.split(text):
+            for segment in SEGMENT_SPLIT.split(PLACEHOLDER.sub(BLANK, text)):
                 for message in check_segment(repo, segment.strip()):
                     yield no, f"D3 {message}"
 
@@ -154,15 +155,25 @@ def path_exists(root: Path, candidate: str) -> bool:
     return any(root.glob("/".join(parts)))
 
 
+def anchor(root: Path, path: Path, candidate: str) -> tuple[Path, str]:
+    if not candidate.startswith("../"):
+        return root, candidate
+    base, rest = path.parent, candidate
+    while rest.startswith("../"):
+        base, rest = base.parent, rest.removeprefix("../").lstrip("/")
+    return base, rest
+
+
 def check_paths(repo: Repo, path: Path, doc: Doc) -> Iterator[tuple[int, str]]:
     for no, raw in doc.prose:
         for span in CODE_SPAN.findall(raw):
             candidate = LINE_SUFFIX.sub("", span.strip().split("::", 1)[0])
-            if not PATH_SPAN.match(candidate) or SCHEME.match(candidate) or ABSOLUTE_GLOB.match(candidate):
+            if not PATH_SPAN.match(candidate) or SCHEME.match(candidate) or candidate.startswith("/"):
                 continue
-            if not (repo.root / candidate.split("/", 1)[0]).is_dir():
+            base, rest = anchor(repo.root, path, candidate)
+            if not base.is_relative_to(repo.root) or not (base / rest.split("/", 1)[0]).is_dir():
                 continue
-            if not path_exists(repo.root, candidate):
+            if not path_exists(base, rest):
                 yield no, f"D4 path '{candidate}' does not exist"
 
 
