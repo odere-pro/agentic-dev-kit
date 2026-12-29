@@ -167,17 +167,17 @@ importers:
   .:
     dependencies:
       '@odere-pro/ui-components-kit-astro':
-        specifier: 0.5.0
-        version: 0.5.0(astro@7.5.2(@types/node@26.6.12)(yaml@2.9.1))
+        specifier: 1.0.0
+        version: 1.0.0(astro@7.5.2(@types/node@26.6.12)(yaml@2.9.1))
       '@odere-pro/ui-components-kit-core':
-        specifier: 0.5.0
-        version: 0.5.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@odere-pro/ui-components-kit-css':
-        specifier: 0.5.0
-        version: 0.5.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@odere-pro/ui-components-kit-markdown':
-        specifier: 0.5.0
-        version: 0.5.0
+        specifier: 1.0.0
+        version: 1.0.0
       astro:
         specifier: 7.5.2
         version: 7.5.2(@types/node@26.6.12)(yaml@2.9.1)
@@ -621,30 +621,30 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6 || 2.0.0-rc.1
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6 || 2.0.0-rc.1
 
-  '@odere-pro/ui-components-kit-astro@0.5.0':
-    resolution: {integrity: sha512-uhMf/qkL5E5niRUYanlJGxsVFsirrB40Up6YWG8dOphjfeI4u/xJ/7mUg8QbjK4UZvCp7Xa0qRWc+qd8xNttEQ==}
+  '@odere-pro/ui-components-kit-astro@1.0.0':
+    resolution: {integrity: sha512-axR279lTnM6jzxMu/iBajik+xqwt5e7kirX4BGTwb1iq8VjrNqX9Sbbw+prVigzDdVj0lG9Aefnr1A+VCqNi7A==}
     engines: {node: '>=22'}
     peerDependencies:
       astro: ^7.0.0
 
-  '@odere-pro/ui-components-kit-core@0.5.0':
-    resolution: {integrity: sha512-kR7jFel1DhnaP9YfKdmlDXqv/yM0UtIASIN+UDTpb6QBs9VP7YuvUPQC0OPxdnTe20BzNv5AxR7vZO9fm6skdQ==}
+  '@odere-pro/ui-components-kit-core@1.0.0':
+    resolution: {integrity: sha512-IjUJzPzMWGZWIhyLrg2CNtOd1TSOZNN5e6UBMNwQMUSuAr+ooOIlRtz+0YCFZWEasXuB7Wf6mlkzQAcfjBbnvg==}
     engines: {node: '>=22'}
 
-  '@odere-pro/ui-components-kit-css@0.5.0':
-    resolution: {integrity: sha512-CuvfYAbHZ10rR7Xj7j/jOU46/vXD/cQH4BZyY3DsDOSqXWYd8r0IYr0if7W0RnFDS9mxOvffbOfrDqzW7DVZIQ==}
+  '@odere-pro/ui-components-kit-css@1.0.0':
+    resolution: {integrity: sha512-Ob3ykuyiPOE2SwDqKflRcwzCh3LOiStM3b356mu59Hz9lmaAI2y4KnqJcopLSiwXqvR53Yg2fJ4JzrjM0vOZ8Q==}
     engines: {node: '>=22'}
 
-  '@odere-pro/ui-components-kit-icons@0.5.0':
-    resolution: {integrity: sha512-LutIcyJCAduFXs56fCCQYlk2WvvDvT1Ig2+jN5sRZdte6kKYJakgl+4PQIIDHohm81A2ihf72zmf3iGMIqvo5A==}
+  '@odere-pro/ui-components-kit-icons@1.0.0':
+    resolution: {integrity: sha512-vNmcbTjwSmnk5lEi8/Z9u0s/HReWStb6V/kUv54EqKA7cSPCRLFv5evAYZBQRUNwK5Vlub3UavyqIinJQErgUg==}
     engines: {node: '>=22'}
 
-  '@odere-pro/ui-components-kit-markdown@0.5.0':
-    resolution: {integrity: sha512-sI9vM+4zWSNHMr+/onpl93+FkKnWMuE/3g08tuK1v4KWQLJ19LWFMk0VZ07vAI8Rb9cbcBdI5fREdl0JgKCITQ==}
+  '@odere-pro/ui-components-kit-markdown@1.0.0':
+    resolution: {integrity: sha512-N97JUO2h/lIhUkh/kG45cNigIO9ikcPVcIWAVn1a2K0PiwrCl1i7KLwhwAruOqOBlxJ2p8AAaPHGYHD3uUPN+g==}
     engines: {node: '>=22'}
 
-  '@odere-pro/ui-components-kit-tokens@0.5.0':
-    resolution: {integrity: sha512-2faXaAGpjZQjOdAL5p+O1ZfCqlkucGOP4zu1gKxlC4pz5xqhlDRJP7McZkswKdihoINztFRL2nQqcHFZQu/h4A==}
+  '@odere-pro/ui-components-kit-tokens@1.0.0':
+    resolution: {integrity: sha512-abc0Wcq0duL99xthh1Cb1rAA8K4ImeKeor/jNE1m0ag34t3Wsj1WoK2fIkdI0dnLrbUJOv4cl9y7hf7NCh8oqA==}
     engines: {node: '>=22'}
 
   '@oslojs/encoding@1.1.0':
@@ -2456,25 +2456,25 @@ snapshots:
       '@tybys/wasm-util': 0.11.3
     optional: true
 
-  '@odere-pro/ui-components-kit-astro@0.5.0(astro@7.5.2(@types/node@26.6.12)(yaml@2.9.1))':
+  '@odere-pro/ui-components-kit-astro@1.0.0(astro@7.5.2(@types/node@26.6.12)(yaml@2.9.1))':
     dependencies:
-      '@odere-pro/ui-components-kit-core': 0.5.0
-      '@odere-pro/ui-components-kit-css': 0.5.0
-      '@odere-pro/ui-components-kit-icons': 0.5.0
-      '@odere-pro/ui-components-kit-markdown': 0.5.0
+      '@odere-pro/ui-components-kit-core': 1.0.0
+      '@odere-pro/ui-components-kit-css': 1.0.0
+      '@odere-pro/ui-components-kit-icons': 1.0.0
+      '@odere-pro/ui-components-kit-markdown': 1.0.0
       astro: 7.5.2(@types/node@26.6.12)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
-  '@odere-pro/ui-components-kit-core@0.5.0': {}
+  '@odere-pro/ui-components-kit-core@1.0.0': {}
 
-  '@odere-pro/ui-components-kit-css@0.5.0':
+  '@odere-pro/ui-components-kit-css@1.0.0':
     dependencies:
-      '@odere-pro/ui-components-kit-tokens': 0.5.0
+      '@odere-pro/ui-components-kit-tokens': 1.0.0
 
-  '@odere-pro/ui-components-kit-icons@0.5.0': {}
+  '@odere-pro/ui-components-kit-icons@1.0.0': {}
 
-  '@odere-pro/ui-components-kit-markdown@0.5.0':
+  '@odere-pro/ui-components-kit-markdown@1.0.0':
     dependencies:
       github-slugger: 2.0.0
       mdast-util-from-markdown: 2.1.0
@@ -2483,7 +2483,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@odere-pro/ui-components-kit-tokens@0.5.0': {}
+  '@odere-pro/ui-components-kit-tokens@1.0.0': {}
 
   '@oslojs/encoding@1.1.0': {}
 

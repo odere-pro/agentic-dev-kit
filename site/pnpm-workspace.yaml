@@ -1,7 +1,7 @@
 minimumReleaseAgeExclude:
-  - '@odere-pro/ui-components-kit-astro@0.5.0'
-  - '@odere-pro/ui-components-kit-core@0.5.0'
-  - '@odere-pro/ui-components-kit-css@0.5.0'
-  - '@odere-pro/ui-components-kit-icons@0.5.0'
-  - '@odere-pro/ui-components-kit-markdown@0.5.0'
-  - '@odere-pro/ui-components-kit-tokens@0.5.0'
+  - '@odere-pro/ui-components-kit-astro@1.0.0'
+  - '@odere-pro/ui-components-kit-core@1.0.0'
+  - '@odere-pro/ui-components-kit-css@1.0.0'
+  - '@odere-pro/ui-components-kit-icons@1.0.0'
+  - '@odere-pro/ui-components-kit-markdown@1.0.0'
+  - '@odere-pro/ui-components-kit-tokens@1.0.0'
