@@ -53,6 +53,23 @@ These limits are known:
 - A table row with a tab between a 6-digit and a 4-digit column follows the same rule. If the pair is a valid personnummer, one token replaces both cells.
 - The search does not find a number with a line break, a slash or more than 3 spaces or tabs between the two parts. It also does not find a number with a space or a dash inside one part.
 
+## Card forms
+
+A card is one run of digits or a set of digit groups. One separator, a space or a hyphen, must separate all groups.
+
+| Groups | Example of use |
+|---|---|
+| 4 digits in each group, and 1 to 4 digits in the last group. A fifth group has 1 to 3 digits | Most cards |
+| 4, 6 and 5 digits, or 4, 6 and 4 digits | Cards of 15 or 14 digits |
+
+The search tries a card at each group in a row of numbers. A year or a row number next to a card does not hide the card.
+
+These limits are known:
+
+- A row of numbers with 4 digits each can count as a `card`. This occurs in about 5% of random rows of 4 numbers and in about 22% of random rows of 8 numbers.
+- The search does not find a card with two kinds of separator or with groups of a different size.
+- The search does not find a card directly after a number and a hyphen, such as `2026-` and then a card with hyphens.
+
 ## Output hook
 
 The output hook runs after the tool, so it cannot stop the output. It warns the user and tells Claude not to use the values. These limits are known:

@@ -45,6 +45,41 @@ def test_digit_runs_that_fail_luhn_or_the_prefix_are_not_cards(number: str) -> N
     assert "card" not in find_pii(f"ref {number}")
 
 
+@pytest.mark.parametrize("size", [1, 2, 3, 5])
+def test_a_row_of_short_numbers_is_not_a_card(size: int) -> None:
+    card = CARD.replace(" ", "")
+    row = " ".join(card[at : at + size] for at in range(0, len(card), size))
+    assert "card" not in find_pii(f"rates {row} end")
+
+
+def test_a_card_with_two_kinds_of_separator_is_not_a_card() -> None:
+    assert "card" not in find_pii("ref " + CARD.replace(" ", "-", 1))
+
+
+def test_a_card_after_a_short_number_is_still_masked() -> None:
+    result = mask(f"row 25 {CARD} 30")
+    assert result.text == "row 25 [CARD-1] 30"
+
+
+@pytest.mark.parametrize("before", ["2026", "2025 2026", "3000 2026 5000"])
+def test_a_card_after_numbers_of_four_digits_is_masked(before: str) -> None:
+    assert mask(f"year {before} {CARD} end").text == f"year {before} [CARD-1] end"
+
+
+def test_each_card_in_one_row_of_numbers_is_masked() -> None:
+    other = "5555 5555 " + "5555 4444"
+    assert mask(f"row 2026 {CARD} 2027 {other} 12 30").text == "row 2026 [CARD-1] 2027 [CARD-2] 12 30"
+
+
+def test_a_longer_digit_run_that_starts_with_a_card_is_not_a_card() -> None:
+    assert "card" not in find_pii("order " + CARD.replace(" ", "") + "2")
+
+
+@pytest.mark.parametrize("digits", ["4222222222" + "222", "4111 1111 1111 " + "1111 110", "3056 930902 " + "5904"])
+def test_a_card_of_13_19_or_14_digits_is_masked(digits: str) -> None:
+    assert mask(f"card {digits} expired").counts == {"card": 1}
+
+
 @pytest.mark.parametrize(
     "text",
     [

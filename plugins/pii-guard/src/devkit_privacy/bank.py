@@ -7,7 +7,15 @@ Token = Callable[[str, str], str]
 Step = tuple[re.Pattern[str], Callable[[re.Match[str]], str]]
 
 IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b", re.IGNORECASE)
-CARD_RE = re.compile(r"(?<![\w-])[2-6](?:[ -]?\d){12,18}(?![\w-])")
+NUMBER_ROW_RE = re.compile(r"(?<![\w-])(?=[\d -]{13})\d+(?:[ -]\d+)*(?![\w-])")
+CARD_RE = re.compile(
+    r"(?<![\w-])(?=[2-6])(?:"
+    r"\d{13,19}"
+    r"|\d{4}([ -])\d{4}\1\d{4}\1(?:\d{4}\1\d{1,3}|\d{1,4})"
+    r"|\d{4}([ -])\d{6}\2\d{4,5}"
+    r")(?![\w-])"
+)
+CARD_DIGITS_MIN = 13
 MASTERCARD_2 = (2221, 2720)
 MASTERCARD_DIGITS = 16
 ACCOUNT_RE = re.compile(
@@ -72,10 +80,25 @@ def card_valid(digits: str) -> bool:
     return luhn_valid(digits)
 
 
+def _card_at(text: str) -> str:
+    cut = max(text.rfind(" "), text.rfind("-"), 0)
+    for code in (text, text[:cut]):
+        digits = _digits(code)
+        if len(digits) >= CARD_DIGITS_MIN and card_valid(digits):
+            return code
+    return ""
+
+
 def _card(token: Token) -> Callable[[re.Match[str]], str]:
     def sub(m: re.Match[str]) -> str:
-        digits = _digits(m.group())
-        return token("card", digits) if card_valid(digits) else m.group()
+        row, out, done, start = m.group(), "", 0, 0
+        while hit := CARD_RE.search(row, start):
+            code = _card_at(hit.group())
+            start = hit.start() + max(len(code), 1)
+            if code:
+                out += row[done : hit.start()] + token("card", _digits(code))
+                done = start
+        return out + row[done:]
 
     return sub
 
@@ -99,4 +122,4 @@ def _account(token: Token) -> Callable[[re.Match[str]], str]:
 
 
 def bank_steps(token: Token) -> list[Step]:
-    return [(IBAN_RE, _iban(token)), (ACCOUNT_RE, _account(token)), (CARD_RE, _card(token))]
+    return [(IBAN_RE, _iban(token)), (ACCOUNT_RE, _account(token)), (NUMBER_ROW_RE, _card(token))]
