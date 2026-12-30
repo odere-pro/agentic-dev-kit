@@ -17,7 +17,7 @@ html {
 .guide {
   --site-bar: calc(2 * var(--ui-height-control) + var(--ui-space-6));
 
-  grid-template-columns: var(--site-left) 0 0 repeat(10, minmax(0, 1fr));
+  grid-template-columns: var(--site-left) minmax(0, 1fr);
 }
 
 .guide > main * {
@@ -71,20 +71,10 @@ html {
   text-wrap: pretty;
 }
 
-.guide .ui-copy-button {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-}
-
-.guide .ui-copy-button > pre {
-  grid-area: 1 / 1;
-}
-
-.guide .ui-copy-button > button {
-  grid-area: 1 / 2;
-  align-self: start;
-  margin-block-start: calc((var(--ui-height-large) - var(--ui-height-control)) / 2);
+.guide code:not(pre *, .ui-markdown *) {
+  color: var(--ui-color-code-option);
+  font: inherit;
+  font-style: italic;
 }
 
 .guide dl {
@@ -164,15 +154,6 @@ html {
   justify-content: space-between;
 }
 
-.guide .ui-toc .ui-link {
-  display: inline-block;
-}
-
-.guide > [data-slot='left'] .ui-part-nav .ui-link[aria-current] {
-  padding-inline-start: 0;
-  border-inline-start: 0;
-}
-
 @container ui-frame (width >= 880px) {
   .guide .landing {
     container-type: inline-size;
@@ -203,9 +184,7 @@ html {
 
 @media (width >= 1266px) {
   .guide {
-    grid-template-columns:
-      var(--site-left) 0 0 repeat(7, minmax(0, 1fr))
-      0 0 var(--site-right);
+    grid-template-columns: var(--site-left) minmax(0, 1fr) var(--site-right);
   }
 }
 
@@ -277,16 +256,6 @@ html {
     scroll-margin-block-start: calc(var(--site-bar) + var(--ui-space-4));
   }
 
-  .guide .ui-copy-button {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .guide .ui-copy-button > button {
-    grid-area: 2 / 1;
-    justify-self: end;
-    margin-block-start: 0;
-  }
-
   .rows thead {
     position: absolute;
     block-size: 1px;
@@ -309,7 +278,13 @@ html {
   }
 }
 
-@container ui-frame (width < 360px) {
+@container ui-frame (width < 480px) {
+  .guide > [data-slot='left'] .ui-search-dialog > button > [data-part='keys'] {
+    display: none;
+  }
+}
+
+@container ui-frame (width < 380px) {
   .guide > [data-slot='left'] {
     column-gap: var(--ui-space-2);
   }
@@ -320,5 +295,6 @@ html {
 
   .guide > [data-slot='left'] :is(.ui-search-dialog, .foot) button {
     padding-inline: var(--ui-space-2);
+    font-size: var(--ui-type-small-size);
   }
 }

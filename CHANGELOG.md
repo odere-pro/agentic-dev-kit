@@ -39,6 +39,15 @@ This file lists the changes of each plugin release. The owner sets the tags.
 - The workflow `.github/workflows/pages.yml` checks the site on each pull request and publishes it from `main`.
 - `.claude/settings.json` enables `astro-kit` from the marketplace `ui-components-marketplace`. The install also enables `design-principles` and `storybook-kit`, because `astro-kit` needs them.
 
+### This repo: the site uses version 1.0.0 of its components
+
+- The 4 `@odere-pro` packages of `site/` change from 0.5.0 to 1.0.0. The plugin `astro-kit` 1.0.4 and the installed components now agree.
+- The mode button has one label, "Dark mode". It is pressed in the dark mode. Before, its label changed with the mode.
+- The copy button is inside the code block. Code in a sentence is italic and has a colour.
+- A long label in the outline has one line and ends with "…". The pointer shows the full text.
+- On a small screen, the search button does not cover the name of the site. It shows no keys in a window of less than 480 px.
+- `site/pnpm-workspace.yaml` lets pnpm install these exact versions before they reach the minimum release age.
+
 ### All plugins: "Use it" in each README
 
 - Each plugin README now has the section "Use it": the first steps after the install, with the commands to write. The site shows these steps.
