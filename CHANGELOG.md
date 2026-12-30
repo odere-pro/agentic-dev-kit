@@ -36,7 +36,7 @@ This file lists the changes of each plugin release. The owner sets the tags.
 
 - The 4 `@odere-pro` packages of `site/` change from 0.5.0 to 1.0.0. The plugin `astro-kit` 1.0.4 and the installed components now agree.
 - The mode button has one label, "Dark mode". It is pressed in the dark mode. Before, its label changed with the mode.
-- The copy button is inside the code block. Code in a sentence of a "Use it" section is italic and has a colour.
+- The copy button is inside the code block. Code in a sentence is italic and has a colour.
 - A long label in the outline has one line and ends with "…". The pointer shows the full text.
 - On a small screen, the search button does not cover the name of the site. It shows no keys in a window of less than 480 px.
 - `site/pnpm-workspace.yaml` lets pnpm install these exact versions before they reach the minimum release age.

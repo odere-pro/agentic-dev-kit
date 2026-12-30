@@ -71,6 +71,12 @@ html {
   text-wrap: pretty;
 }
 
+.guide code:not(pre *, .ui-markdown *) {
+  color: var(--ui-color-code-option);
+  font: inherit;
+  font-style: italic;
+}
+
 .guide dl {
   margin: 0;
 }
